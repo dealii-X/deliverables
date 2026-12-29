@@ -1,0 +1,823 @@
+\documentclass[a4paper,12pt]{article}
+
+% Import the deliverable package from common directory
+\usepackage{../common/deliverable}
+
+% Tell LaTeX where to find graphics files
+\graphicspath{{../common/logos/}{./figures/}{../}}
+
+\usepackage{xspace}
+\usepackage{lipsum}
+
+% Set the deliverable number (without the D prefix, it's added automatically)
+\setdeliverableNumber{2.5}
+
+% Begin document
+\begin{document}
+
+% Create the title page with the title as argument
+\maketitlepage{Final report on applications improvements}
+
+\newpage
+
+% Main Table using the new environment and command
+\begin{deliverableTable}
+    \tableEntry{Deliverable title}{Final report on applications improvements}
+    \tableEntry{Deliverable number}{D2.5}
+    \tableEntry{Deliverable version}{[Version number]}
+    \tableEntry{Date of delivery}{31.12.2026}
+    \tableEntry{Actual date of delivery}{[Actual date]}
+    \tableEntry{Nature of deliverable}{Report}
+    \tableEntry{Dissemination level}{Public}
+    \tableEntry{Work Package}{WP2}
+    \tableEntry{Partner responsible}{RUB}
+\end{deliverableTable}
+
+% Abstract and Keywords Section
+\begin{deliverableTable}
+    \tableEntry{Abstract}{}
+    \tableEntry{Keywords}{Keyword 1; Keyword 2; Keyword 3; Keyword 4; Keyword 5}
+\end{deliverableTable}
+
+\newpage
+
+\begin{documentControl}
+    \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
+    \addVersion{0.2}{[Date]}{[Author name]}{[Description of changes]}
+    \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
+    \addVersion{1.0}{[Date]}{[Author name]}{Final version}
+\end{documentControl}
+
+\subsection*{{Approval Details}}
+Approved by: [Name] \\
+Approval Date: [Date]
+
+\subsection*{{Distribution List}}
+\begin{itemize}
+    \item [] - Project Coordinators (PCs)
+    \item [] - Work Package Leaders (WPLs)
+    \item [] - Steering Committee (SC)
+    \item [] - European Commission (EC)
+\end{itemize}
+
+\vspace*{2cm}
+
+\disclaimer
+
+\newpage
+
+\tableofcontents % Automatically generated and hyperlinked Table of Contents
+
+\newpage
+
+\section{{Introduction}}
+
+
+\subsection{{Purpose of the Document}}
+
+\subsection{{Structure of the Document}}
+\begin{itemize}
+    \item Section \ref{sec:section2}: Lungs (TUM)
+    \item Section \ref{sec:section3}: Heart (POLIMI)
+    \item Section \ref{sec:section4}: Brain (FAU)
+    \item Section \ref{sec:section5}: Liver (FVB-WIAS)
+    \item Section \ref{sec:section6}: Mechanobiology (UNIBS)
+    \item Section \ref{sec:section7}: dealii-X platform (Dualistic/eXact-Lab)
+\end{itemize}
+
+\newpage
+
+\section{{Lungs (TUM)}}
+\label{sec:section2}
+
+\subsection{{[Subsection Title]}}
+
+\subsection{{[Subsection Title]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{{Heart (POLIMI)}}
+\label{sec:section3}
+
+\subsection{{[Subsection Title]}}
+
+\subsection{{[Subsection Title]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{{Brain (FAU)}}
+\label{sec:section4}
+
+\subsection{{[Subsection Title]}}
+
+\subsection{{[Subsection Title]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{{Liver (FVB-WIAS)}}
+\label{sec:section5}
+
+This section concerns the latest updates on the development of the liver model, led by WIAS in collaboration with UNIPI. The underlying mathematical framework is based on a mixed-dimensional immersed method, combining a three-dimensional elastic model for the tissue and a one-dimensional fluid model for the vasculature.
+
+The research covered the following directions:
+\begin{itemize}[left=1.5em, itemsep=0pt, topsep=0pt]
+\item development of the mathematical and computational models for the mixed-dimensional fluid-structure interaction scheme,
+\item coupling with the one-dimensional blood flow solver developed by UNIPI,
+\item setup of realistic test cases based on available anatomical data for the prototype application.
+\end{itemize}
+
+\subsection{Coupled 3D-1D model}
+The liver tissue is modeled as a (linear) elastic material, described by its
+displacement field. The tissue is coupled to a set of thin structures, the blood
+vessels, which are approximated by one-dimensional manifolds embedded in the
+three-dimensional domain. The blood flow in the vessels is described by the
+one-dimensional Navier--Stokes equations for the cross-sectional area, the flow
+rate and the average cross-sectional pressure.
+%
+In the last phase of the project, the coupling between the mixed-dimensional
+elasticity model for the tissue mechanics and the flow solver has been
+finalized. A critical step towards this result has been the implementation of
+\textsf{metric-flow-x}, a deal.II-based one-dimensional solver, which can now
+handle large vascular networks as well as different constitutive vessel laws,
+suitable for both arteries and veins.
+
+From the numerical point of view, the coupling is based on 
+\begin{itemize}
+\item the reduced Lagrange multiplier solver for the elastic domain, described by the tissue displacement, the tissue velocity, and the Lagrange multiplier for imposing the coupling at the tissue-vessel interface, and
+\item a non-linear functional that discretizes the one-dimensional dynamics, combining
+the Navier--Stokes equations on each vessel, junction conditions, and terminal boundary conditions.
+\end{itemize}
+The vessel deformation computed in the one-dimensional solver is imposed, through the
+Lagrange multiplier, in the tissue dynamics, whilst the resulting tissue pressure
+is imposed as an additional source in the one-dimensional blood flow model
+(Figure~\ref{fig:3d-1d-example}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{figures/domain-Y.jpeg}
+  \includegraphics[width=0.55\textwidth]{figures/T4_validation.pdf}
+  \caption{Coupled 3D-1D model on a cubic domain with a bifurcation. Left: Results for the displacement
+  field at systole (peak velocity from the blood flow). Right: (a) Pressure profile in the
+  one dimensional network, and (b) effective tissue stiffness varying vessel radius.
+  }
+  \label{fig:3d-1d-example}
+\end{figure}
+
+\subsection{Prototype application}
+
+The prototype application of the liver simulator combines a patient-specific
+liver geometry, a completed hepatic vasculature, and physiologically realistic
+inflow conditions.
+
+The liver geometry has been taken from the 3D-IRCADb-01
+dataset\footnote{\url{https://www.ircad.fr/research-and-development/data-sets/liver-segmentation-3d-ircadb-01/}},
+from which tissue meshes with different levels of refinement have been
+generated (Figure~\ref{fig:liver-mesh}). The application includes the three
+hepatic vascular networks: the hepatic artery, the portal vein and the hepatic
+veins.
+%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.42\textwidth]{figures/medium_front_deliv.png}
+  \includegraphics[width=0.42\textwidth]{figures/medium_lateral_deliv.png}
+  \caption{Liver prototype application: frontal and lateral view of the tissue
+    mesh (ca.~95k elements).}
+  \label{fig:liver-mesh}
+\end{figure}
+
+The segmented vessels only resolve the larger branches. To obtain a network
+that perfuses the whole organ, they have been extended by constrained
+constructive optimization (CCO) until every tetrahedron of the tissue mesh
+hosts exactly one arterial terminal. This vascular completion procedure
+\begin{itemize}[left=1.5em, itemsep=0pt, topsep=0pt]
+\item extends the segmented trees towards common tissue territories while
+  preserving their geometry and radii,
+\item keeps the physical vessel segments distinct from their numerical
+  subdivisions, and
+\item defines the demand of each territory $\mathcal T_i$ as the integral of a
+  prescribed tissue-density field, so that refining the background mesh
+  redistributes a fixed total demand instead of increasing it.
+\end{itemize}
+Once completed, the physical network remains fixed during the transient
+simulation of blood flow and tissue mechanics (Figure~\ref{fig:liver-geometry}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/network_deliv.png}
+  \caption{Liver prototype application: liver geometry from the 3D-IRCADb-01
+    dataset with the vascular networks after CCO completion.}
+  \label{fig:liver-geometry}
+\end{figure}
+
+Arterial and portal terminal vessels supply a common tissue territory, and a
+venous terminal drains their combined flow. In the reference network
+construction, this connection is described by a common microvascular pressure
+$p_{t,i}$, which enters the terminal Windkessel models of the one-dimensional
+solver.
+
+The inflow into the hepatic vessels is driven by a realistic cardiac forcing,
+obtained from a coupled model of the whole cardiovascular system (Z-Anatomy)
+that includes multiple compartments developed within the consortium. On the
+outer boundary of the liver, a tissue-support condition of Robin type accounts
+for the surrounding tissues, which partially restrain the liver displacement.
+
+With this setup, two scenarios have been simulated: a normotensive condition
+and a severe hypertensive condition.
+% TODO: describe the results shown in Figure~\ref{fig:liver-results}
+% (e.g. pressure and flow rate in the networks, tissue displacement,
+% comparison between the normotensive and the hypertensive scenario).
+Figure~\ref{fig:liver-results} shows a snapshot of the coupled simulation for
+the normotensive scenario.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/results_deliv.png}
+  \caption{Liver prototype application: snapshot of the coupled simulation
+    (normotensive scenario) on a coarse tissue mesh (ca.~2000 elements). Top
+    color bar: pressure in the one-dimensional model. Bottom color bar:
+    displacement magnitude in the liver tissue.}
+  \label{fig:liver-results}
+\end{figure}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+\section{{Mechanobiology (UNIBS)}}
+\label{sec:section6}
+
+\subsection{{[Subsection Title]}}
+
+\subsection{{[Subsection Title]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage 
+
+\section{{dealii-X platform (Dualistic/eXact-Lab)}}
+\label{sec:section7}
+\subsection{{[Subection Title]}}
+
+\subsection{{[Subsection Title]}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage 
+
+\section{{Conclusion}} \label{sec:conclusion}
+
+
+\label{MyLastPage}
+
+\end{document}
