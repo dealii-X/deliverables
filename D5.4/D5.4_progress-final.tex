@@ -159,7 +159,7 @@ New configuration options of the library to support PSCToolkit and MUMPS &
 \achieved & D1.1, D1.9, D1.10\\
 O3 Exascale adoption &
 The digital twins of human organs use the new exascale modules &
-The lung solver uses the GPU matrix-free operators, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production (Table~\ref{tab:interop}). &
+The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production (Table~\ref{tab:interop}). &
 \partly & D2.5\\
 O4 Resolution &
 Lungs, heart and brain simulators achieve a 10x resolution increase &
@@ -237,7 +237,7 @@ WP1.5.5 M23--M27 & Coarse problem solvers using MUMPS & MUMPS is available as co
 
 WP2 developed the organ simulators and the low-code platform. The main results are the following.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
-    \item Lungs: a GPU solver for alveolar mechanics with a surfactant model, run with 2.31 billion unknowns on 32 GPUs.
+    \item Lungs: a matrix-free GPU solver for alveolar mechanics with a surfactant model, preconditioned by polynomial multigrid, run with 2.31 billion unknowns on 32 GPUs.
     \item Heart: matrix-free electromechanics and poromechanics in life\textsuperscript{x}, with runs of about 460 million unknowns.
     \item Brain: full-brain simulations at MRI resolution (24.3 million unknowns) and inverse parameter identification.
     \item Liver: a patient-specific model that couples the tissue with the arterial, portal and venous networks.
@@ -273,7 +273,7 @@ Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier
 
 \begin{tasktable}{Tasks of WP2.}{tab:wp2}
 \multicolumn{5}{@{}l}{\textbf{WP2.1 Lungs: exascale simulations of the respiratory system (TUM)}}\\
-WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \partly & D2.4, D2.5\\
+WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model and polynomial multigrid reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \partly & D2.4, D2.5\\
 WP2.1.2 M7--M11 & Scalable geometry description in ExaDG & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \partly & D2.5\\
 WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the Virtual Human (one-way). & \partly & D2.5\\
 WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 GPUs; eight breathing cycles on the real geometry. The scaling study on EuroHPC systems was postponed. & \partly & D2.5\\
@@ -372,7 +372,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item Portable matrix-free GPU kernels in \dealii for continuous, discontinuous and Raviart--Thomas elements of degrees 1 to 8, on NVIDIA and AMD accelerators [D1.3, D1.7, D1.10].
     \item Mixed-precision geometric and polynomial multigrid on GPUs; core transfer operators merged in \dealii [D1.7, D1.9, D1.10].
     \item A Poisson problem with 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs of JUPITER; 96\% weak-scaling efficiency on LUMI [D1.10].
-    \item Matrix-free finite-strain elasticity operators and matrix assembly on GPUs; GPU solver for alveolar mechanics with 2.31 billion unknowns [D1.10, D2.5].
+    \item Matrix-free finite-strain elasticity operators and matrix assembly on GPUs; GPU solver for alveolar mechanics with polynomial multigrid, with 2.31 billion unknowns [D1.10, D2.5].
     \item High-order incompressible flow solver with Raviart--Thomas elements [D1.9, D1.10].
     \item Project coordination, data management plan, exploitation and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
 \end{itemize}
