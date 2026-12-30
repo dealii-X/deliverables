@@ -159,7 +159,7 @@ New configuration options of the library to support PSCToolkit and MUMPS &
 \achieved & D1.1, D1.9, D1.10\\
 O3 Exascale adoption &
 The digital twins of human organs use the new exascale modules &
-The lung solver uses the GPU matrix-free operators, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production. &
+The lung solver uses the GPU matrix-free operators, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production (Table~\ref{tab:interop}). &
 \partly & D2.5\\
 O4 Resolution &
 Lungs, heart and brain simulators achieve a 10x resolution increase &
@@ -244,6 +244,31 @@ WP2 developed the organ simulators and the low-code platform. The main results a
     \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with in vitro data.
     \item Platform: the low-code platform Coral, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models.
 \end{itemize}
+Table~\ref{tab:interop} shows which building blocks of WP1 each application uses at the end of the project.
+
+\begin{table}[htbp]
+\centering
+\caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used.}\label{tab:interop}
+\medskip
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{3pt}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.22cm}}
+\begin{tabular}{@{}p{3.3cm}CCCCCCCC@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{WP1.1}} & \multicolumn{2}{c}{\textbf{WP1.2}} & \textbf{WP1.3} & \textbf{WP1.4} & \textbf{WP1.5} & \textbf{WP2.6}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
+\textbf{Application} & Matrix-free, multi\-grid & GPU kernels & Distri\-buted meshes, Gmsh & Coupling, block precond. & Poly\-gonal multi\-grid & PSC\-Toolkit & MUMPS & Coral plat\-form\\
+\midrule
+WP2.1 Lungs & $\bullet$ & $\bullet$ & -- & -- & -- & -- & -- & $\bullet$\\
+WP2.2 Heart & $\bullet$ & -- & $\circ$ & -- & $\circ$ & $\circ$ & $\circ$ & $\bullet$\\
+WP2.3 Brain & -- & -- & $\bullet$ & -- & -- & $\circ$ & $\bullet$ & $\bullet$\\
+WP2.4 Liver & -- & -- & $\bullet$ & $\bullet$ & -- & -- & $\bullet$ & $\bullet$\\
+WP2.5 Mechanobiology & -- & -- & $\bullet$ & $\bullet$ & -- & -- & -- & $\bullet$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier results, in D2.1 to D2.4, D2.6 and D2.7.
 
 \begin{tasktable}{Tasks of WP2.}{tab:wp2}
