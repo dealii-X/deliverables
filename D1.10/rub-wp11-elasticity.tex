@@ -1,0 +1,255 @@
+% RUB contribution to D1.10, Section 2 (WP1.1): hyperelasticity operators on GPUs.
+% Included from rub-wp11.tex. Labels: sec:rub-lung-assembly, tab:rub-elast-*.
+% The solver built on these operators (Newton, multigrid, validation against
+% ExaDG) is reported in D2.5.
+
+The lung application of WP2.1 solves finite-strain elasticity problems on the
+alveolar microstructure with Ogden-type materials~\citep{ogden1972large} and a
+surface tension that depends on a dynamic surfactant
+model~\citep{otis1994dynamic,wiechert2009modeling}. A GPU solver for this application needs
+matrix-free operators for vector-valued, nonlinear problems on hexahedral and
+tetrahedral meshes, which the portable matrix-free framework of \texttt{deal.II}
+did not provide at the time of D1.9. Since then, we have developed these
+operators in the \texttt{portable-multigrid} repository on top of the batched
+evaluation kernels described in Section~\ref{sec:rub-dg-mg}. This section
+describes the operators and their performance on single GPUs. The nonlinear solver
+that uses them, its validation against the CPU code ExaDG~\citep{Arndt2020} and the
+application runs are reported in deliverable D2.5.
+
+\paragraph{Operators.}
+For a displacement field $\ve{u}$ with deformation gradient
+$\ve{F} = \ve{I} + \nabla \ve{u}$, the operators evaluate the residual
+$(\nabla \ve{v}, \ve{P}(\ve{F}))$ with the first Piola--Kirchhoff stress
+$\ve{P}$, and the tangent
+$(\nabla \ve{v}, \partial \ve{P} / \partial \ve{F} : \nabla \delta\ve{u})$ of a
+Newton step, by sum factorization on the device. The material law is a template
+argument of the cell kernel. We provide linear elasticity, the Saint
+Venant--Kirchhoff (SVK) model and a compressible Ogden model in principal
+stretches. The Ogden law needs the eigenvalues and eigenvectors of the right
+Cauchy--Green tensor at every quadrature point; they are computed inside the
+kernel by a $3 \times 3$ eigensolver written for the device. In addition, the
+operators provide the diagonal of the tangent for the Chebyshev smoothers. The
+usual matrix-free way applies the cell operator to every unit vector of a
+cell, which are $3(p+1)^3$ applications per cell (375 at $p=4$), each with an
+evaluation of the material tangent at every quadrature point. We compute the
+diagonal entry of a shape function $\varphi_i$ and component $c$ directly as
+$\sum_q \sum_{j,l} \partial_j\varphi_i\, \partial_l\varphi_i\, C^c_{jl}$: the
+coefficients $C^c_{jl}$ need the material tangent for only nine directions per
+quadrature point, independent of the degree, and the products
+$\partial_j\varphi_i\,\partial_l\varphi_i$ are tensor products of the
+entrywise squares of the one-dimensional shape matrices, so that the sum over
+the quadrature points is a sum-factorized integration. In the measurements
+reported below, the diagonal costs as much as 1.3 to 3.7 applications of the
+tangent, depending on the material and the storage level. The operators
+further provide
+integrals of the stress, the volume and $\det \ve{F}$ for the macroscopic
+stress of a representative volume, and the interpolation between polynomial
+degrees for the displacement.
+
+\paragraph{Storage levels of the tangent.}
+The tangent is applied once per iteration of the linear solver, whereas the
+state $\ve{u}$ changes only once per Newton step. The operators therefore offer
+several levels of data stored per quadrature point at the linearization, from
+nothing (level 0, the tangent is recomputed from $\ve{u}$ in every application)
+over the displacement gradient (level 1, 9 numbers in 3D) to the folded
+coefficients of the Ogden tangent in the eigenbasis (level 5, 27 numbers), which
+removes the eigensolver and all exponentials from the application of the
+tangent. Whether to store or to recompute the data of the linearization is a
+known trade-off of matrix-free methods for finite-strain problems, studied for
+CPUs in~\citet{schussnig2025matrixfree}; on GPUs, the stored data additionally
+competes for the limited device memory. The relevant measure is the cost of one
+Newton iteration, which consists of one linearization and $n$ applications of
+the tangent,
+\begin{equation*}
+  t_{\mathrm{Newton}} \sim \frac{1}{T_{\mathrm{lin}}} + \frac{n}{T_{\mathrm{tan}}},
+\end{equation*}
+with the throughputs $T_{\mathrm{lin}}$ of the linearization and
+$T_{\mathrm{tan}}$ of the tangent. Table~\ref{tab:rub-elast-hex} lists both
+for the storage levels. For the Ogden
+material at $p=4$ in double precision on an A100 GPU, level 5 applies the
+tangent 3.2 times faster than level 0 and 1.7 times faster than level 1, at the
+price of 138 bytes per unknown and of a linearization step that is 1.5 times
+slower than the plain residual. On the GH200 GPUs, the corresponding factors
+are 2.6, 2.3 and 1.8. In terms of the Newton iteration, the more expensive
+linearization of level 5 is recovered by the first application of the tangent
+($n \ge 1$) on both GPUs. Since a Newton iteration of the multigrid-preconditioned
+solver of D2.5 applies the tangent on the finest level more than a hundred times
+(about 20 iterations of the linear solver, each with one operator application
+and the Chebyshev smoothing), its cost is governed by $T_{\mathrm{tan}}$, and
+level 5 is the preferred choice whenever the stored data fits into the device memory.
+The stored data can be kept in single precision while the
+operator works in double precision, which halves this memory and makes the
+tangent of the Ogden material up to 1.4 times faster on tetrahedra at $p=2$,
+because its application is limited by the memory traffic of the stored data.
+On hexahedra on the GH200 GPUs, the stored data is halved as well, but the
+tangent gains less: 9\% for the Ogden material at level 5 at $p=4$ (8.05
+instead of 7.40\,GDoF/s) and nothing at $p=2$, because the tangent is not
+limited by the memory bandwidth on this GPU.
+For linear elasticity nothing is stored.
+
+\begin{table}[htbp]
+\centering
+\caption{Throughput in GDoF/s per GPU of the elasticity operators on hexahedra
+in double precision: residual, residual with storing the linearization data
+(``linearize''), and tangent, on one NVIDIA A100 GPU (40\,GB) of the Alex
+cluster for 25.6 million unknowns and on the four GH200 GPUs of a JUPITER
+node for 405 million unknowns (101 million per GPU). Level 0 stores nothing,
+level 1 the displacement gradient, level 5 the folded coefficients of the
+Ogden tangent. The last column gives the stored data per unknown. The A100
+numbers were measured with the code of 30 December 2026, the GH200 numbers
+with the code of 3 December 2026, before changes to the number of cells per
+batch and to the storage of the indices.}
+\label{tab:rub-elast-hex}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{A100} & \multicolumn{3}{c}{GH200} & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$p$ & material, level & residual & linearize & tangent & residual & linearize & tangent & bytes/DoF \\
+\midrule
+2 & linear   & 5.09 & --   & 5.09 & 8.56 & --   & 8.56 & 0 \\
+2 & SVK, 0   & 4.93 & 4.93 & 2.30 & 8.45 & 8.48 & 4.55 & 0 \\
+2 & SVK, 1   & 4.93 & 4.01 & 4.21 & 8.48 & 6.70 & 6.72 & 80 \\
+2 & Ogden, 0 & 2.38 & 2.39 & 1.15 & 4.02 & 4.00 & 1.83 & 0 \\
+2 & Ogden, 1 & 2.38 & 2.16 & 1.37 & 4.02 & 3.72 & 2.22 & 80 \\
+2 & Ogden, 5 & 2.38 & 1.34 & 2.84 & 4.02 & 2.15 & 5.13 & 239 \\
+\midrule
+4 & linear   & 6.16 & --   & 6.16 & 11.87 & --    & 11.87 & 0 \\
+4 & SVK, 0   & 6.05 & 6.06 & 2.38 & 11.63 & 11.62 & 5.96 & 0 \\
+4 & SVK, 1   & 6.05 & 4.93 & 5.29 & 11.54 & 9.26  & 9.39 & 46 \\
+4 & Ogden, 0 & 3.45 & 3.44 & 1.27 & 5.92  & 5.91  & 2.84 & 0 \\
+4 & Ogden, 1 & 3.45 & 3.15 & 2.48 & 5.94  & 5.38  & 3.21 & 46 \\
+4 & Ogden, 5 & 3.44 & 2.34 & 4.12 & 5.93  & 3.26  & 7.40 & 138 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Performance on hexahedra.}
+The residual of the linear and the SVK model reaches 4.9--5.1\,GDoF/s at
+$p=2$ and 6.1--6.2\,GDoF/s at $p=4$ in double precision on an A100 GPU. The
+Ogden residual costs a factor of 1.8 to 2.1 more because of the eigensolver.
+For the plain operator application of the linear and the SVK model, a kernel
+specialized for this case, which we ported from the benchmark suite of the
+project, is faster than the general batched kernels of
+Table~\ref{tab:rub-elast-hex}: it reaches 6.6 and 9.5\,GDoF/s for linear
+elasticity at $p=2$ and $p=4$. In single precision, the version of the
+kernels of early December reached 8.4--8.5\,GDoF/s at $p=2$ and
+10.9--11.1\,GDoF/s at $p=4$ for the residual of the two models. On the GH200
+GPUs of JUPITER, the same earlier version reached 8.6 and 11.9\,GDoF/s per GPU
+for linear elasticity at $p=2$ and $p=4$, and 5.1 and 7.4\,GDoF/s for the
+Ogden tangent at level 5. On the A100 GPU and the same mesh, the non-batched
+cell loop of the portable framework of \texttt{deal.II} reaches
+0.36\,GDoF/s at $p=2$ and 1.9\,GDoF/s at $p=4$ for linear elasticity. The
+batched kernels are thus 14 and 3 times faster, and they are the reason why
+low polynomial degrees, which the alveolar meshes require, run efficiently on
+GPUs.
+
+\paragraph{Tetrahedra.}
+The realistic alveolar geometries are available as tetrahedral meshes only. We
+implemented the same operators for simplex elements of degree 1 to 3 with
+the quadrature formulas used by ExaDG (6, 14 and 35 points). Simplex elements
+have no tensor-product structure, so that the kernels apply dense element
+matrices of the reference element. Two layouts are provided: one thread per
+element, which keeps all element data in registers and is the fastest for
+$p \le 2$, and one thread per element and quadrature point within a team, which
+is faster for $p=3$ in double precision. Elements with affine geometry store
+one Jacobian per element. Table~\ref{tab:rub-elast-tet} lists the throughput at
+the largest size that fits on the GPU. At $p=2$, the residual on tetrahedra
+reaches 4.6\,GDoF/s for linear elasticity, compared to 5.1\,GDoF/s on
+hexahedra in Table~\ref{tab:rub-elast-hex}, which was measured on the A100
+model with 40\,GB and a lower memory bandwidth, and the Ogden tangent at level 5 reaches 1.4\,GDoF/s in double and
+2.9\,GDoF/s in single precision.
+
+\begin{table}[htbp]
+\centering
+\caption{Throughput in GDoF/s of the elasticity operators on tetrahedra with
+affine geometry on one NVIDIA A100 GPU (80\,GB) of the Alex cluster at the
+largest problem size per case. Columns as in Table~\ref{tab:rub-elast-hex}.}
+\label{tab:rub-elast-tet}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrr}
+\toprule
+ & & & \multicolumn{3}{c}{double} & \multicolumn{3}{c}{single} \\
+\cmidrule(lr){4-6}\cmidrule(lr){7-9}
+$p$ & material, level & DoFs (double) & residual & linearize & tangent & residual & linearize & tangent \\
+\midrule
+1 & linear   & 154M & 2.15 & --   & 2.12 & 3.31 & --   & 3.31 \\
+1 & SVK, 1   & 78M  & 2.06 & 0.97 & 1.29 & 3.27 & 1.42 & 2.17 \\
+1 & Ogden, 5 & 20M  & 0.43 & 0.26 & 0.65 & 1.23 & 0.77 & 1.01 \\
+\midrule
+2 & linear   & 542M & 4.62 & --   & 4.53 & 7.12 & --   & 7.08 \\
+2 & SVK, 1   & 271M & 4.14 & 2.87 & 2.47 & 6.84 & 4.58 & 4.61 \\
+2 & Ogden, 5 & 68M  & 1.11 & 0.58 & 1.39 & 2.90 & 1.44 & 2.85 \\
+\midrule
+3 & linear   & 889M & 2.11 & --   & 2.11 & 5.74 & --   & 5.74 \\
+3 & SVK, 1   & 221M & 2.03 & 1.94 & 1.50 & 4.53 & 4.15 & 3.85 \\
+3 & Ogden, 5 & 112M & 0.87 & 0.43 & 1.38 & 2.89 & 1.65 & 3.15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Surface tension.}
+The surface tension on the alveolar walls enters as a boundary term that
+depends on the current area of each face and, for the dynamic surfactant
+model, on two history variables per face, the surfactant concentration and
+the area at the last time step. We implemented its residual and consistent
+tangent as face kernels on quadrilaterals and triangles, with the surfactant
+state stored on the device and advanced there after each time step. The
+kernel integrates a time step of the surfactant kinetics in closed form,
+including a switch between the regimes of the model within the step. Since the
+surface tension is constant on a face and depends on its area, the tangent
+contains, besides the geometric part, a term that couples all unknowns of a
+face.
+The term uses the same vectors and constraints as the cell operators, so that
+it is added to the residual, the tangent and the diagonal without further data
+transfer.
+
+\paragraph{Matrix assembly on the device.}
+The multigrid preconditioner of the application reduces the polynomial degree
+to 1 and continues with the algebraic multigrid method of
+MueLu~\citep{muelu2019guide}, which needs the matrix
+of the tangent on the lowest-degree level. An assembly on the host by a
+conventional cell loop took 9.4\,s per matrix for an alveolar mesh with about
+256\,000 unknowns on that level and dominated the run time of the solver on
+one GPU, since the matrix is rebuilt when the state changes. We therefore
+assemble this matrix on the device: a kernel computes the element matrices of
+all cells from the same material code as the matrix-free tangent and adds them
+to the values of a sparse matrix with a fixed sparsity pattern, using a
+precomputed map from the element entries to the nonzero entries. This takes
+68\,ms per matrix on an A100 GPU, a factor of 138, and reproduces the host
+matrix to round-off. The same assembly is available on tetrahedra and
+includes the surface tension term; for the tissue sample of D2.5 with 1.8
+million unknowns on the lowest-degree level, it takes about 1.1\,s per matrix
+on four A100 GPUs.
+
+\paragraph{Parallel infrastructure and boundary conditions.}
+The operators work on the distributed vectors of \texttt{deal.II} with
+32-bit local indices and store only the data that the kernels read, which
+reduced the memory of operator and vectors from 232 to 130 bytes per unknown
+at $p=2$ and from 146 to 87 at $p=4$. They exchange only the ghost values
+that the cell loop reads, as for the continuous levels in
+Section~\ref{sec:rub-dg-mg}. Representative volumes of the alveolar
+network are loaded by a macroscopic deformation gradient with periodic
+fluctuations of the displacement. For this purpose, we added support for
+periodic constraints to the portable matrix-free framework of
+\texttt{deal.II}\footnote{Pull requests
+\url{https://github.com/dealii/dealii/pull/20541} and
+\url{https://github.com/dealii/dealii/pull/20543}, merged in December 2026,
+retrieved on 30.12.2026}, and implemented the same constraints for
+tetrahedral meshes in the \texttt{portable-multigrid} repository.
+
+\paragraph{Status.}
+With these developments, residual, tangent, diagonal, surface terms and the
+lowest-order matrix of finite-strain elasticity are evaluated on the GPU, on
+hexahedral and tetrahedral meshes, in double, single and mixed precision. The
+operators are covered by tests against reference implementations based on the
+CPU classes of \texttt{deal.II}. They also run on the AMD MI250X GPUs of
+LUMI, where the macroscopic stresses of 15 static test cases agree with those
+computed on A100 GPUs to a relative difference of $3.3\cdot10^{-10}$; a
+performance analysis of the elasticity kernels on this architecture is
+outstanding. The operators currently reside in the
+\texttt{portable-multigrid} repository; the batched evaluation kernels and the
+periodic constraints they rely on are part of the development version of
+\texttt{deal.II}.

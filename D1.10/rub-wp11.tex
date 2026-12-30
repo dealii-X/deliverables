@@ -1,0 +1,536 @@
+% RUB contribution to D1.10, Section 2 (WP1.1).
+% Included from D1.10_dealii-improv-final.tex via \input{rub-wp11}.
+% Figures: D1.10/figures/rub_*.{pdf,tex}; labels: sec:rub-*, fig:rub-*, tab:rub-*.
+% Report only work done after D1.9 (July 2026), and state the status of the
+% WP1.1 goals of the Grant Agreement.
+
+% [Introduction to WP1.1: goals from the Grant Agreement and an overview of
+%  the work since D1.9. To be written once the subsections are in place.]
+
+\subsection{Scalable matrix-free multigrid for high-order DG methods on GPUs}
+\label{sec:rub-dg-mg}
+
+Deliverable D1.9 introduced matrix-free kernels for discontinuous Galerkin (DG)
+discretizations on GPUs and a first multigrid solver for them. Since then, we have
+turned this solver into a complete GPU implementation, optimized the communication
+in the solver and in \texttt{deal.II}, and studied its scalability on up to 8192
+NVIDIA GH200 GPUs of JUPITER and 1024 graphics compute dies (GCDs) of the AMD MI250X
+GPUs of LUMI. Part of these results has been submitted to a conference for publication in 2027. This section
+summarizes the main findings and reports supporting measurements.
+
+\paragraph{Discretization and solver.}
+We consider the Poisson equation as a model problem for elliptic problems. It is a component
+in many sophisticated solvers of coupled problems in the dealii-X consortium. One
+example is its role as the pressure Poisson equation of
+projection and splitting schemes for the incompressible Navier--Stokes equations.
+For developing the exascale infrastructure of the deal.II library, we consider the
+Poisson equation on
+a cube with Dirichlet boundary conditions. It is discretized by the symmetric interior
+penalty method (see the bilinear form in D1.9 or, for example,~\cite{Kronbichler2018} and references therein) with tensor-product polynomials of higher
+degrees (here, $p=4$) on hexahedral meshes. Even though the mesh is Cartesian, all operators use
+the general code path for deformed cells or variable-anisotropic coefficients, which loads the geometric factors at every
+quadrature point. The linear system is solved by the conjugate gradient (CG) method in
+double precision, preconditioned by one V-cycle of a hybrid multigrid method in single
+precision \citep{prusak2026}. The V-cycle first transfers from the DG space to the continuous finite
+element space of the same degree on the same mesh, then reduces the polynomial degree
+one by one to 1, and finally coarsens the mesh. All levels are smoothed by a
+Chebyshev iteration of degree 5 around the point Jacobi method, and the coarsest level
+is solved by a Chebyshev iteration as well, so that the whole V-cycle consists of
+matrix-free operator evaluations and vector operations. The solver converges in five CG
+iterations for a residual reduction by $10^{9}$, independently of the mesh size from
+4.1~million to 537~billion unknowns.
+All reported times are the median of nine CG solves after one warm-up solve. They include
+all operations of the CG solve, but not the setup of the solver. Where a configuration was
+run more than once, we report the median over the runs, i.e., the mean for two runs. Runs
+whose median exceeds their fastest solve by more than 15\% are considered disturbed by other
+jobs on the system and are excluded.
+
+\paragraph{Communication.}
+We developed three main ingredients to reduce the cost of data exchange between the
+GPUs as a means to improve the scalability issues documented in the last report. First, the DG
+operator sends only the values and normal derivatives at the faces between subdomains
+(50 values per face for $p=4$) instead of all 125 coefficients of the neighboring cells,
+an observation also made in \cite{KronbichlerKormann2019} for CPUs.
+The part of the operator evaluation exchanging data of adjacent processes is 2.1--2.5 times faster on two JUPITER nodes and 1.8--2.1 times faster
+on one LUMI node with these changes, making the overall DG operator evaluation up to 1.3 times faster.
+Second, the ghost exchange of the continuous levels in the generic \texttt{deal.II} implementation launched one
+packing kernel and waited for the device once per neighboring process, so that a
+single exchange took 120--180\,$\mu$s on JUPITER, compared with an MPI latency of
+3--5\,$\mu$s. We therefore implemented an exchange that packs and unpacks the data for
+all neighbors with a single kernel each, in
+PR~\href{https://github.com/dealii/dealii/pull/20330}{\#20330}\footnote{retrieved on 29.12.2026}
+(opened and merged in October 2026), and that synchronizes the device only once per
+exchange, in PR~\href{https://github.com/dealii/dealii/pull/20339}{\#20339}\footnote{retrieved on 29.12.2026}
+(opened in October and merged in November 2026). Both are part of the development version of
+\texttt{deal.II} and
+will be part of the upcoming release in summer 2027.
+Third, on levels with at least $10^6$ unknowns per GPU, the exchange is overlapped with
+the computation on cells that do not depend on remote data. We chose this threshold
+because the partitioning into different sets of cells (called colors in \texttt{deal.II})
+leads to an increase in the number of cells, which only leads to an increase of
+efficiency if the workload is sufficiently high.
+Figure~\ref{fig:rub-comm} shows the effect of these steps on the complete solver. On
+64 GPUs, the new exchange reduces the solve time from 193.5 to 104.1\,ms for 131M
+unknowns and from 139.9 to 57.0\,ms for 1M unknowns, i.e., by factors of 1.9 and 2.5.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rub_communication_improvements}
+\caption{CG solve time on 1--64 GH200 GPUs for 131M and 524M unknowns with the initial
+ghost exchange of the continuous levels, with one packing and one unpacking kernel for
+all neighbors, additionally with a single device synchronization per exchange, and
+additionally with overlap of communication and computation.}
+\label{fig:rub-comm}
+\end{figure}
+
+\paragraph{Node-level performance.}
+Table~\ref{tab:rub-cpu-gpu} compares the GPUs of a JUPITER node with the 288 Grace CPU
+cores of the same node, running the same solver with the CPU implementation of
+\texttt{deal.II}. From about 1M unknowns per node, the GPUs are faster, by a factor of 12.6
+at 131M unknowns on one node. For small problems, the CPU cores are competitive, because
+kernel launches and device synchronizations limit the solve time on the GPUs to about
+20--30\,ms. The matrix-free Laplace operator reaches up to 74\% of the measured memory
+bandwidth of a GH200 GPU in a roofline analysis, and its throughput saturates at
+35\,GDoF/s on one GH200 GPU and 15\,GDoF/s on one MI250X GCD for $p=4$.
+
+\input{figures/rub_tab_cpu_gpu}
+
+\paragraph{Weak and strong scaling on JUPITER.}
+Figure~\ref{fig:rub-weak} shows the weak scaling efficiency relative to one node
+(4 GPUs). With 131M unknowns per GPU, the solve time grows from 829\,ms on one node to
+932\,ms on 4096 GPUs (1024 nodes), an efficiency of 89\%. The largest run, with 1.07 trillion
+unknowns on 8192 GPUs (2048 nodes, about a third of the exascale system JUPITER booster), is solved in
+1.14\,s with six instead of five CG iterations, an efficiency of 87\% per CG iteration.
+For small loads of 2M unknowns per GPU, the efficiency drops to 57--71\% on 128--4096
+GPUs, because the solve time approaches the latency limit of about 50--100\,ms. The
+overlap of communication and computation reduces the solve time by 2--12\% on 32--1024
+GPUs for loads of 16M unknowns per GPU and more. Table~\ref{tab:rub-strong} lists the
+complete strong scaling data with and without overlap. When the number of GPUs is
+doubled, the efficiency remains at 82--92\% down to 16M unknowns per GPU. Below about
+4M unknowns per GPU, additional GPUs reduce the solve time only little, e.g., from 93 to
+79\,ms for 4.2 billion unknowns on 1024 and 2048 GPUs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rub_weak_efficiency_jupiter}
+\caption{Weak scaling on JUPITER: parallel efficiency of the CG solve relative to one
+node (4 GPUs) for a fixed number of unknowns per GPU, overlap on. Open marker: 1.07
+trillion unknowns on 8192 GPUs, which needs six instead of five CG iterations;
+efficiency per CG iteration.}
+\label{fig:rub-weak}
+\end{figure}
+
+\input{figures/rub_tab_strong}
+
+\paragraph{Weak scaling on LUMI.}
+The same code runs on LUMI with the HIP backend of Kokkos and again converges in five CG
+iterations. With all levels on the GPUs, the weak scaling efficiency from one to 64 nodes
+(8--512 GCDs) is 96\% at 131M unknowns per GCD, 91--92\% at 32.8M and 65.5M unknowns per
+GCD, and 64\% at 2M unknowns per GCD (Table~\ref{tab:rub-lumi-cpu-gpu}, rows ``GPUs'').
+At 131M unknowns per device, one LUMI node needs 2.56\,s (Table~\ref{tab:rub-lumi-cpu-gpu})
+and one JUPITER node 0.83\,s; with eight GCDs on a
+LUMI node and four GPUs on a JUPITER node, a JUPITER node thus delivers about 1.5 times
+the throughput of a LUMI node.
+
+\paragraph{Coarse levels.}
+Figure~\ref{fig:rub-levels} splits the time of the V-cycle among the levels for 16.8
+billion unknowns on 256 GPUs. On the finest levels, the time is proportional to the
+number of unknowns, as expected for memory-bound kernels. On the levels with less than
+about $10^5$ unknowns, the time does not decrease further: the smoother takes 1.1--1.3\,ms
+on each of the levels L1--L4 (27 to 4.9k unknowns) over ten solves, because kernel
+launch and communication latencies dominate. These levels and the coarse solver take
+9--10\% of the V-cycle time for large loads per GPU, but their share grows to 22\% in
+strong scaling of 4.2 billion unknowns from 64 to 256 GPUs and to 61\% for 262M
+unknowns on 256 GPUs. Keeping the coarse meshes on fewer processes, with at least
+$G$ cells per process, reduces this latency. On 16 GPUs, $G=16384$ reduces the solve time
+by 22\% for 32.8M unknowns and by 4\% for 524M unknowns compared to $G=16$; on LUMI, the
+reduction is 11--23\% for 0.5M--2M unknowns per GCD.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rub_level_times}
+\caption{Time spent on each level of the V-cycle, accumulated over ten CG solves, for
+16.8 billion unknowns on 256 GH200 GPUs, overlap on. L0 is the coarse mesh, L1--L9 the
+mesh levels with linear elements, L10--L11 the levels with degree 1 and 2 on the finest
+mesh and L12 the DG level. Dotted: time proportional to the number of unknowns.}
+\label{fig:rub-levels}
+\end{figure}
+
+\paragraph{Coarse levels on the CPU cores.}
+As the CPU cores outperform the GPUs for small problems, we run the coarse levels on the
+CPU cores of the same nodes, which otherwise stay idle. Each GPU is driven by one MPI
+process, and further MPI processes on the neighboring cores take over all levels with
+at most $N_{\text{s}}$ unknowns per process. The residual is copied to the host and
+redistributed at the switch level, while the V-cycle and its convergence remain
+unchanged. While the GPU levels are processed, the CPU-only processes wait in a
+sleeping rather than a busy wait, because busy waiting on the Grace cores slowed down
+the GPU kernels by 4--5\%. On 512 GCDs of LUMI, this hybrid CPU--GPU solver lowers the
+latency limit of the solve time from 90--110\,ms to 57--70\,ms, and the strong scaling
+efficiency for 2.1 billion unknowns on 512 GCDs, relative to 16 GCDs, increases from 38\%
+to 51\%. Table~\ref{tab:rub-lumi-cpu-gpu} shows the complete weak scaling data on LUMI:
+at 2M unknowns per GCD, the efficiency on 512 GCDs increases from 64\% to 75\%, while for
+large loads both variants perform alike. On 128--512 GCDs, the solve time of the hybrid
+solver varies more from solve to solve, with medians 15--40\% above the fastest solve.
+We keep these runs in Table~\ref{tab:rub-lumi-cpu-gpu}, as excluding them would hide this
+behavior. On one JUPITER node, the hybrid solver is 1.2--1.6 times faster up to 4M unknowns per GPU.
+
+\input{figures/rub_tab_lumi_cpu_gpu}
+
+\paragraph{Additive multigrid.}
+Additive multigrid methods process the levels independently and could thus hide the
+latency of the coarse levels behind the work on the fine levels. We implemented the
+Multadd method of \citet{VassilevskiYang2014}, which recovers the convergence of the V-cycle
+by smoothed transfer operators, and variants with cheaper transfer smoothers and
+level corrections. Table~\ref{tab:rub-additive-its} lists their iteration counts. Multadd
+needs the same number of iterations as the V-cycle, but it is 1.71--1.76 times slower
+on 64 GPUs, because the smoothed transfers apply the operator on every level a second
+time; the cheaper variants need 7--20 instead of 4--5 iterations. A cost model based on
+the measured level times shows that, even with ideal concurrent execution of the coarse
+levels, the best variant would be 1.2--1.7 times slower than the V-cycle. For this
+solver, moving the coarse levels to the CPU cores is therefore the more effective
+strategy, as it adds neither work on the fine levels nor iterations.
+
+\input{figures/rub_tab_additive_its}
+
+\paragraph{Software.}
+The solver, the benchmark programs and the scripts are available in the
+\texttt{portable-multigrid} repository of dealii-X.\footnote{\url{https://github.com/dealii-X/portable-multigrid}, retrieved on 28.12.2026}
+The solver builds on the portable matrix-free framework of \texttt{deal.II}, including
+the batched evaluation kernels that our group developed and contributed to the
+development version of \texttt{deal.II}.
+
+\paragraph{Status.}
+% Relation to the WP1.1 goals and to exploitable result 1 (D4.4).
+With these results, the multigrid solver of WP1.1 runs on about a third of the JUPITER
+booster with a weak scaling efficiency of close to 90\%, and the same code runs on the
+AMD GPUs of LUMI with similar efficiency. The analysis identifies the latency of the
+coarse levels as the main obstacle for strong scaling, and the hybrid CPU--GPU solver
+reduces it by about a third. As discussed above, the fine levels are memory-bandwidth
+limited according to roofline performance arguments,
+and provide almost full utilization of the memory interface, again aligning
+the performance model with the actual implementation.
+Future work concerns communication-avoiding and asynchronous
+coarse-level strategies, device-initiated communication, and the application of the solver
+in incompressible flow solvers.
+
+\subsection{Collaboration with the POP Centre of Excellence}
+\label{sec:rub-pop}
+
+Following the recommendation of the intermediate review, dealii-X established a
+collaboration with the POP3 (Performance Optimisation and Productivity) Centre of
+Excellence on the scalability of the multigrid solver on JUPITER, as reported in
+deliverables D1.3 and D5.3. The interaction has been close throughout the reporting
+period. Members of POP3 took part in the dealii-X workshop in Garching in October 2026,
+where we discussed the solver and its measurements in a face-to-face meeting.
+
+The performance assessment report of POP3 is not yet available. Two circumstances
+have delayed it: the complexity of \texttt{deal.II} and of its software dependencies,
+which makes the installation on a new system laborious, and the limited availability
+of JUPITER, which was down for large parts of the recent months. In the meantime, we
+resolved many of the scalability issues ourselves. The measures of
+Section~\ref{sec:rub-dg-mg}, namely the ghost exchange with a single packing kernel
+and a single device synchronization, the overlap of communication and computation,
+and the coarse levels on the CPU cores, address the communication latency on the
+coarse levels of the multigrid hierarchy that motivated the assessment.
+
+The collaboration is ongoing and continues beyond this report. An independent
+assessment of the communication behavior remains important for the sustainability of
+the project results and for their impact on the \texttt{deal.II} library and on the
+applications that build on it.
+
+\subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
+\label{sec:rub-rt-ns}
+
+We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. A consistent splitting formulation of the equations decouples the velocity and pressure updates, and a linearly implicit treatment of the convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties, and then ported to GPUs. A version with explicit treatment of the convective term was used in a setting with mixed precision on GPUs \citep{prusak2026}, as described in more detail below.
+
+As a next step, we developed an implementation of the linearly implicit convective operator on GPUs. In contrast to \textcolor{red}{cite preprint}, we employed the divergence formulation instead of the convective one. It reads as 
+\begin{equation*}
+	\begin{aligned}
+		c_{\mathrm{div}}(\ve{u}, \ve{w}, \ve{v}) :={}
+		& -\left(\ve{u} \otimes \ve{w}, \nabla \ve{v}\right)_{K}
+		+ \left(\{\!\{\ve{u} \otimes \ve{w}\}\!\}\,\ve{n}
+		+ \tfrac{1}{2}\Lambda [\![\ve{u}]\!], \ve{v}\right)_{F_i} \\
+		& + \left(\ve{v}, |\ve{w} \cdot \ve{n}|\,\ve{u}\right)_{F_b \cap \Gamma_D}
+		+ \left(\ve{v}, (\ve{u} \otimes \ve{w})\,\ve{n}\right)_{F_b \cap \Gamma_N}
+	\end{aligned}
+\end{equation*}
+with $\ve{w}$ being the convective velocity (extrapolated from the previous time steps), $K$ referring to a cell with outward unit normal $\ve{n}$, $F_i$ and $F_b$ corresponding to its interior and boundary faces, and $\Gamma_N$ and $\Gamma_D$ to the Neumann and Dirichlet parts of the boundary, respectively. Furthermore, $\{\!\{\cdot\}\!\}$ and $[\![\cdot]\!]$ denote the standard average and jump operators, and $\Lambda$ is the stabilization parameter of the local Lax--Friedrichs flux.
+
+For spatial discretization, we developed a new implementation based on
+Raviart--Thomas finite elements. These elements have excellent stability and
+conservation properties, but were traditionally considered too expensive for
+production computations. With the matrix-free algorithms developed in the RUB
+group, we could close this efficiency gap. A crucial ingredient to matrix-free algorithms,
+which evaluate integrals on the fly, is
+to construct a mapping from the reference to the physical cell via a
+contravariant Piola transformation
+\begin{equation*}
+	    \ve{P}_{F_e}\widetilde{\ve{u}}_h^{\,e}(\ve{\xi}) = J\ve{F}_e(\ve{\xi})^{-1}D\ve{F}_e(\ve{\xi})\widetilde{\ve{u}}_h(\ve{\xi})
+\end{equation*}
+with $D\ve{F}_e(\ve{\xi})$ and $J\ve{F}_e(\ve{\xi})$ being the Jacobian of the
+mapping $\ve{F}_e$ and the determinant of the Jacobian, respectively. For
+non-affine meshes, gradients in the Laplace and convective operators contain
+additional terms involving $\nabla D\ve{F}_e$. We extended our initial affine
+GPU implementation, so that both operators support general meshes, which was
+tested on the periodic hill case further described below.
+
+In \cite{prusak2026}, we developed a mixed-precision scheme for execution of
+the core algorithms on GPUs and utilized the higher compute capability and
+lower memory transfer of lower-precision formats. We could demonstrate that
+the matrix-free operator evaluation kernels for both the DG elements (for the
+pressure Poisson solver according to the previous subsection) and
+Raviart--Thomas elements show an almost perfect 2$\times$ speedup when going
+from FP64 to FP32 number formats. However, flow simulations at high
+resolution, such as production runs with more than 10 billion spatial
+unknowns, also require tight solver tolerances on the order of $10^{-10}$ for
+not altering the turbulent flow properties. Therefore, we developed an
+algorithm based on the iterative refinement idea, where an accurate initial
+guess is computed by a least-squares projection from solutions at previous
+time steps~\citep{Lohner2004}. The overall steps of a mixed-precision
+Navier--Stokes solver based on consistent splitting with Raviart--Thomas proposed
+in our work are thus:
+\begin{itemize}[nosep]
+\item Compute pressure right-hand side (FP64).
+\item Compute initial guess for the pressure Poisson using the projective
+  procedure of \cite{Lohner2004} (FP32 for dot products, FP64 for vector).
+\item Solve pressure Poisson equation in FP32 with multigrid V-cycle in FP32
+  if required residual reduction is at most $10^{3}$, otherwise use CG in
+  FP64 with multigrid V-cycle in FP32 as described above.
+\item Compute velocity right-hand side (FP64).
+\item Compute initial guess either by projection (in mixed FP32/FP64 format)
+  or by extrapolation from 4 previous time-step solutions (in FP64 to avoid
+  cancellation effects).
+\item Compute diagonal preconditioner in FP32 or BF16.
+\item Solve linear system for velocity in FP32; typically with accurate
+  initial guess this requires at most a reduction by $10^2$ to $10^3$.
+\end{itemize}
+These operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
+
+
+\input{rub-wp11-bench}
+
+\subsection{Turbulent flow simulations at large scale}
+\label{sec:rub-periodic-hill}
+
+The periodic hill flow is an established benchmark for separated, wall-bounded turbulent
+flow: the flow detaches behind a hill, forms a recirculation bubble and reattaches before the
+next hill, which makes it a demanding test for incompressible flow solvers. Together with another collaborator,
+Richard Schussnig, we performed direct numerical simulations (DNS) of this benchmark at
+the Reynolds numbers $\mathrm{Re}_H = 5{,}600$, $10{,}595$ and $19{,}000$, based on the hill
+height $H$, with the $H(\mathrm{div})$-conforming solver for the incompressible Navier--Stokes
+equations of Section~\ref{sec:rub-rt-ns}. A manuscript is in preparation.
+
+\paragraph{Method.}
+The solver uses the consistent splitting scheme with an $H(\mathrm{div})$-conforming
+discontinuous Galerkin discretization of the velocity, which removes the penalty terms that
+are otherwise needed to enforce the continuity of the normal velocity. It is implemented in
+the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II}: all operators
+are applied with sum factorization and SIMD vectorization over batches of cells, the
+spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
+equation is preconditioned by the mixed-precision hybrid multigrid method. The simulations
+use polynomial spaces with $k=5$ to $8$ nodes per cell and direction, i.e., up to seventh
+order in space, and third order in time. The mesh follows the hill geometry
+(Figure~\ref{fig:rub-ph-mesh}). The simulations comprise up to 604 million grid points at
+$\mathrm{Re}_H=10{,}595$, and runs with up to 2.04 billion grid points at
+$\mathrm{Re}_H=19{,}000$ are ongoing.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{figures/rub_periodic_hill_mesh}
+\caption{Computational domain of the periodic hill benchmark with a coarse version of the
+mesh.}
+\label{fig:rub-ph-mesh}
+\end{figure}
+
+\paragraph{Results.}
+At $\mathrm{Re}_H = 5{,}600$ and $10{,}595$, the mean flow and most turbulence statistics agree
+with the reference DNS of \citet{KrankHills2018} within the sampling error
+(Figure~\ref{fig:rub-ph-velocity}), and they do not change between $k=6$, 7 and 8, i.e., they
+are converged in resolution. With $k=6$, the solver needs about as many grid points per volume
+as the reference DNS. Beyond the resolution, the study
+quantifies two further sensitivities of the benchmark. First, the quantities of the
+recirculation zone, e.g., the reattachment point and the skin friction, converge slowly in
+time: we estimate their sampling error by block averaging and jackknife methods and find that
+even the reference DNS, averaged over 61 flow-through times, is uncertain in the reattachment
+point by about $0.06$--$0.08\,H$. Second, a domain width of $6.75\,H$ instead of the benchmark
+width of $4.5\,H$ increases the near-wall turbulence kinetic energy in the recirculation zone by
+about 9\%, while the mean flow remains unchanged. Furthermore, we optimized the mesh by moving
+its points such that the ratio of the grid size to the Kolmogorov length $h/\eta$ is evened
+out; the displacement is computed from a linear elasticity problem. With
+the same number of grid points, the maximum of $h/\eta$ decreases from 5.2 to 3.7. At
+$\mathrm{Re}_H = 19{,}000$, where fully resolved data are scarce, all discretizations agree
+with each other and with experimental data in the mean velocities, and the runs that provide
+new reference data are being completed. The statistics, including their confidence
+intervals, will be published as reference data.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/rub_periodic_hill_Re10595_mean_u}
+\caption{Mean streamwise velocity profiles at several positions along the periodic hill at
+$\mathrm{Re}_H = 10{,}595$ for $k=6,7,8$ and on the optimized mesh, compared with DNS
+\citep{KrankHills2018}, LES \citep{Breuer2009} and PIV measurements \citep{Rapp2011}.
+Shaded areas are the 95\% confidence intervals of the time averages.}
+\label{fig:rub-ph-velocity}
+\end{figure}
+
+\paragraph{Adaptivity and semi-coarsening.}
+% Owner: Martin (item 8 of his list; one page on experiments and tradeoffs).
+\textit{[To be provided by Martin.]}
+
+\subsection{Matrix-free algorithms for the Vlasov--Poisson problem}
+\label{sec:rub-vlasov}
+
+Complementary to the GPU work, we assessed matrix-free DG algorithms in a setting
+where the data movement between processes, rather than the arithmetic, determines the
+performance: the six-dimensional Vlasov--Poisson system of kinetic plasma physics.
+Although the application lies outside the human body, it is an extreme test case for
+the communication patterns of explicit high-order DG solvers, and the strategies
+developed here for reducing communication carry over to other bandwidth- and latency-bound
+parts of the dealii-X software stack. The work was carried out in collaboration with
+Katharina Kormann (RUB) and has been submitted for publication to \emph{The International
+Journal of High Performance Computing Applications}.
+
+\paragraph{Problem setting.}
+The Vlasov equation describes the evolution of a particle distribution function in
+phase space, i.e., in three dimensions of configuration space and three dimensions of
+velocity space. It is coupled to the Poisson equation for the electric potential in
+configuration space. In every stage of the explicit Runge--Kutta time integration, the
+solver integrates the distribution function over the velocity space to obtain the charge
+density, solves the three-dimensional Poisson equation, computes the electric field, and
+evaluates the six-dimensional advection operator. We use the matrix-free DG implementation
+of the \texttt{hyper.deal} library~\citep{Munch2021}, which builds on \texttt{deal.II} and constructs the
+six-dimensional mesh as the tensor product of meshes in configuration and velocity space.
+The phase-space advection operator dominates the run time.
+
+\paragraph{Data access and communication.}
+In six dimensions, a DG solver exchanges five-dimensional face data between processes,
+and the surface-to-volume ratio of the subdomains is much larger than in three
+dimensions. Table~\ref{tab:rub-ghost-volume} quantifies this effect for the synchronous
+algorithm (SA), which exchanges the ghost data in every Runge--Kutta stage. For the same
+536.9M unknowns per node, the ghost data per stage on 64 nodes amount to 130\,GB in six
+dimensions compared with 19.6\,GB in four dimensions, and the throughput per core drops from
+21.8 to 12.1~MDoF/s from one to 64 nodes, whereas it remains at 26--31~MDoF/s in four
+dimensions. Unlike the GPU multigrid solver of Section~\ref{sec:rub-dg-mg}, which is limited
+by the latency of small messages, the six-dimensional solver is thus limited by the volume
+of the exchanged data. The data layout matters as well: since the algorithms below access
+stored data per process-boundary face, the operator is vectorized within cells rather than
+across batches of cells, which would otherwise lead to divergent SIMD lanes.
+
+\input{figures/rub_tab_ghost_volume}
+
+\paragraph{Communication-avoiding algorithms.}
+The asynchronous DG method allows the fluxes on process-boundary faces to be computed
+from delayed data. Asynchrony-tolerant (AT) fluxes combine the stored fluxes of previous
+time levels such that the order of accuracy is retained despite the delay. Based on this
+method, we implemented two communication-avoiding algorithms in \texttt{hyper.deal}. The
+communication-avoiding algorithm CAA($L$) skips the halo exchange for $L$ time steps and
+uses AT fluxes in the meantime. Its stable CFL number, however, decreases with the delay,
+e.g., from 0.49 for SA to 0.15 for $L=5$ (Table~\ref{tab:rub-caa-variants}). The optimized
+variant CAA-O($T$--$C$), which we developed in this work, exchanges data only in the first
+stage of each Runge--Kutta step during $T$ time steps, followed by $C$ fully synchronous
+time steps. This bounds the delay to the offsets between the Runge--Kutta stages. As a
+result, CAA-O(5--3) reduces the number of exchanges by 42\% at a CFL limit of 0.48 compared
+with 0.49 for SA, and the accuracy is not affected by the communication reduction. The
+price is additional memory access to the stored fluxes: on 256 nodes, the computation time
+of the communication-avoiding variants increases by 5--10\% in six dimensions. The total
+memory data volume measured with hardware counters on two nodes, however, decreases from
+92.7\,TB for SA to 81.1\,TB for CAA-O(100--3), i.e., by 12\%.
+
+\input{figures/rub_tab_caa_variants}
+
+\paragraph{Results.}
+All experiments were run with polynomial degree $N_p=3$ on the Fritz cluster of NHR@FAU
+(two Intel Xeon Platinum 8360Y CPUs with 72 cores per node, HDR100 InfiniBand), with one
+MPI process per core. For six-dimensional advection on 256 nodes, the communication-avoiding
+variants reduce the total run time by 4--15\% compared with SA. Figure~\ref{fig:rub-adv-tts}
+takes the different CFL limits into account: on 64 nodes, CAA-O(5--3) reaches a lower time to
+solution than SA and CAA-O(5--4), as the saved communication outweighs the slightly larger
+number of time steps.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.6\textwidth}{!}{%
+\includegraphics[width=87mm]{figures/rub_adv-ws-k3-6d-G22-time-to-solution-P4608-v2}%
+\put(-245,85){\footnotesize{\rotatebox{90}{\footnotesize{Time (s)}}}}}
+\caption{Time to solution of six-dimensional advection with the synchronous algorithm (SA)
+and two optimized communication-avoiding variants, each at its stable CFL limit: computation,
+communication and total time on 64 nodes (4608 processes), $N_p=3$, 34.4B unknowns, final time
+$t_{\text{final}}=2.0$.}
+\label{fig:rub-adv-tts}
+\end{figure}
+
+For the complete Vlasov--Poisson solver, Figure~\ref{fig:rub-vp-weak} shows weak scaling with
+536.9M unknowns per node on up to 512 nodes (36,864 cores) and with 2.1B unknowns per node on
+up to 256 nodes. All runs perform the same number of time steps, i.e., all variants use the same
+time step. On 512 nodes, CAA($L=5$) and CAA-O(100--3) reduce the total run time by factors of
+1.76 and 1.72 and the time of the advection operator by factors of 1.85 and 1.90, and
+CAA-O(5--3) by factors of 1.18 and 1.23. The weak scaling efficiency of the total run time
+relative to one node is 26\% for SA, 29\% for CAA-O(5--3), and 39--40\% for CAA($L=5$) and
+CAA-O(100--3). With 2.1B unknowns per node, the ghost data per stage grow from 13.9\,GB on 4
+nodes to 357\,GB on 64 nodes, and on 256 nodes the throughput increases from 7.96~MDoF/s per
+core for SA to 9.64 for CAA-O(5--3) and 13.2 for CAA($L=5$) and CAA-O(100--3).
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\includegraphics[width=87mm]{figures/rub_vp-6d-ws-total-time-caa-v2}%
+\put(-147, -20){\small{(a) Total time}}%
+\put(-153,-4){\footnotesize{Nodes ($\times$ 72 CPUs)}}%
+\put(-245,70){\footnotesize{\rotatebox{90}{\footnotesize{Total time (s)}}}}%
+\put(-54, 140){\scriptsize{\textcolor{blue}{1.21$\times$}}}%
+\put(-54, 125){\scriptsize{\textcolor{magenta}{1.65$\times$}}}%
+\put(-54, 117){\scriptsize{\textcolor{cyan}{1.67$\times$}}}%
+\put(-36, 91){\scriptsize{\textcolor{blue}{1.18$\times$}}}%
+\put(-36, 72){\scriptsize{\textcolor{magenta}{1.72$\times$}}}%
+\put(-36, 62){\scriptsize{\textcolor{cyan}{1.76$\times$}}}%
+\includegraphics[width=87mm]{figures/rub_vp-6d-ws-step5-caa-v2}%
+\put(-155, -20){\small{(b) Advection time}}%
+\put(-153,-4){\footnotesize{Nodes ($\times$ 72 CPUs)}}%
+\put(-245,80){\footnotesize{\rotatebox{90}{\footnotesize{Time (s)}}}}%
+\put(-54, 152){\scriptsize{\textcolor{blue}{1.21$\times$}}}%
+\put(-54, 126){\scriptsize{\textcolor{magenta}{1.65$\times$}}}%
+\put(-54, 134){\scriptsize{\textcolor{cyan}{1.63$\times$}}}%
+\put(-36, 88){\scriptsize{\textcolor{blue}{1.23$\times$}}}%
+\put(-36, 51){\scriptsize{\textcolor{magenta}{1.90$\times$}}}%
+\put(-36, 63){\scriptsize{\textcolor{cyan}{1.85$\times$}}}}
+\vspace{0.6cm}
+\caption{Weak scaling of (a) the total run time and (b) the time of the advection operator of
+the six-dimensional Vlasov--Poisson solver for 200 time steps with the synchronous algorithm (SA)
+and the communication-avoiding variants, $N_p=3$, 536.9M (circles) and 2.1B (triangles) unknowns
+per node. The numbers give the speed-up over SA on 256 nodes (2.1B unknowns per node) and on
+512 nodes (536.9M unknowns per node). Dashed: ideal weak scaling.}
+\label{fig:rub-vp-weak}
+\end{figure}
+
+These speed-ups hold for the same time step. If each variant is run at its own stable CFL
+limit, estimated from the advection tests in Table~\ref{tab:rub-caa-variants}, CAA($L=5$)
+and CAA-O(100--3) need about three times as many time steps as SA, and are then generally
+slower than SA. CAA-O(5--3), in contrast, needs almost the same number of time steps
+and remains about 1.16 times faster.
+
+\paragraph{Lessons learned.}
+The study shows that a reduction of the communication volume translates only partly into
+a reduction of the run time, because the time also depends on latency, synchronization and
+the overlap with computation. The relevant measure is the time to solution, which weighs the
+saved communication against the stability limit: the variants with the largest communication
+savings pay off only when the time step is limited by accuracy rather than stability, whereas
+CAA-O(5--3) reduces the time to solution at the stability limit of the synchronous scheme.
+Algorithms that relax the data dependencies at the level of the numerical method can thus
+recover a part of the parallel efficiency at large scale. The same idea of relaxing
+synchronization is a candidate for the latency-bound coarse levels of the GPU multigrid
+solver in Section~\ref{sec:rub-dg-mg}.
+
+\subsection{Energy efficiency of matrix-free operators}
+\label{sec:rub-energy}
+% Collaboration with LRZ. 
+\textit{[To be written.]}
+
+\subsection{Matrix-free hyperelasticity operators on GPUs and matrix assembly on the device}
+\label{sec:rub-lung-assembly}
+% Owners: Ivan, Martin.
+\input{rub-wp11-elasticity}
+
+\subsection{Coupled problems}
+\label{sec:rub-coupled}
+% Owner: Martin. 
+\textit{[To be provided by Martin.]}

@@ -1,0 +1,21 @@
+% Request paths from tools/workflow-mcp/README.md and the v1 workflow contract.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ box/.style={draw=EUblue!60,fill=EUblue!5,rounded corners=3pt,align=center,
+   minimum width=4.15cm,minimum height=1.36cm,inner sep=3pt},
+ user/.style={box,fill=orange!9,draw=orange!70!black},
+ service/.style={box,fill=teal!7,draw=teal!70!black},
+ req/.style={draw=EUblue!85,thick,->,>=stealth},
+ tag/.style={font=\sffamily\footnotesize,fill=white,text=EUblue,inner sep=2pt}]
+\node[user] (client) at (0,0) {\textbf{Authoring tools}\\MCP client or Pi};
+\node[box] (mcp) at (5.35,0) {\textbf{Coral MCP}\\Desktop or standalone};
+\node[box] (editor) at (10.7,0) {\textbf{Editor session}\\Graph and dashboard};
+\node[service] (backend) at (10.7,-2.62) {\textbf{Python orchestrator}\\Validate and schedule};
+\node[service] (run) at (5.35,-2.62) {\textbf{Execution host}\\Serial or MPI};
+\node[user] (out) at (0,-2.62) {\textbf{Run outputs}\\Files and time series};
+\draw[req] (client) -- (mcp);
+\draw[req] (mcp) -- (editor);
+\draw[req] (editor) -- node[tag]{v1 exchange} (backend);
+\draw[req] (mcp.south) -- ++(0,-.63) -- node[tag,above]{Standalone access} ++(2.72,0) |- (backend.168);
+\draw[req] (backend) -- (run);
+\draw[req] (run) -- (out);
+\end{tikzpicture}

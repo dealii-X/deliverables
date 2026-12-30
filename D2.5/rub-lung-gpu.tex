@@ -1,0 +1,283 @@
+% RUB contribution to D2.5, Section 2 (lungs): GPU port of the alveolar
+% mechanics solver. Included from D2.5_application-improv-final.tex.
+% Labels: sec:rub-lung-gpu, tab:rub-lung-validation, tab:rub-lung-scaling.
+% The operators (kernels, storage levels, tetrahedra, surface term, device
+% assembly, periodic constraints) are reported in D1.10 and not repeated here.
+
+\subsection{GPU port of the alveolar mechanics solver (RUB)}
+\label{sec:rub-lung-gpu}
+
+Together with TUM, we ported the alveolar mechanics application to GPUs. The
+port is a new solver in the \texttt{portable-multigrid} repository, built on
+the matrix-free hyperelasticity operators described in deliverable D1.10, and
+covers the cases of the ExaDG~\citep{Arndt2020} application: the Ogden
+material~\citep{ogden1972large}, symmetry and
+periodic boundary conditions with a prescribed macroscopic deformation
+gradient $\boldsymbol{F}$, constant surface tension and the dynamic surfactant
+model~\citep{otis1994dynamic,wiechert2009modeling}, on hexahedral and tetrahedral meshes. Porting the solver and making it
+fast had our highest priority in the reporting period, since the advancements
+of the model planned in this work package depend on simulations that can be
+repeated quickly. The problem is very challenging for a GPU solver: a
+nonlinear material under large deformations, a surface term with a
+history-dependent surfactant model, and thin-walled geometries that require
+unstructured meshes of low polynomial degree, on tetrahedra for the real
+tissue. Besides the run times, the main
+return of the port so far is that simulations of the real geometry with
+quadratic elements changed from a single large computation into a routine
+one: a complete breathing cycle with 12.8 million unknowns takes 14 to 32
+minutes on four A100 GPUs. We could therefore repeat such runs many times with
+diagnostics, and these runs told us more about the model and the geometry than
+about the solver. This section is organized accordingly.
+
+\paragraph{Solver.}
+Each load or time step is solved by a Newton method with a residual-based
+step length control, as in ExaDG, and a step that fails is repeated in
+substeps. The linear systems are solved by the conjugate gradient method, or
+by GMRES when the surface tension makes the tangent indefinite. The
+preconditioner is a $p$-multigrid method that reduces the polynomial degree
+to 1 with Chebyshev smoothers on all levels and continues with one V-cycle of
+the algebraic multigrid method MueLu~\citep{muelu2019guide} of Trilinos, which
+runs on the device.
+The residual is evaluated in double precision; the multigrid levels, the
+stored linearization data and the algebraic multigrid can run in single
+precision. The tangent of the surface tension enters the smoothers and the
+matrix of the lowest-degree level, which is assembled on the device and
+rebuilt only when the iteration counts grow.
+
+Algebraic multigrid applied directly to the matrix of the quadratic elements
+was not a viable alternative on GPUs for the tissue sample considered below.
+With 12.8 million unknowns in double precision, the setup of MueLu with
+default settings did not fit into four A100 GPUs with 40\,GB, on which the
+$p$-multigrid solver runs the whole simulation. On eight GPUs the setup fit,
+but GMRES needed 387 iterations in the first Newton iteration and did not
+converge within 2000 in the second, whereas the $p$-multigrid solver needs 20
+to 65 iterations per solve for the same load step.
+
+\paragraph{Validation against ExaDG.}
+We compared the solver with ExaDG on the tetrakaidecahedral (TKD) unit cell,
+meshed with 55\,200 hexahedra or 331\,200 tetrahedra (0.26 and 1.69 million
+unknowns at degree 1 and 2), and on the real geometry of
+Figure~\ref{fig:PictureTUM1} (606\,437 nodes, 2.78 million tetrahedra) at
+degree 1. The compared quantity is the macroscopic first Piola--Kirchhoff
+stress at every load or time step; Table~\ref{tab:rub-lung-validation}
+summarizes the result. Where both codes take the same time steps, the stresses
+agree to better than $10^{-6}$. All larger differences, up to $10^{-2}$ in one
+case, occur in runs in which one of the codes subdivided a time step, and they
+first appear in that step. This is consistent with the surfactant state being
+advanced once per accepted step; a run of both codes with identical substeps
+was not made. The validation also revealed a defect of our drivers in the
+hand-over from the equilibration phase to the surfactant kinetics, which is
+corrected. The agreement shows that the two codes
+solve the same discrete problem; it does not by itself validate the model.
+
+\begin{table}[htbp]
+\centering
+\caption{Validation of the GPU solver against ExaDG: largest relative
+difference of the macroscopic stress over all steps of a run. ``Surfactant''
+denotes the 32 dynamic load cases of the TKD campaign. Wall times are totals
+over the runs of a row, on one NVIDIA A100 GPU for the GPU solver; ExaDG ran
+on 8 cores of a workstation shared with other work for the TKD cases and on
+64 cores for the real geometry.}
+\label{tab:rub-lung-validation}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllrlrr}
+\hline
+mesh & case & $p$ & runs & stress difference & GPU [s] & ExaDG [s] \\
+\hline
+TKD hex, tet & static, symmetric          & 1, 2 & 8  & $\le 3\cdot10^{-9}$ & -- & -- \\
+TKD tet      & static, periodic           & 1, 2 & 24 & $\le 6.3\cdot10^{-9}$ & -- & -- \\
+TKD tet      & constant surface tension   & 1, 2 & 28 & $\le 7.6\cdot10^{-8}$ & -- & -- \\
+TKD hex      & surfactant                 & 1    & 32 & $\le 2.9\cdot10^{-7}$ in 29 runs & 3745 & 31\,585 \\
+TKD hex      & surfactant                 & 2    & 32 & $\le 6.5\cdot10^{-7}$ in 27 runs & 8496 & 209\,863 \\
+TKD tet      & surfactant                 & 1    & 32 & $\le 3.6\cdot10^{-7}$ in 29 runs & -- & -- \\
+TKD tet      & surfactant                 & 2    & 30 & $\le 3\cdot10^{-7}$ in 24 runs & -- & -- \\
+real         & inflation, 41 steps        & 1    & 1  & $\le 5\cdot10^{-8}$ & 296 & 346 \\
+real         & surfactant, 104 steps      & 1    & 1  & $\le 2\cdot10^{-8}$ in steps 1--78 & 617 & 1740 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{What the real geometry showed at degree 2.}
+ExaDG reference solutions on the real geometry exist for linear elements
+only. With quadratic elements the problem has 12.8 million unknowns. On four A100
+GPUs a typical load step takes about 8 seconds, with 2 to 3 Newton
+iterations, and a breathing cycle of 32 load steps takes 14 to 32 minutes.
+The cycle time is not set by the typical step: in every cycle the three most
+expensive steps, the worst of them with more than 100 Newton iterations, take
+50 to 70\% of the time. They belong to the two difficult phases described
+below. With these run times we could run the inflation
+and the breathing protocol repeatedly with different diagnostics. The findings
+are the following.
+\begin{itemize}
+\item \emph{Linear elements lock.} With the bulk modulus of the reference
+($\nu = 0.49$), the stress of the linear elements lies 16\% above that of
+the quadratic elements at small loads and 6\% at 70\% of the inflation; cubic
+elements differ from quadratic ones by 0.3\% at the smallest load. On the TKD
+cell the difference is 3--6\%. The linear solution is thus reproducible between the codes, but too
+stiff.
+\item \emph{The deformation concentrates at creases of the alveolar surface.}
+In the quadratic solution, the local volume ratio $J$ reaches 0.43 to 2.7 in
+small groups of well-shaped elements, although the material is nearly
+incompressible. These elements sit at sharp creases of the surface (64$^\circ$
+in the median, against 4.5$^\circ$ for all surface edges), which are rims of
+thin walls and not noise of the mesh: the walls are 8.7\,$\mu$m thick in the
+median, about five elements. Smoothing the mesh by moving nodes did not remove
+them. Linear elements hide this effect by locking.
+\item \emph{The coarse level must follow the quadratic solution.} Interpolating
+the state to the degree-1 level of the multigrid method produces inverted
+elements at these places, upon which the algebraic multigrid setup fails. We
+now linearize the lowest-degree level with the deformation gradient of the
+quadratic solution. This removed the failure and halved the number of GMRES
+iterations.
+\item \emph{Surface tension makes the tangent nearly singular.} Close to the
+full surface tension, Newton's method stagnates although the tangent is
+consistent: along the Newton direction, the positive stiffness of the tissue
+and the negative stiffness of the surface tension cancel to within 2\%. A
+strict residual-decrease rule cannot pass this point; an undamped step that is
+damped only after an oscillation is detected can.
+\item \emph{The film kinetics is discontinuous at exhalation.} In the
+surfactant law, desorption stops when the concentration $\Gamma$ of a face
+reaches 1. For a face just below this value, the surface tension at the end of
+a time step jumps by about 0.16\,mN/m at the time step of 0.125\,s. Newton's
+method then alternates between the two branches with a residual proportional
+to the time step, so that subdividing the step does not help. Accepting such a
+residual within a factor of 100 of the tolerance changes the stress by
+$2\cdot10^{-6}$. ExaDG uses the same law; with linear elements both codes pass
+these steps.
+\item \emph{One step of the inhalation is fragile.} A single film face at the
+cut boundary of the sample collapses to 0.4 of its area within one time step,
+at the same phase of every cycle. Whether Newton's method passes this step
+currently depends on round-off, since runs on the GPU are not bitwise
+reproducible: of two identical runs, one failed there. We consider this an
+artifact of cutting the sample out of the tissue; it is not solved.
+\end{itemize}
+With these measures, eight breathing cycles with the surfactant model and
+quadratic elements on the real geometry have been computed, in six runs
+connected by restart files and all in double precision
+(Figure~\ref{fig:rub-lung-cycles}). Apart from the two difficult phases above, which
+return in every cycle, a load step of the third cycle needs 3 to 39 Newton
+iterations. The macroscopic stress at the peak of inhalation decreases from
+650.4\,Pa in the first cycle to 634.5\,Pa in the eighth. It drops by 1.5\%
+from the first to the second cycle, by 0.5\% to the third, by 0.1\% to the
+fifth and by 0.02\% from the seventh to the eighth, and the stress at the end
+of the cycle behaves in the same way. The response is thus periodic to about
+0.02\% after eight cycles; the approach slows down, from a factor of three
+between successive changes at the beginning to 1.6 at the end. The first
+cycle, recomputed on 8 graphics compute dies of the AMD MI250X GPUs of LUMI,
+agrees with the one on the A100 GPUs to $2\cdot10^{-6}$ at the peak and to
+$2\cdot10^{-5}$ at the end of the cycle.
+
+The linear solver is not what limits these runs. During the breathing cycles
+GMRES needs about 20 iterations per Newton iteration (11 to 27 for 80\% of
+the load steps), without a trend over the eight cycles, and one GMRES
+iteration costs 73 to 75\,ms in all runs. In the expensive load steps the
+count per Newton iteration stays in this range, for example 14 in a step with
+121 Newton iterations; the cost of a cycle is thus set by the number of
+Newton iterations. Two exceptions occurred. The inflation is harder for the
+linear solver, with 56 iterations per Newton iteration on average and one
+solve that reached the limit of 2000 iterations, after which the load step
+was halved. In a run without the safeguards above, one load step of the
+inhalation needed 43 iterations per Newton iteration. These numbers are for
+one mesh and one degree; we have not yet studied how they change with the
+mesh size on the tissue geometry.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{rub-lung-cycles.pdf}
+\caption{Real tissue geometry with quadratic tetrahedra (12.8 million
+unknowns), Ogden material and dynamic surfactant model on 4 NVIDIA A100 GPUs:
+macroscopic stress $P_{11}$ over time for the inflation and eight breathing
+cycles (left), over the stretch for the eight cycles, from light to dark
+(center), and at the peak of inhalation of each cycle (right).}
+\label{fig:rub-lung-cycles}
+\end{figure}
+
+Figure~\ref{fig:rub-lung-displacement} shows the deformed tissue sample in
+three states of this run, in the layout of the hexahedral results of
+Figure~\ref{fig:PictureTUM3}. The end of the inflation and the end of
+exhalation of the eighth cycle have the same macroscopic stretch and differ
+only in the state of the surfactant film; the displacements are almost the
+same.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{rub-lung-displacement.png}
+\caption{Real tissue geometry with quadratic tetrahedra on GPUs: deformed
+configuration, colored by the displacement magnitude, at the end of the
+inflation (a), at the peak of inhalation of the eighth cycle (b) and at the
+end of exhalation of the eighth cycle (c). One corner of the box is fixed, so
+that the magnitude grows with the distance from this corner.}
+\label{fig:rub-lung-displacement}
+\end{figure}
+
+Figure~\ref{fig:rub-lung-surface} shows the solution on the alveolar surface
+in the eighth cycle. At the peak of inhalation the surface is 4\% larger than
+at the end of exhalation, the surfactant film is diluted, and its
+concentration is below the kink of the isotherm and nearly uniform; the mean
+surface tension is 23.2\,mN/m. At the end of exhalation the film is
+compressed. The concentration then differs from wall to wall, because the
+walls of the real geometry change their area by different amounts, and the
+mean surface tension falls to 20.6\,mN/m, with local values between 11 and
+24\,mN/m. This spatial pattern is a result that the idealized geometries
+cannot give.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{rub-lung-surface.pdf}
+\caption{Alveolar surface of the real tissue geometry (470\,321 film faces,
+box edge 0.24\,mm) in the deformed configuration in the eighth breathing
+cycle, at the peak of inhalation (top) and at the end of exhalation (bottom):
+displacement, surfactant concentration relative to the kink of the isotherm,
+and surface tension. A few faces lie outside the color ranges.}
+\label{fig:rub-lung-surface}
+\end{figure}
+
+\paragraph{Performance.}
+For the hexahedral TKD meshes without surface tension, we measured the
+scalability on up to 32 A100 GPUs (80\,GB) of the Alex cluster at $p=4$
+(Table~\ref{tab:rub-lung-scaling}). A problem with 298 million unknowns is
+solved 5.5 times faster on 32 GPUs than on 2, and 2.3 billion unknowns fit on
+16 GPUs, at 145 million unknowns and 61\,GB per GPU. About 80\% of a CG
+iteration is spent in the Chebyshev smoothers and thus in the operators of
+D1.10; the algebraic multigrid V-cycle takes 2\% of the iteration on 2 GPUs
+and 15\% on 32. Two limitations are visible: the number of CG iterations grows
+with the mesh size and under mesh refinement (592, 721 and 874 for the three
+meshes at equal strain), and the mesh is read and distributed serially, which
+takes longer than the solve for the largest mesh. A scalability study on these
+simpler geometries at the scale of the EuroHPC systems was postponed for two
+reasons. First, the port of the model had priority, as stated above. Second,
+JUPITER and LUMI, and JUPITER in particular, had extensive maintenance periods
+in November and December 2026, the most active period of the port. This
+decision proved to be the correct one: without it, we could not have
+delivered the results on the real tissue geometry reported above, which are
+the challenging and clinically important ones. The study will follow on these
+systems.
+
+\begin{table}[htbp]
+\centering
+\caption{Solve time in seconds for 10 load steps of the Ogden material on TKD
+meshes of 2, 3 and 4\,mm side length with hexahedra of degree 4, on NVIDIA
+A100 GPUs (80\,GB) of the Alex cluster, 8 GPUs per node.}
+\label{tab:rub-lung-scaling}
+\footnotesize
+\begin{tabular}{rrrrrr}
+\hline
+unknowns & 2 GPUs & 4 GPUs & 8 GPUs & 16 GPUs & 32 GPUs \\
+\hline
+298 million  & 278.6 & 148.7 & 84.8  & 64.1  & 50.7  \\
+986 million  & --    & --    & 291.9 & 207.7 & 141.4 \\
+2.31 billion & --    & --    & --    & 467.6 & 303.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Status.}
+The GPU solver reproduces ExaDG for all case classes of the TKD campaign and
+for the real geometry with linear elements. With quadratic elements on the
+real geometry, the inflation and eight breathing cycles with the surfactant model
+have been computed, not yet robustly in a single run; the remaining
+difficulties are properties of the model and of the cut-out geometry that linear elements do not resolve. The solver
+resides in the \texttt{portable-multigrid} repository; the diagnostics and the
+measures for quadratic elements on the real geometry are on a development
+branch.

@@ -220,6 +220,37 @@
   hal_id  = {hal-03251738}
 }
 
+@article{amestoy2015improving,
+  title={Improving multifrontal methods by means of block low-rank representations},
+  author={Amestoy, Patrick and Ashcraft, Cleve and Boiteau, Olivier and Buttari, Alfredo and l'Excellent, Jean-Yves and Weisbecker, Cl{\'e}ment},
+  journal={SIAM Journal on Scientific Computing},
+  volume={37},
+  number={3},
+  pages={A1451--A1474},
+  year={2015},
+  publisher={SIAM}
+}
+
+@article{d2021amg,
+  title={{AMG} preconditioners for linear solvers towards extreme scale},
+  author={D'Ambra, Pasqua and Durastante, Fabio and Filippone, Salvatore},
+  journal={SIAM Journal on Scientific Computing},
+  volume={43},
+  number={5},
+  pages={S679--S703},
+  year={2021},
+  publisher={SIAM}
+}
+
+@inproceedings{gautier2020xkblas,
+  title={{XKB}las: a high performance implementation of {BLAS}-3 kernels on multi-{GPU} server},
+  author={Gautier, Thierry and Lima, Joao VF},
+  booktitle={2020 28th Euromicro International Conference on Parallel, Distributed and Network-Based Processing (PDP)},
+  pages={1--8},
+  year={2020},
+  organization={IEEE}
+}
+
 @article{c.h:18,
   author  = {Carson, Erin and Higham, Nicholas J.},
   title   = {Accelerating the Solution of Linear Systems by Iterative Refinement in Three Precisions},
@@ -271,11 +302,11 @@
   pages    = {562-586},
   year     = {2020},
   doi      = {10.1177/1094342020915762},
-  url      = { 
+  url      = {
               https://doi.org/10.1177/1094342020915762
-              
+
               },
-  eprint   = { 
+  eprint   = {
               https://doi.org/10.1177/1094342020915762
               },
   abstract = { Performance tests and analyses are critical to effective high-performance computing software development and are central components in the design and implementation of computational algorithms for achieving faster simulations on existing and future computing architectures for large-scale application problems. In this article, we explore performance and space-time trade-offs for important compute-intensive kernels of large-scale numerical solvers for partial differential equations (PDEs) that govern a wide range of physical applications. We consider a sequence of PDE-motivated bake-off problems designed to establish best practices for efficient high-order simulations across a variety of codes and platforms. We measure peak performance (degrees of freedom per second) on a fixed number of nodes and identify effective code optimization strategies for each architecture. In addition to peak performance, we identify the minimum time to solution at 80\% parallel efficiency. The performance analysis is based on spectral and p-type finite elements but is equally applicable to a broad spectrum of numerical PDE discretizations, including finite difference, finite volume, and h-type finite elements. }
@@ -290,19 +321,19 @@
   pages    = {735-757},
   year     = {2019},
   doi      = {10.1177/1094342018816368},
-  url      = { 
-              
+  url      = {
+
               https://doi.org/10.1177/1094342018816368
-              
-              
-              
+
+
+
               },
-  eprint   = { 
-              
+  eprint   = {
+
               https://doi.org/10.1177/1094342018816368
-              
-              
-              
+
+
+
               },
   abstract = { This article is devoted to graphics processing unit (GPU) kernel optimization and performance analysis of three tensor-product operations arising in finite element methods. We provide a mathematical background to these operations and implementation details. Achieving close to peak performance for these operators requires extensive optimization because of the operators’ properties: low arithmetic intensity, tiered structure, and the need to store intermediate results during the kernel execution. We give a guided overview of optimization strategies and we present a performance model that allows us to compare the efficacy of these optimizations against an empirically calibrated roofline. }
 }
@@ -351,6 +382,17 @@
   abstract  = {This work presents high-order discontinuous Galerkin finite element kernels optimized for node-level performance on a series of Intel architectures ranging from Sandy Bridge to Skylake. The kernels implement matrix-free evaluation of integrals with sum factorization techniques. In order to increase performance and thus to help to achieve higher energy efficiency, this work proposes an element-based shared-memory parallelization option and compares it to a well-established shared-memory parallelization with global face data. The new algorithm is supported by the relevant metrics in terms of arithmetics and memory transfer. On a single node with {\$}{\$}2{\backslash}times 24{\$}{\$}2{\texttimes}24cores of Intel Skylake Scalable, we report more than 1,200 GFLOPs/s in double precision for the full operator evaluation and up to 175 GB/s of memory throughput. Finally, we also show that merging the more arithmetically heavy operator evaluation with vector operations in application code allows to more than double efficiency on the latest hardware both with respect to energy as well as regarding time to solution.},
   isbn      = {978-3-319-99654-7}
 }
+
+@article{KronbichlerKormann2012,
+title = {A generic interface for parallel cell-based finite element operator application},
+journal = {Comput. Fluids},
+volume = {63},
+pages = {135--147},
+year = {2012},
+author = {Kronbichler, Martin and Kormann, Katharina},
+doi = {10.1016/j.compfluid.2012.04.012}
+}
+
 
 @article{KronbichlerKormann2019,
   author     = {Kronbichler, Martin and Kormann, Katharina},
@@ -434,4 +476,394 @@
 	pages   = {258--279},
 	year    = {2023},
 	note    = {\url{https://doi.org/10.5201/ipol.2023.477}}
+}
+
+@article{comellas2020modeling,
+	title   = {Modeling the porous and viscous responses of human brain tissue behavior},
+	author  = {Comellas, Ester and Budday, Silvia and Pelteret, Jean-Paul and Holzapfel, Gerhard A. and Steinmann, Paul},
+	journal = {Computer Methods in Applied Mechanics and Engineering},
+	volume  = {369},
+	pages   = {113128},
+	year    = {2020},
+	doi     = {10.1016/j.cma.2020.113128}
+}
+
+@article{hinrichsen2023inverse,
+	title   = {Inverse identification of region-specific hyperelastic material parameters for human brain tissue},
+	author  = {Hinrichsen, Jan and Reiter, Nina and Br{\"a}uer, Lars and Paulsen, Friedrich and Kaessmair, Stefan and Budday, Silvia},
+	journal = {Biomechanics and Modeling in Mechanobiology},
+	volume  = {22},
+	number  = {5},
+	pages   = {1729--1749},
+	year    = {2023},
+	doi     = {10.1007/s10237-023-01739-w}
+}
+
+@article{RavelliGrilloCorsiniColtriniPrestaMitola,
+  author  = {Ravelli, C. and Grillo, E. and Corsini, M. and Coltrini, D. and Presta, M. and Mitola, S.},
+  title   = {$\beta_3$ Integrin Promotes Long-Lasting Activation and Polarization of Vascular Endothelial Growth Factor Receptor 2 by Immobilized Ligand},
+  journal = {Arteriosclerosis, Thrombosis, and Vascular Biology},
+  volume  = {35},
+  number  = {10},
+  pages   = {2161--2171},
+  year    = {2015}
+}
+
+@article{FederAfrica2026,
+  author  = {Feder, Marco and Africa, Pasquale Claudio},
+  title   = {An agglomeration-based multigrid solver for the discontinuous {G}alerkin discretization of cardiac electrophysiology},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {462},
+  pages   = {119298},
+  year    = {2026},
+  doi     = {10.1016/j.cma.2026.119298}
+}
+
+@mastersthesis{Wang2026thesis,
+  author = {Wang, Zhaokun},
+  title  = {Efficient Adaptive Discontinuous {G}alerkin Methods over Agglomerated Polytopal Meshes},
+  school = {SISSA},
+  type   = {{MHPC} thesis, 12th edition (2025--2027)},
+  year   = {2026},
+  note   = {Chapters~4--8 and Appendix~A. Implementation branch \texttt{thesis-experiments}, commit \texttt{86d97d99}: \url{https://github.com/zhaokun-wang/Polydeal/tree/thesis-experiments}}
+}
+
+@misc{BonnetEtAl2026,
+  author = {Bonnet, G. and Cangiani, A. and Dedner, A. and Nochetto, R. H.},
+  title  = {Virtual element methods for a class of fully nonlinear elliptic {PDEs}},
+  year   = {2026},
+  note   = {arXiv:2607.03850v1},
+  url    = {https://arxiv.org/abs/2607.03850v1}
+}
+
+@misc{AnkurCangiani2026,
+  author = {Ankur, A. and Cangiani, A.},
+  title  = {Conforming Virtual Element Method for Biharmonic {P}oisson--{N}ernst--{P}lanck {N}avier--{S}tokes systems},
+  year   = {2026},
+  note   = {arXiv:2606.17918v1},
+  url    = {https://arxiv.org/abs/2606.17918v1}
+}
+
+@article{AntoniettiHoustonPennesi2018,
+  author  = {Antonietti, Paola F. and Houston, Paul and Pennesi, Giorgio},
+  title   = {Fast Numerical Integration on Polytopic Meshes with Applications to Discontinuous {G}alerkin Finite Element Methods},
+  journal = {Journal of Scientific Computing},
+  volume  = {77},
+  number  = {3},
+  pages   = {1339--1370},
+  year    = {2018},
+  doi     = {10.1007/s10915-018-0802-y}
+}
+
+@article{RadleyHoustonHubbard2024,
+  author  = {Radley, Thomas J. and Houston, Paul and Hubbard, Matthew E.},
+  title   = {Quadrature-free polytopic discontinuous {G}alerkin methods for transport problems},
+  journal = {Mathematics in Engineering},
+  volume  = {6},
+  number  = {1},
+  pages   = {192--220},
+  year    = {2024},
+  doi     = {10.3934/mine.2024009}
+}
+
+@article{rausch2011local,
+	title   = {Local strain distribution in real three-dimensional alveolar geometries},
+	author  = {Rausch, S. M. K. and Haberth{\"u}r, D. and Stampanoni, M. and Schittny, J. C. and Wall, W. A.},
+	journal = {Annals of Biomedical Engineering},
+	volume  = {39},
+	number  = {11},
+	pages   = {2835--2843},
+	year    = {2011},
+	doi     = {10.1007/s10439-011-0328-z}
+}
+
+@misc{DeviHeltaiMuller2026,
+  author = {Devi, R. and Heltai, L. and M{\"u}ller, L. O.},
+  title  = {An {HDG}-type discretization of {1D} embedded blood flow in
+            complex networks with {Riemann}-coupled junctions},
+  year   = {2026},
+  note   = {arXiv:2610.40080},
+  url    = {https://arxiv.org/abs/2610.40080}
+}
+
+@article{BenziEtAl2026Fictitious,
+  author  = {Benzi, M. and Feder, M. and Heltai, L. and Mugnaioni, F.},
+  title   = {Scalable augmented {Lagrangian} preconditioners for fictitious
+             domain problems},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume  = {450},
+  pages   = {118522},
+  year    = {2026},
+  url     = {https://doi.org/10.1016/j.cma.2025.118522}
+}
+
+@article{BenziEtAl2026Interface,
+  author  = {Benzi, M. and Feder, M. and Heltai, L. and Mugnaioni, F.},
+  title   = {Augmented {Lagrangian} preconditioners for fictitious domain
+             formulations of elliptic interface problems},
+  journal = {Computers and Mathematics with Applications},
+  volume  = {224},
+  pages   = {522--551},
+  year    = {2026},
+  url     = {https://doi.org/10.1016/j.camwa.2026.10.042}
+}
+
+@misc{BenziEtAl2026Unified,
+  author = {Benzi, M. and Feder, M. and Heltai, L. and Mugnaioni, F.},
+  title  = {A unified variational framework for augmented {Lagrangian}
+            preconditioning of saddle point systems: applications to
+            mixed-dimensional and fictitious domain methods},
+  year   = {2026},
+  note   = {arXiv:2610.30357},
+  url    = {https://arxiv.org/abs/2610.30357}
+}
+
+@misc{ceed,
+  author = {{Center for Efficient Exascale Discretizations}},
+  title  = {{CEED} Bake-off Problems},
+  note   = {Accessed 28 December 2026},
+  year   = {2026},
+  url    = {https://ceed.exascaleproject.org/bps/}
+}
+
+@article{fischer2020,
+  author  = {Fischer, Paul and Min, Misun and Rathnayake, Thilina and others},
+  title   = {Scalability of high-performance {PDE} solvers},
+  journal = {The International Journal of High Performance Computing Applications},
+  volume  = {34},
+  number  = {5},
+  pages   = {562--586},
+  year    = {2020},
+  doi     = {10.1177/1094342020915762}
+}
+
+@article{dealii,
+  author  = {Arndt, Daniel and Bangerth, Wolfgang and others},
+  title   = {The deal.{II} library, version 9.8},
+  journal = {Journal of Numerical Mathematics},
+  year    = {2026},
+  doi     = {10.1515/jnma-2026-0118}
+}
+
+@article{p4est,
+  author  = {Burstedde, Carsten and Wilcox, Lucas C. and Ghattas, Omar},
+  title   = {p4est: Scalable Algorithms for Parallel Adaptive Mesh Refinement on Forests of Octrees},
+  journal = {SIAM Journal on Scientific Computing},
+  volume  = {33},
+  number  = {3},
+  pages   = {1103--1133},
+  year    = {2011},
+  doi     = {10.1137/100791634}
+}
+
+@misc{lumi,
+  author = {{LUMI}},
+  title  = {{GPU} nodes: {LUMI-G}},
+  note   = {LUMI documentation, accessed 28 December 2026},
+  year   = {2026},
+  url    = {https://docs.lumi-supercomputer.eu/hardware/lumig/}
+}
+
+@misc{jupiter,
+  author = {{J{\"u}lich Supercomputing Centre}},
+  title  = {{JUPITER} user documentation: Configuration},
+  note   = {JSC documentation, accessed 28 December 2026},
+  year   = {2026},
+  url    = {https://apps.fz-juelich.de/jsc/hps/jupiter/configuration.html}
+}
+
+@misc{mi250,
+  author = {{AMD}},
+  title  = {{AMD Instinct MI250} microarchitecture},
+  note   = {ROCm documentation, accessed 28 December 2026},
+  year   = {2026},
+  url    = {https://rocm.docs.amd.com/en/docs-7.2.4/conceptual/gpu-arch/mi250.html}
+}
+
+@article{swirydowicz2019,
+  author  = {{\'S}wirydowicz, Kasia and Chalmers, Noel and Karakus, Ali and Warburton, Tim},
+  title   = {Acceleration of tensor-product operations for high-order finite element methods},
+  journal = {The International Journal of High Performance Computing Applications},
+  volume  = {33},
+  number  = {4},
+  pages   = {735--757},
+  year    = {2019},
+  doi     = {10.1177/1094342018816368}
+}
+
+@article{prusak2026,
+  author  = {Prusak, Ivan and Soydan, Enes Mustafa and Pribec, Ivan and Kronbichler, Martin},
+  title   = {Mixed-precision {GPU} algorithms for efficient turbulent flow simulations with {R}aviart--{T}homas finite elements},
+  journal = {ACM Transactions on Mathematical Software},
+  year    = {2026},
+  doi     = {10.1145/3860898}
+}
+
+@misc{nvidia_hopper,
+  author = {{NVIDIA Corporation}},
+  title  = {{NVIDIA} {H}opper Tuning Guide},
+  note   = {NVIDIA documentation, accessed 28 December 2026},
+  year   = {2026},
+  url    = {https://docs.nvidia.com/cuda/hopper-tuning-guide}
+}
+
+@techreport{d13,
+  author      = {{dealii-X}},
+  title       = {Report on {deal.II} improvements},
+  type        = {{Deliverable D1.3}},
+  institution = {dealii-X project, grant agreement No 101172493},
+  year        = {2025},
+  url         = {https://github.com/dealii-X/deliverables/blob/main/D1.3/D1.3_dealii_report.pdf}
+}
+
+@techreport{d17,
+  author      = {{dealii-X}},
+  title       = {Improvements to {deal.II}},
+  type        = {{Deliverable D1.7}},
+  institution = {dealii-X project, grant agreement No 101172493},
+  year        = {2026},
+  url         = {https://github.com/dealii-X/deliverables/blob/main/D1.7/D1.7_improvements.pdf}
+}
+
+% ---------- RUB, D1.10 Section 2 (WP1.1) ----------
+@article{VassilevskiYang2014,
+  author  = {Vassilevski, Panayot S. and Yang, Ulrike Meier},
+  title   = {Reducing communication in algebraic multigrid using additive variants},
+  journal = {Numer. Linear Algebra Appl.},
+  volume  = {21},
+  number  = {2},
+  pages   = {275--296},
+  year    = {2014},
+  doi     = {10.1002/nla.1928}
+}
+
+@article{KrankHills2018,
+  author  = {Krank, B. and Kronbichler, M. and Wall, W.A.},
+  title   = {Direct numerical simulation of flow over periodic hills up to $\mathrm{Re}_{H}=10{,}595$},
+  journal = {Flow, Turbulence and Combustion},
+  volume  = {101},
+  pages   = {521--551},
+  year    = {2018},
+  doi     = {10.1007/s10494-018-9941-3}
+}
+
+@article{Breuer2009,
+  author  = {Breuer, M. and Peller, N. and Rapp, C. and Manhart, M.},
+  title   = {Flow over periodic hills---numerical and experimental study in a wide range of {R}eynolds numbers},
+  journal = {Computers \& Fluids},
+  volume  = {38},
+  number  = {2},
+  pages   = {433--457},
+  year    = {2009},
+  doi     = {10.1016/j.compfluid.2008.05.002}
+}
+
+@article{Rapp2011,
+  author  = {Rapp, C. and Manhart, M.},
+  title   = {Flow over periodic hills: an experimental study},
+  journal = {Experiments in Fluids},
+  volume  = {51},
+  pages   = {247--269},
+  year    = {2011},
+  doi     = {10.1007/s00348-011-1045-y}
+}
+
+@incollection{Arndt2020,
+  author    = {Arndt, D. and Fehn, N. and Kanschat, G. and Kormann, K. and Kronbichler, M. and Munch, P. and Wall, W.A. and Witte, J.},
+  title     = {{ExaDG}: High-order discontinuous {G}alerkin for the exa-scale},
+  booktitle = {Software for Exascale Computing---SPPEXA 2016--2019},
+  publisher = {Springer},
+  pages     = {189--224},
+  year      = {2020},
+  doi       = {10.1007/978-3-030-47956-5\_8}
+}
+
+@article{Kronbichler2018,
+        title={A performance comparison of continuous and discontinuous {G}alerkin methods with fast multigrid solvers},
+        author={Kronbichler, Martin and Wall, Wolfgang A.},
+        journal={SIAM J. Sci. Comput.},
+        volume={40},
+        number={5},
+        pages={A3423--A3448},
+        year={2018},
+        doi={10.1137/16M110455X}
+}
+
+@article{Munch2021,
+author = {Munch, Peter and Kormann, Katharina and Kronbichler, Martin},
+title = {{hyper.deal: An Efficient, Matrix-free Finite-element Library for High-dimensional Partial Differential Equations}},
+year = {2021},
+volume = {47},
+number = {4},
+doi = {10.1145/3469720},
+url = {https://github.com/hyperdeal/hyperdeal},
+journal = {ACM Trans. Math. Softw.},
+articleno = {33},
+numpages = {34}
+}
+
+@article{Lohner2004,
+  title = {Projective prediction of pressure increments},
+  volume = {21},
+  DOI = {10.1002/cnm.743},
+  number = {4},
+  journal = {Communications in Numerical Methods in Engineering},
+  publisher = {Wiley},
+  author = {L\"{o}hner,  Rainald},
+  year = {2004},
+  pages = {201--207}
+}
+
+@article{Kronbichler2023,
+  title = {Enhancing data locality of the conjugate gradient method for
+                  high-order matrix-free finite-element implementations},
+  author = {Martin Kronbichler and Dmytro Sashko and Peter Munch},
+  journal = {Int. J. High Perform. Comput. Appl.},
+  year = {2023},
+  volume = {37},
+  number = 2,
+  pages = {61--81},
+  doi = {10.1177/10943420221107880}
+}
+
+@article{ogden1972large,
+  author  = {Ogden, R. W.},
+  title   = {Large deformation isotropic elasticity -- on the correlation of theory and experiment for incompressible rubberlike solids},
+  journal = {Proceedings of the Royal Society of London. A. Mathematical and Physical Sciences},
+  volume  = {326},
+  number  = {1567},
+  pages   = {565--584},
+  year    = {1972},
+  doi     = {10.1098/rspa.1972.0026}
+}
+
+@article{otis1994dynamic,
+  author  = {Otis, D. R. and Ingenito, E. P. and Kamm, R. D. and Johnson, M.},
+  title   = {Dynamic surface tension of surfactant {TA}: experiments and theory},
+  journal = {Journal of Applied Physiology},
+  volume  = {77},
+  number  = {6},
+  pages   = {2681--2688},
+  year    = {1994},
+  doi     = {10.1152/jappl.1994.77.6.2681}
+}
+
+@article{wiechert2009modeling,
+  author  = {Wiechert, Lena and Metzke, Robert and Wall, Wolfgang A.},
+  title   = {Modeling the mechanical behavior of lung tissue at the microlevel},
+  journal = {Journal of Engineering Mechanics},
+  volume  = {135},
+  number  = {5},
+  pages   = {434--438},
+  year    = {2009},
+  doi     = {10.1061/(ASCE)0733-9399(2009)135:5(434)}
+}
+
+@techreport{muelu2019guide,
+  author      = {Berger-Vergiat, Luc and Glusa, Christian A. and Hu, Jonathan J. and Mayr, Matthias and Prokopenko, Andrey and Siefert, Christopher M. and Tuminaro, Raymond S. and Wiesner, Tobias A.},
+  title       = {{MueLu} User's Guide},
+  institution = {Sandia National Laboratories},
+  number      = {SAND2019-0537},
+  year        = {2019},
+  doi         = {10.2172/1491860}
 }

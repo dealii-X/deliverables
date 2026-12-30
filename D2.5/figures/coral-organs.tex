@@ -1,0 +1,29 @@
+% Selected file dependencies of virtual-human-explicit-pipelines.network.json.
+% The shared settings and the intermediate sampling-geometry file are omitted.
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ box/.style={draw=EUblue!55,fill=EUblue!5,rounded corners=3pt,align=center,
+    minimum width=3.7cm,minimum height=1.13cm,inner sep=3pt},
+ tissue/.style={box,draw=teal!70!black,fill=teal!6},
+ file/.style={draw=EUblue!85,thick,->,>=stealth},
+ tag/.style={font=\sffamily\footnotesize,fill=white,text=EUblue,inner sep=2pt}]
+\node[box,fill=orange!9,draw=orange!70!black] (heart) at (0,0) {\textbf{Heart}\\MOX iHeart};
+\node[box] (sys) at (5.45,0) {\textbf{Systemic circulation}\\MetricFlowX};
+\node[box] (liver) at (11,1.52) {\textbf{Liver}\\ImmersX};
+\node[box] (brain) at (11,0) {\textbf{Brain}\\CORAL / ImmersX};
+\node[tissue] (peri) at (11,-1.52) {\textbf{Perivascular space}\\ExaBrain M1};
+\node[box] (lung) at (5.45,-3.18) {\textbf{Lungs}\\4C};
+\node[tissue] (cell) at (11,-3.18) {\textbf{Alveolar cell}\\ExaDG};
+\node[tissue] (cardio) at (0,-3.18) {\textbf{Cardiomyocyte}\\m4Code};
+\draw[file] (heart) -- node[tag,above]{CSV} (sys);
+\draw[file] (heart) -- node[tag]{PVD} (cardio);
+\draw[file] (heart.east) -- ++(.87,0) |- node[tag,pos=.34]{CSV} (lung.west);
+\coordinate (ports) at (8.22,0);
+\draw[file] (sys) -- (brain);
+\draw[file] (ports) |- (liver);
+\draw[file] (ports) |- (peri);
+\fill[EUblue] (ports) circle (1.7pt);
+\fill[EUblue] (2.72,0) circle (1.7pt);
+\node[tag,align=center] at (5.45,1.25) {Shared pressure and flow samples};
+\draw[EUblue!50,thin] (7.02,1.18) -- (8.22,.49);
+\draw[file] (lung) -- node[tag,above]{4C fields} (cell);
+\end{tikzpicture}
