@@ -125,6 +125,7 @@ Task numbers and periods (project months M1 to M27) are those of the Grant Agree
     \item Sections~\ref{sec:wp1} to~\ref{sec:wp5}: Results of the work packages WP1 to WP5, task by task
     \item Section~\ref{sec:partners}: Achievements of each partner over the whole project
     \item Section~\ref{sec:publications}: Publications
+    \item Section~\ref{sec:pullrequests}: Contributions to the \dealii library
     \item Section~\ref{sec:milestones}: Milestones
     \item Section~\ref{sec:deliverables}: Deliverables
     \item Section~\ref{sec:risks}: Critical risks and deviations from the plan
@@ -221,7 +222,7 @@ WP1.3.4 M15--M22 & Agglomeration-based geometric multigrid & Multigrid module (m
 WP1.3.5 M20--M27 & Polygonal methods as preconditioners for multiphysics & An exploratory Stokes--Darcy example exists; a scalable preconditioner for an application was not demonstrated. & \open & D1.10\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.4 Integration of PSCToolkit within \dealii (UNITOV)}}\\
-WP1.4.1 M1--M6 & Integration interface & PSBLAS vectors, matrices and solvers are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). \confirm{state of the AMG4PSBLAS pull request} & \achieved & D1.1, D1.9\\
+WP1.4.1 M1--M6 & Integration interface & PSBLAS vectors, matrices and the algebraic multigrid preconditioners of AMG4PSBLAS are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). & \achieved & D1.1, D1.9\\
 WP1.4.2 M7--M18 & GPU computing & The GPU backends were implemented in the interface; the pull request and measurements are not documented. & \open & D1.9\\
 WP1.4.3 M12--M22 & Integration in existing \dealii applications & Tutorial with algebraic multigrid; constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns). Matrix-free and GPU variants were not delivered. & \partially & D1.6, D1.9\\
 WP1.4.4 M18--M27 & Preconditioners for coupled multiphysics problems & Nested block matrices in PSCToolkit with a \dealii interface, validated on a Stokes problem; the interface awaits the next PSCToolkit release. & \partially & D1.10\\
@@ -571,6 +572,44 @@ This section lists the scientific publications of the project that are named in 
 \begin{enumerate}[leftmargin=2em,itemsep=2pt,parsep=0pt,resume]
 \item Z.~Wang. Efficient adaptive discontinuous Galerkin methods over agglomerated polytopal meshes. Master thesis (MHPC), SISSA, 2026.
 \end{enumerate}}
+
+\section{{Contributions to the \dealii library}}
+\label{sec:pullrequests}
+
+All developments of the project that enter the \dealii library are marked with the label \texttt{dealii-x} in the public repository.\footnote{\url{https://github.com/dealii/dealii/pulls?q=label\%3Adealii-x}, retrieved on 31.12.2026} On 31 December 2026 the label carried 86 pull requests by 13 authors: 74 are merged, 8 are open and under review, and 4 were closed without merge. Seven of them were opened before the project started and prepared its work; they were given the label afterwards. Table~\ref{tab:prs} groups the pull requests by topic.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{4.7cm}>{\raggedright\arraybackslash}p{1.2cm}@{}}
+\caption{Pull requests to \dealii with the label \texttt{dealii-x}. A superscript o marks an open pull request, a superscript c one that was closed without merge.}\label{tab:prs}\\
+\toprule
+\textbf{Topic} & \textbf{Content} & \textbf{Pull requests} & \textbf{Merged}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Topic} & \textbf{Content} & \textbf{Pull requests} & \textbf{Merged}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Portable matrix-free kernels for GPUs (RUB) & Coalesced data layout, batched evaluation kernels, scratch memory for shape data, hanging-node and periodicity constraints, constrained and ghost indices on the device. & \href{https://github.com/dealii/dealii/pull/18328}{\#18328}, \href{https://github.com/dealii/dealii/pull/18330}{\#18330}, \href{https://github.com/dealii/dealii/pull/19051}{\#19051}, \href{https://github.com/dealii/dealii/pull/20161}{\#20161}, \href{https://github.com/dealii/dealii/pull/20197}{\#20197}, \href{https://github.com/dealii/dealii/pull/20383}{\#20383}, \href{https://github.com/dealii/dealii/pull/20385}{\#20385}, \href{https://github.com/dealii/dealii/pull/20390}{\#20390}, \href{https://github.com/dealii/dealii/pull/20501}{\#20501}, \href{https://github.com/dealii/dealii/pull/20541}{\#20541}, \href{https://github.com/dealii/dealii/pull/20543}{\#20543} & 11 of 11\\
+Multigrid and Krylov solvers on GPUs (RUB) & \texttt{Portable::MGTwoLevelTransfer}, also for vector-valued elements; Chebyshev smoother with a single kernel call; conjugate gradient and GMRES with fused device kernels and a lower-precision basis; device-aware MPI ghost exchange with one kernel. & \href{https://github.com/dealii/dealii/pull/19334}{\#19334}, \href{https://github.com/dealii/dealii/pull/19337}{\#19337}, \href{https://github.com/dealii/dealii/pull/19347}{\#19347}, \href{https://github.com/dealii/dealii/pull/19871}{\#19871}, \href{https://github.com/dealii/dealii/pull/20023}{\#20023}, \href{https://github.com/dealii/dealii/pull/20205}{\#20205}, \href{https://github.com/dealii/dealii/pull/20330}{\#20330}, \href{https://github.com/dealii/dealii/pull/20339}{\#20339}, \href{https://github.com/dealii/dealii/pull/20389}{\#20389}, \href{https://github.com/dealii/dealii/pull/20408}{\#20408}, \href{https://github.com/dealii/dealii/pull/20414}{\#20414}, \href{https://github.com/dealii/dealii/pull/20416}{\#20416}, \href{https://github.com/dealii/dealii/pull/20548}{\#20548} & 13 of 13\\
+Matrix-free infrastructure on CPUs (RUB) & Storage of constrained indices, vectorized loads, simpler access with hanging-node constraints. & \href{https://github.com/dealii/dealii/pull/14324}{\#14324}, \href{https://github.com/dealii/dealii/pull/19837}{\#19837}, \href{https://github.com/dealii/dealii/pull/19933}{\#19933} & 3 of 3\\
+Non-nested geometric multigrid (UNIPI, RUB, TUM) & Transfer operators between non-nested levels, also for discontinuous elements, with spatial search by ArborX; tutorial step-88. & \href{https://github.com/dealii/dealii/pull/15141}{\#15141}, \href{https://github.com/dealii/dealii/pull/15209}{\#15209}, \href{https://github.com/dealii/dealii/pull/15538}{\#15538}, \href{https://github.com/dealii/dealii/pull/16896}{\#16896}, \href{https://github.com/dealii/dealii/pull/17919}{\#17919}\textsuperscript{o} & 4 of 5\\
+Coupling of non-matching meshes (UNIPI) & \texttt{FECouplingValues} and renumbered views, coupling on independently distributed meshes, R-tree visitors, fast interpolation on particles; tutorials step-80 and step-95. & \href{https://github.com/dealii/dealii/pull/15773}{\#15773}, \href{https://github.com/dealii/dealii/pull/15819}{\#15819}, \href{https://github.com/dealii/dealii/pull/17879}{\#17879}, \href{https://github.com/dealii/dealii/pull/17929}{\#17929}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18888}{\#18888}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/19105}{\#19105}, \href{https://github.com/dealii/dealii/pull/19520}{\#19520}, \href{https://github.com/dealii/dealii/pull/19525}{\#19525}\textsuperscript{o} & 5 of 8\\
+Distributed meshes from Gmsh (UNIPI) & Fully distributed triangulations read from partitioned Gmsh files, with identifiers; checkpointing of fully distributed triangulations. & \href{https://github.com/dealii/dealii/pull/18759}{\#18759}, \href{https://github.com/dealii/dealii/pull/18874}{\#18874}, \href{https://github.com/dealii/dealii/pull/18908}{\#18908}, \href{https://github.com/dealii/dealii/pull/20374}{\#20374}, \href{https://github.com/dealii/dealii/pull/20559}{\#20559}\textsuperscript{o} & 4 of 5\\
+VTK interoperability (UNIPI) & \texttt{VTKWrappers}: import of meshes with cell and vertex data, conversion between VTK grids and triangulations including manifold, boundary and material identifiers. & \href{https://github.com/dealii/dealii/pull/19023}{\#19023}, \href{https://github.com/dealii/dealii/pull/19024}{\#19024}, \href{https://github.com/dealii/dealii/pull/19026}{\#19026}, \href{https://github.com/dealii/dealii/pull/19062}{\#19062}, \href{https://github.com/dealii/dealii/pull/19133}{\#19133}, \href{https://github.com/dealii/dealii/pull/19134}{\#19134}, \href{https://github.com/dealii/dealii/pull/19151}{\#19151}, \href{https://github.com/dealii/dealii/pull/19315}{\#19315}, \href{https://github.com/dealii/dealii/pull/19316}{\#19316}, \href{https://github.com/dealii/dealii/pull/19630}{\#19630}, \href{https://github.com/dealii/dealii/pull/20494}{\#20494} & 11 of 11\\
+MUMPS interface (UNIPI, INPT) & \texttt{SparseDirectMUMPS} restored and extended: additional data for block low-rank and other options, distributed vectors, PSBLAS matrices, block matrices; parallel matrix scaling. & \href{https://github.com/dealii/dealii/pull/18255}{\#18255}, \href{https://github.com/dealii/dealii/pull/18324}{\#18324}, \href{https://github.com/dealii/dealii/pull/18466}{\#18466}, \href{https://github.com/dealii/dealii/pull/18475}{\#18475}, \href{https://github.com/dealii/dealii/pull/18880}{\#18880}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18911}{\#18911}, \href{https://github.com/dealii/dealii/pull/19080}{\#19080}, \href{https://github.com/dealii/dealii/pull/19529}{\#19529}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20473}{\#20473} & 7 of 9\\
+PSCToolkit interface (UNITOV, UNIPI) & \texttt{PSCToolkitWrappers}: distributed PSBLAS vectors, matrices and sparsity patterns, algebraic multigrid preconditioners of AMG4PSBLAS, configuration and documentation. & \href{https://github.com/dealii/dealii/pull/18199}{\#18199}, \href{https://github.com/dealii/dealii/pull/18662}{\#18662}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18938}{\#18938}, \href{https://github.com/dealii/dealii/pull/19050}{\#19050}, \href{https://github.com/dealii/dealii/pull/19356}{\#19356}, \href{https://github.com/dealii/dealii/pull/19394}{\#19394}, \href{https://github.com/dealii/dealii/pull/19398}{\#19398}, \href{https://github.com/dealii/dealii/pull/20474}{\#20474} & 7 of 8\\
+Polygonal discretizations (SISSA, UNIPI) & Framework for discontinuous Galerkin methods on agglomerated meshes; support points for systems of elements; boundary meshes of simplex grids. & \href{https://github.com/dealii/dealii/pull/19052}{\#19052}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/19061}{\#19061}, \href{https://github.com/dealii/dealii/pull/19628}{\#19628}, \href{https://github.com/dealii/dealii/pull/19891}{\#19891}\textsuperscript{o} & 2 of 4\\
+Solver and library infrastructure (UNIPI, RUB) & Extended SUNDIALS IDA support, PETSc block matrices and faster reinitialization, sub-matrix extraction, output of selected components, parameter handling, face numbering on rotated faces. & \href{https://github.com/dealii/dealii/pull/18265}{\#18265}, \href{https://github.com/dealii/dealii/pull/18601}{\#18601}, \href{https://github.com/dealii/dealii/pull/19017}{\#19017}, \href{https://github.com/dealii/dealii/pull/20260}{\#20260}, \href{https://github.com/dealii/dealii/pull/20294}{\#20294}, \href{https://github.com/dealii/dealii/pull/20527}{\#20527}, \href{https://github.com/dealii/dealii/pull/20567}{\#20567}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20606}{\#20606}, \href{https://github.com/dealii/dealii/pull/20607}{\#20607}\textsuperscript{o} & 7 of 9\\
+\midrule
+\textbf{Total} & & & \textbf{74 of 86}\\
+\end{longtable}
+}
+
+The open pull requests are the framework for agglomeration-based discontinuous Galerkin methods (\#19891), the coupling of independently distributed non-matching meshes (\#19525) with its tutorial step-80 (\#18888), the tutorial on non-nested multigrid (\#17919), block matrices in the MUMPS interface (\#19529), and three smaller changes. Further project code is developed in the repositories of the dealii-X organisation\footnote{\url{https://github.com/dealii-X}, retrieved on 31.12.2026} (benchmarks, portable multigrid, applications and workflows) and in polyDEAL, ImmersX and MetricFlowX.
 
 \section{{Milestones}}
 \label{sec:milestones}
