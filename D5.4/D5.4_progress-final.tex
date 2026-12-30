@@ -64,7 +64,7 @@
 \end{deliverableTable}
 
 \begin{deliverableTable}
-    \tableEntry{Abstract}{This document is the final report of the dealii-X Centre of Excellence. It covers the whole project, from month 1 to month 27, and reports the results against the plan of the Grant Agreement: the seven objectives and their key performance indicators, every task of the five work packages, the sixteen milestones, the deliverables and the critical risks. Each entry states the main result in one line, gives its status and names the deliverable that documents it. The technical detail is in the final reports of the work packages, D1.10, D2.5, D3.4, D4.6 and D4.7.}
+    \tableEntry{Abstract}{This document is the final report of the dealii-X Centre of Excellence. It covers the whole project, from month 1 to month 27, and reports the results against the plan of the Grant Agreement: the seven objectives and their key performance indicators, every task of the five work packages, the achievements of each partner, the sixteen milestones, the deliverables and the critical risks. Each entry states the main result in one line, gives its status and names the deliverable that documents it. The technical detail is in the final reports of the work packages, D1.10, D2.5, D3.4, D4.6 and D4.7.}
     \tableEntry{Keywords}{Final report; Objectives; Key performance indicators; Milestones; Deliverables; Risks}
 \end{deliverableTable}
 
@@ -120,6 +120,7 @@ Task numbers and periods (project months M1 to M27) are those of the Grant Agree
 \begin{itemize}
     \item Section~\ref{sec:objectives}: Objectives and key performance indicators
     \item Sections~\ref{sec:wp1} to~\ref{sec:wp5}: Results of the work packages WP1 to WP5, task by task
+    \item Section~\ref{sec:partners}: Achievements of each partner over the whole project
     \item Section~\ref{sec:milestones}: Milestones
     \item Section~\ref{sec:deliverables}: Deliverables
     \item Section~\ref{sec:risks}: Critical risks and deviations from the plan
@@ -332,6 +333,121 @@ WP5.2 M1--M27 & Communication & Interface to the granting authority; periodic re
 WP5.3 M1--M27 & Quality control & Internal review of every deliverable before submission. & \achieved & D5.1\\
 WP5.4 M1--M27 & Financial management & Regular budget monitoring with all partners; reallocations were made in agreement with the Project Officer. The financial statements are part of the periodic reports. & \achieved & --\\
 \end{tasktable}
+
+\newpage
+\section{{Achievements by partner}}
+\label{sec:partners}
+
+This section lists, for each of the 13 beneficiaries, the main results of the whole project. The deliverables that describe each result are given in brackets.
+
+\newcommand{\partner}[2]{\subsection*{#1}\noindent\emph{#2}\vspace{-0.3em}}
+
+\partner{RUB -- Ruhr-Universit\"at Bochum (coordinator)}{Lead of WP1, WP1.1 and WP5; contributions to WP2.1, WP3 and WP4}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Portable matrix-free GPU kernels in \dealii for continuous, discontinuous and Raviart--Thomas elements of degrees 1 to 8, on NVIDIA and AMD accelerators [D1.3, D1.7, D1.10].
+    \item Mixed-precision geometric and polynomial multigrid on GPUs; core transfer operators merged in \dealii [D1.7, D1.9, D1.10].
+    \item A Poisson problem with 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs of JUPITER; 96\% weak-scaling efficiency on LUMI [D1.10].
+    \item Matrix-free finite-strain elasticity operators and matrix assembly on GPUs; GPU solver for alveolar mechanics with 2.31 billion unknowns [D1.10, D2.5].
+    \item High-order incompressible flow solver with Raviart--Thomas elements [D1.9, D1.10].
+    \item Project coordination, data management plan, exploitation and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
+\end{itemize}
+
+\partner{UNIPI -- Universit\`a di Pisa}{Lead of WP2 and WP1.2}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Fully distributed triangulations built from Gmsh partitions, merged in \dealii (milestone 5); VTK import and export utilities [D1.1, D1.4, D1.9].
+    \item Coupling operators for non-matching, independently distributed meshes, and the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
+    \item MetricFlowX, an implicit solver for one-dimensional blood flow in vascular networks, and ImmersX for immersed mixed-dimensional problems [D1.9, D1.10].
+    \item Augmented Lagrangian and block low-rank preconditioners for coupled problems with up to 10.2 million unknowns [D1.4, D1.10].
+    \item The Virtual Human: one workflow that couples the heart, circulation, liver, brain, lung and cell models [D2.5].
+\end{itemize}
+
+\partner{UNIBS -- Universit\`a degli Studi di Brescia}{Lead of WP2.5}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item A \dealii model of cell mechanobiology that couples large-strain contact mechanics with receptor transport on the membrane, on separate non-matching meshes [D2.2--D2.5].
+    \item Run time reduced by 67.7\% through code optimization together with RUB [D2.5].
+    \item Verification with manufactured solutions and comparison with in vitro measurements (milestone 15) [D2.5].
+    \item Protein relocation on a cardiomyocyte driven by the four-chamber heart simulation of POLIMI [D2.5].
+\end{itemize}
+
+\partner{BADW-LRZ -- Leibniz Supercomputing Centre}{Lead of WP3}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Public benchmark suite with the CEED bake-off kernels and problems, run on NVIDIA, AMD and Intel accelerators (milestone 3) [D3.2, D3.4].
+    \item Batched operator evaluation, which doubles the speed of low-order kernels [D3.4].
+    \item Comparison of Kokkos, CUDA, OpenMP offloading, OpenCL and SYCL, and kernel generation with the Tiny Tensor Compiler [D3.4].
+    \item Performance analysis workflow and energy measurement method for the library and the applications [D3.3, D3.4].
+    \item Connection to other Centres of Excellence [D3.1].
+\end{itemize}
+
+\partner{SISSA -- Scuola Internazionale Superiore di Studi Avanzati}{Lead of WP1.3}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item polyDEAL, a parallel discontinuous Galerkin module on agglomerated polygonal and polyhedral meshes (milestone 6); tutorial in the \dealii code gallery [D1.5, D1.8].
+    \item Automatic construction of nested polygonal hierarchies and agglomeration-based multigrid (milestone 12), with over 90\% parallel efficiency up to 2560 processes on a cardiac problem [D1.8, D1.10].
+    \item Adaptive refinement and coarsening of polytopal meshes, quadrature-free assembly up to 95 times faster, and space--time methods on moving domains [D1.10].
+    \item Host of the Research School ``Digital Twins of the Human Body'' and the all-hands meeting in Trieste, December 2025.
+\end{itemize}
+
+\partner{UNITOV -- Universit\`a degli Studi di Roma Tor Vergata}{Lead of WP1.4}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Interface of \dealii to PSCToolkit (PSBLAS and AMG4PSBLAS) as the namespace \texttt{PSCToolkitWrappers} (milestone 2) [D1.1, D1.9].
+    \item Tutorials for the external libraries [D1.6].
+    \item Algebraic multigrid at constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns), and on a cardiac problem with 24 million unknowns [D1.9].
+    \item Nested block matrices in PSCToolkit and MUMPS block low-rank factorizations as multigrid smoothers [D1.10].
+\end{itemize}
+
+\partner{INPT -- Institut National Polytechnique de Toulouse}{Lead of WP1.5}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2) [D1.1, D1.4].
+    \item Block low-rank and mixed-precision factorizations: 85\% smaller factors and 75\% shorter factorization for a brain problem with 24 million unknowns [D1.9, D1.10].
+    \item Factorization on GPUs, 1.6 to 1.8 times faster on one node with four GPUs [D1.10].
+    \item MUMPS as coarsest-level solver and smoother inside PSCToolkit [D1.6, D1.10].
+\end{itemize}
+
+\partner{TUM -- Technische Universit\"at M\"unchen}{Lead of WP2.1}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Model of alveolar mechanics in ExaDG with a material law for elastin and collagen and a dynamic surfactant model [D2.3--D2.5].
+    \item Mesh of an alveolar network from synchrotron tomography (2.78 million tetrahedra) [D2.5].
+    \item Matrix-free solver with polynomial multigrid for the alveolar problem, the reference for the GPU solver [D2.4, D2.5].
+    \item Restart capabilities and improvements of the flow and transport modules of ExaDG [D1.2, D2.1].
+\end{itemize}
+
+\partner{POLIMI -- Politecnico di Milano}{Lead of WP2.2}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Matrix-free solvers in life\textsuperscript{x} for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
+    \item Polynomial multigrid for cardiac mechanics, 8 to 14 times faster than the matrix-based solver [D2.5].
+    \item Electromechanics coupled with a circulation model, with up to about 460 million unknowns (milestone 8) [D2.3, D2.5].
+    \item Four-chamber simulations in normal and hypertensive conditions that drive the organ and cell models of the Virtual Human [D2.5].
+\end{itemize}
+
+\partner{FAU -- Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg}{Lead of WP2.3}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item ExaBrain, the solver for poro-viscoelastic brain tissue, in the project repository (milestone 9) [D2.3].
+    \item Full-brain simulation at MRI resolution with 24.3 million unknowns (milestone 14) [D2.5].
+    \item Robust nonlinear solver that reuses MUMPS block low-rank factorizations as preconditioner [D2.5].
+    \item Inverse parameter identification with improved recovery of the material parameters, from 12.5\% to 81.3\% [D2.3--D2.5].
+\end{itemize}
+
+\partner{FVB-WIAS -- Weierstrass Institute, Berlin}{Lead of WP2.4}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Mixed-dimensional model that couples the liver tissue with one-dimensional vessels, with a proof of well-posedness (milestone 10) [D2.2, D2.3].
+    \item Patient-specific liver geometry with arterial, portal and venous networks generated down to the tissue mesh [D2.4, D2.5].
+    \item Two-way coupling of tissue mechanics and blood flow, and a liver prototype for normal and hypertensive conditions [D2.5].
+\end{itemize}
+
+\partner{EXACT LAB and Dualistic}{Lead of WP2.6; Dualistic is an affiliated entity of EXACT LAB}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Analysis of the user workflows and design of the platform [D2.6, D2.7].
+    \item Coral, a low-code platform with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
+    \item Execution backend that runs workflows locally, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
+    \item The Virtual Human workflow of eight coupled models, built and run in the platform [D2.5].
+\end{itemize}
+
+\partner{VPH Institute}{Lead of WP4}
+\begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
+    \item Communication and dissemination plan, visual identity, website and social media channels (milestone 1) [D4.1, D4.2].
+    \item 158 communication units against a target of 120; about 1800 website users, 445 LinkedIn followers and a quarterly newsletter [D4.5, D4.6].
+    \item Booth at the VPH2026 conference, the final project webinar with 75 attendees and the video episode ``Code \& Cure'' [D4.6].
+    \item Link to the in silico medicine community and the Virtual Human Twin initiative [D4.6].
+\end{itemize}
 
 \newpage
 
