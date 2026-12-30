@@ -10,6 +10,7 @@
 \usepackage{longtable}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{float}
 
 \newcommand{\dealii}{\texttt{deal.II}\xspace}
 
@@ -230,8 +231,6 @@ WP1.5.4 M19--M22 & GPU integration of MUMPS & Factorization on four GPUs of one 
 WP1.5.5 M23--M27 & Coarse problem solvers using MUMPS & MUMPS is available as coarse solver; results inside geometric multigrid are not documented. & \open & D1.6\\
 \end{tasktable}
 
-\newpage
-
 \section{{WP2: dealii-X lighthouse applications for digital twins of the human body}}
 \label{sec:wp2}
 
@@ -242,19 +241,19 @@ WP2 developed the organ simulators and the low-code platform. The main results a
     \item Brain: full-brain simulations at MRI resolution (24.3 million unknowns) and inverse parameter identification.
     \item Liver: a patient-specific model that couples the tissue with the arterial, portal and venous networks.
     \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with in vitro data.
-    \item Platform: the low-code platform Coral, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models.
+    \item Platform: the low-code platform Coral, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
 \end{itemize}
 Table~\ref{tab:interop} shows which building blocks of WP1 each application uses at the end of the project.
 
-\begin{table}[htbp]
+\begin{table}[H]
 \centering
 \caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used.}\label{tab:interop}
 \medskip
 \footnotesize
 \renewcommand{\arraystretch}{1.3}
 \setlength{\tabcolsep}{3pt}
-\newcolumntype{C}{>{\centering\arraybackslash}p{1.22cm}}
-\begin{tabular}{@{}p{3.3cm}CCCCCCCC@{}}
+\newcolumntype{C}{>{\centering\arraybackslash}p{1.15cm}}
+\begin{tabular}{@{}p{3.7cm}CCCCCCCC@{}}
 \toprule
  & \multicolumn{2}{c}{\textbf{WP1.1}} & \multicolumn{2}{c}{\textbf{WP1.2}} & \textbf{WP1.3} & \textbf{WP1.4} & \textbf{WP1.5} & \textbf{WP2.6}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
@@ -317,7 +316,45 @@ WP2.6.4 M18--M22 & Deployment of the proof of concept & First version deployed a
 WP2.6.5 M23--M27 & Additional features & Coupled workflows: the Virtual Human links eight models and runs on a workstation, in a container and on an HPC system (milestone 16). & \achieved & D2.5\\
 \end{tasktable}
 
-\newpage
+\subsection{The Virtual Human: coupling the organ models}
+\label{sec:virtual-human}
+
+In the last five months of the project the partners connected their simulators into one experiment, the Virtual Human. It follows two cardiac loading conditions, one with normal blood pressure and one with severe hypertension, from the heart to distant organs and down to the cell. The experiment answers the objective of the Grant Agreement to perform coupled analysis at different scales (organ, vasculature, cell), and it is the demonstrator of the low-code platform (objective 6).
+
+The heart simulation of POLIMI is the source. A one-dimensional model of the systemic circulation with 9086 vessel segments (UNIPI) distributes the aortic flow to the organs. Table~\ref{tab:vh} lists the eight models and what each receives.
+
+\begin{table}[!htb]
+\centering
+\caption{The eight models of the Virtual Human and the data they exchange.}\label{tab:vh}
+\medskip
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{5.7cm}>{\raggedright\arraybackslash}p{2.2cm}@{}}
+\toprule
+\textbf{Model} & \textbf{Code} & \textbf{Receives} & \textbf{Partner}\\
+\midrule
+Heart, four chambers & life\textsuperscript{x} & -- (source of flows, pressures and tissue motion) & POLIMI\\
+Systemic circulation & MetricFlowX & Aortic flow of the heart & UNIPI\\
+Liver & ImmersX, MetricFlowX & Hepatic arterial flow and caval pressure & UNIPI, FVB-WIAS\\
+Whole brain & ImmersX, MetricFlowX & Flow in the middle cerebral artery and jugular pressure & UNIPI\\
+Perivascular brain tissue & ExaBrain & Change of the vessel cross-section & FAU\\
+Whole lung & 4C & Pulmonary pressures of the heart & UNIPI, TUM\\
+Alveolus & ExaDG & Local deformation of the whole-lung model & TUM, RUB\\
+Cardiomyocyte & \dealii cell model & Displacement of the heart tissue & UNIBS\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The main results are the following.
+\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
+    \item The models of seven partners, written in seven codes, run as one workflow in the Coral platform: a master graph with eight linked workflows (158 nodes) that a user starts from a dashboard.
+    \item The circulation model was calibrated to the heart recordings: the mean arterial pressures are 86.1 and 104.3\,mmHg against targets of 86.2 and 104.8\,mmHg.
+    \item The transfers between the models were verified, for example the deformation passed from the whole lung to the alveolus agrees within $2.4\times10^{-11}$.
+    \item The workflow was executed on a workstation, in a container and on an HPC system; the detailed liver and whole-brain runs use about 0.5 and 0.8 million unknowns on 32 processes.
+    \item The workflow, the data and tutorials to reproduce it are public in the project repository.
+\end{itemize}
+
+The limits are stated in D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size; they are not a scaling study. The Virtual Human is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project.
 
 \section{{WP3: Co-design, technology exploitation and energy efficiency}}
 \label{sec:wp3}
@@ -473,8 +510,6 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item Booth at the VPH2026 conference, the final project webinar with 75 attendees and the video episode ``Code \& Cure'' [D4.6].
     \item Link to the in silico medicine community and the Virtual Human Twin initiative [D4.6].
 \end{itemize}
-
-\newpage
 
 \section{{Milestones}}
 \label{sec:milestones}
