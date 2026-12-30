@@ -7,20 +7,50 @@
 \graphicspath{{../common/logos/}{./figures/}{../}}
 
 \usepackage{xspace}
-\usepackage{lipsum}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
+
+\newcommand{\dealii}{\texttt{deal.II}\xspace}
+
+% Status marks used in all tables
+\newcommand{\achieved}{Achieved}
+\newcommand{\partly}{Partly}
+\newcommand{\open}{Open}
+% Marks a cell or statement that the coordinator still has to confirm or supply
+\newcommand{\confirm}[1]{\textcolor{red}{[#1]}}
+
+% Task tables: task, planned work, main result, status, where reported
+\newenvironment{tasktable}[2]{%
+  \footnotesize
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{4pt}
+  \begin{longtable}{@{}>{\raggedright\arraybackslash}p{1.25cm}>{\raggedright\arraybackslash}p{3.3cm}p{6.4cm}p{1.4cm}>{\raggedright\arraybackslash}p{1.5cm}@{}}
+  \caption{#1}\label{#2}\\
+  \toprule
+  \textbf{Task} & \textbf{Planned work} & \textbf{Main result} & \textbf{Status} & \textbf{Reported in}\\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Task} & \textbf{Planned work} & \textbf{Main result} & \textbf{Status} & \textbf{Reported in}\\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+}{%
+  \end{longtable}
+  \normalsize
+}
 
 % Set the deliverable number (without the D prefix, it's added automatically)
 \setdeliverableNumber{5.4}
 
-% Begin document
 \begin{document}
 
-% Create the title page with the title as argument
 \maketitlepage{Final report}
 
 \newpage
 
-% Main Table using the new environment and command
 \begin{deliverableTable}
     \tableEntry{Deliverable title}{Final report}
     \tableEntry{Deliverable number}{D5.4}
@@ -33,17 +63,16 @@
     \tableEntry{Partner responsible}{RUB}
 \end{deliverableTable}
 
-% Abstract and Keywords Section
 \begin{deliverableTable}
-    \tableEntry{Abstract}{\lipsum[1][1-5]}
-    \tableEntry{Keywords}{Keyword 1; Keyword 2; Keyword 3; Keyword 4; Keyword 5}
+    \tableEntry{Abstract}{This document is the final report of the dealii-X Centre of Excellence. It covers the whole project, from month 1 to month 27, and reports the results against the plan of the Grant Agreement: the seven objectives and their key performance indicators, every task of the five work packages, the sixteen milestones, the deliverables and the critical risks. Each entry states the main result in one line, gives its status and names the deliverable that documents it. The technical detail is in the final reports of the work packages, D1.10, D2.5, D3.4, D4.6 and D4.7.}
+    \tableEntry{Keywords}{Final report; Objectives; Key performance indicators; Milestones; Deliverables; Risks}
 \end{deliverableTable}
 
 \newpage
 
 \begin{documentControl}
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
-    \addVersion{0.2}{[Date]}{[Author name]}{[Description of changes]}
+    \addVersion{0.2}{30.12.2026}{Ivan Prusak}{Structure and tables against the Grant Agreement}
     \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
 \end{documentControl}
@@ -66,126 +95,403 @@ Approval Date: [Date]
 
 \newpage
 
-\tableofcontents % Automatically generated and hyperlinked Table of Contents
+\tableofcontents
 
 \newpage
 
 \section{{Introduction}}
 
-\lipsum[1-2]
+The dealii-X Centre of Excellence set out to bring digital twins of the lungs, the heart, the brain, the liver and of cellular mechanobiology towards exascale computing, on the basis of the open-source finite element library \dealii. The project ran for 27 months, from October 2024 to December 2026, with 13 beneficiaries and five work packages.
 
 \subsection{{Purpose of the Document}}
-\lipsum[3]
+
+This deliverable is the final report of the project. The two earlier progress reports, D5.2 (month 12) and D5.3 (month 22), described the work of every partner in detail. This report is short by design. It takes the plan of the Grant Agreement as its outline and states, for every objective, task, milestone, deliverable and risk, what was achieved and where the result is documented. The technical results are described in the final reports of the work packages: D1.10 for the \dealii building blocks, D2.5 for the applications, D3.4 for co-design and energy efficiency, D4.6 for communication and dissemination, and D4.7 for exploitation.
+
+The tables use three status marks.
+\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
+    \item \textbf{\achieved}: the planned result was delivered.
+    \item \textbf{\partly}: the central part of the result was delivered and a stated part was not, or the work was redirected to a related result.
+    \item \textbf{\open}: the result was not delivered within the project, or the deliverables do not document it.
+\end{itemize}
+Task numbers and periods (project months M1 to M27) are those of the Grant Agreement.
 
 \subsection{{Structure of the Document}}
+
 \begin{itemize}
-    \item Section \ref{sec:section2}: [Section Title]
-    \item Section \ref{sec:section3}: [Section Title]
-    \item Section \ref{sec:section4}: [Section Title]
-    \item Section \ref{sec:section5}: [Section Title]
-    \item Section \ref{sec:section6}: [Section Title]
+    \item Section~\ref{sec:objectives}: Objectives and key performance indicators
+    \item Sections~\ref{sec:wp1} to~\ref{sec:wp5}: Results of the work packages WP1 to WP5, task by task
+    \item Section~\ref{sec:milestones}: Milestones
+    \item Section~\ref{sec:deliverables}: Deliverables
+    \item Section~\ref{sec:risks}: Critical risks and deviations from the plan
+    \item Section~\ref{sec:conclusion}: Conclusion and outlook
 \end{itemize}
 
 \newpage
 
-\section{{[Section Title]}}
-\label{sec:section2}
+\section{{Objectives and key performance indicators}}
+\label{sec:objectives}
 
-\lipsum[4-5]
+The Grant Agreement defines seven objectives and one key performance indicator (KPI) for each. Table~\ref{tab:kpi} states the result for each of them.
 
-\subsection{{[Subsection Title]}}
-\lipsum[6]
-
-\subsection{{[Subsection Title]}}
-\lipsum[7]
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.5cm}p{5.8cm}p{1.4cm}>{\raggedright\arraybackslash}p{1.3cm}@{}}
+\caption{Objectives and key performance indicators of the Grant Agreement.}\label{tab:kpi}\\
+\toprule
+\textbf{Objective} & \textbf{Target KPI} & \textbf{Result} & \textbf{Status} & \textbf{Reported in}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Objective} & \textbf{Target KPI} & \textbf{Result} & \textbf{Status} & \textbf{Reported in}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+O1 Scalability &
+Scale to 2x or 4x of the scaling capabilities of \dealii at project start, at 90\% of the modeled node-level performance &
+The GPU multigrid solver solves a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs of JUPITER (2048 nodes), with a weak-scaling efficiency of 89\% on 4096 GPUs. Runs at month 17 reached 512 GPUs, so the scale grew by a factor of 16. On the node level, the benchmark solver (CEED BP5, one A100 GPU) became 28 times faster during the project and reaches a modeled bandwidth of 1380\,GB/s, level with the STREAM benchmark (1400\,GB/s). On the GH200 GPUs of JUPITER the operator reaches 74\% of the measured bandwidth. &
+\achieved & D1.10, D3.4\\
+O2 Software integration &
+New configuration options of the library to support PSCToolkit and MUMPS &
+\dealii has the class \texttt{SparseDirectMUMPS} with block low-rank and mixed-precision options (release 9.7) and the namespace \texttt{PSCToolkitWrappers}, enabled at configuration time. &
+\achieved & D1.1, D1.9, D1.10\\
+O3 Exascale adoption &
+The digital twins of human organs use the new exascale modules &
+The lung solver uses the GPU matrix-free operators, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production. &
+\partly & D2.5\\
+O4 Resolution &
+Lungs, heart and brain simulators achieve a 10x resolution increase &
+Brain: 24.3 million unknowns at MRI resolution, 38 times the benchmark at project start and 7.4 times the first full-brain mesh. Heart: electromechanics with about 460 million unknowns. Lungs: 2.31 billion unknowns on a periodic alveolar mesh and 12.8 million on the tomography-based geometry. These sizes are more than ten times those at project start. \confirm{baselines at project start for heart and lungs to be stated} &
+\achieved & D2.5\\
+O5 Exascale software framework &
+Existing codes can switch between supported libraries and tools &
+The PSCToolkit wrappers mirror the PETSc and Trilinos wrappers, so that changing the preconditioner needs no structural change of the application; MUMPS replaced SuperLU\_DIST in the brain solver as a drop-in; the same GPU source runs on NVIDIA and AMD accelerators. &
+\achieved & D1.6, D1.7, D1.10\\
+O6 User interface &
+An exascale digital twin can be created via a low-code graphical user interface &
+The Coral platform builds and runs the Virtual Human, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. The runs test execution and coupling, not parallel performance. &
+\achieved & D2.5, D2.7\\
+O7 User and developer base &
+New users and developers employ or develop the created modules (publications not related to the project) &
+The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public webinar series. At month 18 the project counted 12 published articles and 5 preprints. \confirm{final numbers, and users or publications outside the consortium} &
+\partly & D4.6, D4.7\\
+\end{longtable}
+}
 
 \newpage
 
-\section{{[Section Title]}}
-\label{sec:section3}
+\section{{WP1: dealii-X exascale building blocks and support tools}}
+\label{sec:wp1}
 
-\lipsum[8-9]
+WP1 extended \dealii with the building blocks for exascale simulations. The main results are the following.
+\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
+    \item A portable matrix-free GPU infrastructure with a geometric multigrid solver that scales to 8192 GPUs of the exascale system JUPITER (1.07 trillion unknowns).
+    \item Fully distributed meshes read from Gmsh partitions, and coupling operators for non-matching, independently distributed meshes.
+    \item A polygonal discontinuous Galerkin module with automatic agglomeration and multigrid (polyDEAL).
+    \item Interfaces to the European solver libraries PSCToolkit and MUMPS, including block low-rank and mixed-precision factorizations.
+\end{itemize}
+Table~\ref{tab:wp1} lists the 24 tasks. The details are in D1.10 and, for earlier results, in D1.1 to D1.9.
 
-\subsection{{[Subsection Title]}}
-\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt] 
-    \item \lipsum[10][1-2]
-    \item \lipsum[10][3-4]
-    \item \lipsum[10][5-6]
+\begin{tasktable}{Tasks of WP1.}{tab:wp1}
+\multicolumn{5}{@{}l}{\textbf{WP1.1 Extending and improving the exascale capabilities of \dealii (RUB)}}\\
+WP1.1.1 M1--M6 & Matrix-free integration for GPUs & One batched kernel design covers degrees 1 to 8 on NVIDIA and AMD GPUs; the Laplace kernel reaches 23.2 billion unknowns per second on one GH200. & \achieved & D1.10, D1.4\\
+WP1.1.2 M7--M11 & High-performance interface for matrix assembly & Effort was moved to the matrix-free GPU algorithms (deviation reported in the first reporting period; milestone 4). The tangent matrix of finite-strain elasticity is assembled on the GPU 138 times faster than on the host; a general interface for several matrix formats in \dealii was not delivered. & \partly & D1.10\\
+WP1.1.3 M12--M17 & Scalable coupling algorithms & Coupling on independently distributed meshes with penalties and distributed Lagrange multipliers (milestone 7). Two pull requests to \dealii are still under review. & \partly & D1.7, D1.10\\
+WP1.1.4 M18--M25 & Performance tuning of solvers on node level & Performance model and tuning of the operators (74\% of the memory bandwidth); mixed-precision multigrid, 12.6 times faster on GPUs than on 288 CPU cores. & \partly & D1.10, D3.4\\
+WP1.1.5 M19--M27 & Scalability of single-physics solvers to large node counts & 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs; weak-scaling efficiency 89\% on 4096 GPUs. Strong scaling is limited by the coarse levels. & \achieved & D1.10\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP1.2 Improvement of pre-exascale modules of the \dealii library (UNIPI)}}\\
+WP1.2.1 M1--M6 & Extension of the Gmsh API & Fully distributed triangulations are built directly from Gmsh partitions; merged in \dealii in September 2025 (milestone 5). & \achieved & D1.1, D1.10\\
+WP1.2.2 M7--M11 & Generalized interface for coupling operators & \texttt{FECouplingValues} is in \dealii; coupling by penalties and Lagrange multipliers was demonstrated. Fractional and boundary integral operators were not covered. & \partly & D1.2, D1.10\\
+WP1.2.3 M12--M16 & Reduced order model capabilities & Geometric reduction with one-dimensional flow on vascular networks (MetricFlowX), validated on a 37-artery benchmark. Snapshot-based reduction was not implemented. & \partly & D1.9, D1.10\\
+WP1.2.4 M17--M22 & Low-rank approximations & Block low-rank factorizations of MUMPS serve as preconditioner for coupled problems (3 iterations against 81, at higher memory cost). Hierarchical matrices were not implemented. & \partly & D1.10\\
+WP1.2.5 M23--M27 & Block preconditioners for coupling and reduced operators & Augmented Lagrangian block preconditioners solve a coupled liver problem with 10.2 million unknowns on 112 processes. Robustness on imported meshes remains open. & \partly & D1.4, D1.10\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP1.3 Experimental polygonal discretization module for \dealii (SISSA)}}\\
+WP1.3.1 M1--M11 & Enabling polygonal discretization methods & Discontinuous Galerkin methods on agglomerated meshes in polyDEAL and in the \dealii code gallery; the core framework is submitted to \dealii. & \partly & D1.5, D1.8, D1.10\\
+WP1.3.2 M7--M14 & Parallelization & Distributed agglomeration and assembly (milestone 6); quadrature-free assembly up to 95 times faster. GPU quadrature was not delivered. & \partly & D1.8, D1.10\\
+WP1.3.3 M10--M14 & Automatic construction of coarse polygonal grid hierarchies & Nested polygonal hierarchies are built automatically from one fine mesh. & \achieved & D1.8, D1.10\\
+WP1.3.4 M15--M22 & Agglomeration-based geometric multigrid & Multigrid module (milestone 12); over 90\% parallel efficiency up to 2560 processes on a cardiac problem with 23.9 million unknowns. & \achieved & D1.8, D1.10\\
+WP1.3.5 M20--M27 & Polygonal methods as preconditioners for multiphysics & An exploratory Stokes--Darcy example exists; a scalable preconditioner for an application was not demonstrated. & \open & D1.10\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP1.4 Integration of PSCToolkit within \dealii (UNITOV)}}\\
+WP1.4.1 M1--M6 & Integration interface & PSBLAS vectors, matrices and solvers are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). \confirm{state of the AMG4PSBLAS pull request} & \achieved & D1.1, D1.9\\
+WP1.4.2 M7--M18 & GPU computing & The GPU backends were implemented in the interface; the pull request and measurements are not documented. & \open & D1.9\\
+WP1.4.3 M12--M22 & Integration in existing \dealii applications & Tutorial with algebraic multigrid; constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns). Matrix-free and GPU variants were not delivered. & \partly & D1.6, D1.9\\
+WP1.4.4 M18--M27 & Preconditioners for coupled multiphysics problems & Nested block matrices in PSCToolkit with a \dealii interface, validated on a Stokes problem; the interface awaits the next PSCToolkit release. & \partly & D1.10\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP1.5 Integration of MUMPS within \dealii (INPT)}}\\
+WP1.5.1 M1--M6 & Direct integration of MUMPS & \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2); 2 to 3 times faster than the earlier solver in the brain application. & \achieved & D1.1, D1.4\\
+WP1.5.2 M7--M11 & Indirect use of MUMPS via PSCToolkit & MUMPS as coarsest-level solver and as block low-rank smoother inside the algebraic multigrid of PSCToolkit, tested on elasticity. & \partly & D1.6, D1.10\\
+WP1.5.3 M12--M18 & Approximate computing in MUMPS & Single precision with block low-rank compression reduces the factor size by 85\% and the factorization time by 75\% for a brain problem with 24 million unknowns. & \achieved & D1.9, D1.10\\
+WP1.5.4 M19--M22 & GPU integration of MUMPS & Factorization on four GPUs of one node is 1.6 to 1.8 times faster for brain and heart matrices. Multi-node runs remain open. & \partly & D1.10\\
+WP1.5.5 M23--M27 & Coarse problem solvers using MUMPS & MUMPS is available as coarse solver; results inside geometric multigrid are not documented. & \open & D1.6\\
+\end{tasktable}
+
+\newpage
+
+\section{{WP2: dealii-X lighthouse applications for digital twins of the human body}}
+\label{sec:wp2}
+
+WP2 developed the organ simulators and the low-code platform. The main results are the following.
+\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
+    \item Lungs: a GPU solver for alveolar mechanics with a surfactant model, run with 2.31 billion unknowns on 32 GPUs.
+    \item Heart: matrix-free electromechanics and poromechanics in life\textsuperscript{x}, with runs of about 460 million unknowns.
+    \item Brain: full-brain simulations at MRI resolution (24.3 million unknowns) and inverse parameter identification.
+    \item Liver: a patient-specific model that couples the tissue with the arterial, portal and venous networks.
+    \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with in vitro data.
+    \item Platform: the low-code platform Coral, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models.
+\end{itemize}
+Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier results, in D2.1 to D2.4, D2.6 and D2.7.
+
+\begin{tasktable}{Tasks of WP2.}{tab:wp2}
+\multicolumn{5}{@{}l}{\textbf{WP2.1 Lungs: exascale simulations of the respiratory system (TUM)}}\\
+WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \partly & D2.4, D2.5\\
+WP2.1.2 M7--M11 & Scalable geometry description in ExaDG & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \partly & D2.5\\
+WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the Virtual Human (one-way). & \partly & D2.5\\
+WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 GPUs; eight breathing cycles on the real geometry. The scaling study on EuroHPC systems was postponed. & \partly & D2.5\\
+WP2.1.5 M23--M27 & Extension to related applications in the human body & Not documented in the deliverables. & \open & --\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP2.2 Heart: exascale simulations in cardiac computational medicine (POLIMI)}}\\
+WP2.2.1 M1--M6 & High-order finite elements in life\textsuperscript{x} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
+WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and PSCToolkit support remain open. & \partly & D2.2, D2.5\\
+WP2.2.3 M12--M17 & Matrix-free GPU-based solvers and preconditioners & Matrix-free solvers for all physics; the mechanics solver is 8 to 14 times faster than the matrix-based one. The GPU part was not completed. & \partly & D2.5\\
+WP2.2.4 M18--M22 & Gmsh integration for automatic remeshing & Gmsh partitioning of cardiac meshes. Automatic remeshing and solution transfer are not integrated. & \partly & D2.5\\
+WP2.2.5 M22--M27 & Multiphysics integration & Matrix-free electromechanics coupled with a circulation model (left ventricle), 76 to 460 million unknowns. Full heartbeats at this size remain open. & \partly & D2.5\\
+WP2.2.6 M23--M27 & Multiscale models at tissue and cell scale & Four-chamber simulations in normal and hypertensive conditions drive a cardiomyocyte model (one-way). & \partly & D2.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP2.3 Brain: exascale simulations of brain tissue mechanics (FAU)}}\\
+WP2.3.1 M1--M6 & Performance optimization of the solver & Run time of the benchmark reduced from 2059\,s to less than 283\,s on one node. A GPU port was not pursued, because memory of the linear solver is the bottleneck. & \achieved & D2.5\\
+WP2.3.2 M7--M11 & Scalable geometry description & MRI-based full-brain meshes with nine anatomical regions (901\,384 elements). & \achieved & D2.3, D2.5\\
+WP2.3.3 M12--M17 & Nonlinear and optimization routines & Robust Newton solver with adaptive time stepping and reuse of the factorization: 58 factorizations for 523 linear solves. & \achieved & D2.5\\
+WP2.3.4 M17--M22 & Inverse parameter identification & A second measured quantity raises the recovery of the correct parameters from 12.5\% to 81.3\% of 128 fits. & \achieved & D2.3, D2.4, D2.5\\
+WP2.3.5 M22--M27 & High-fidelity full-scale human brain simulation & Full brain at MRI resolution, 24.3 million unknowns, in 8.8 hours on 8 nodes (milestone 14). & \achieved & D2.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP2.4 Liver: development of a digital twin for the human liver (FVB-WIAS)}}\\
+WP2.4.1 M1--M9 & Numerical modelling of the liver & Mixed-dimensional model that couples an elastic tissue with one-dimensional vessels, with a proof of well-posedness. The tissue model is linear elastic. & \partly & D2.2, D2.5\\
+WP2.4.2 M4--M9 & Realistic 3D geometrical models & Patient-specific geometry with arterial, portal and venous networks completed by constrained constructive optimization. & \achieved & D2.4, D2.5\\
+WP2.4.3 M10--M17 & Coupling with vasculature and cellular structures & Two-way coupling of tissue mechanics and blood flow in large networks (milestone 10). The coupling with cell models was not delivered. & \partly & D2.3, D2.5\\
+WP2.4.4 M17--M22 & Upscaling to pre-exascale & Coupled problem with 10.2 million unknowns on 112 processes. A scaling study on a pre-exascale system was not made. & \partly & D1.10, D2.5\\
+WP2.4.5 M22--M27 & Liver simulator prototype & Prototype with patient-specific geometry and cardiac-driven inflow for a normal and a hypertensive scenario. Validation with clinical data remains open. & \partly & D2.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP2.5 Mechanobiology: development of a digital twin for cellular interactions (UNIBS)}}\\
+WP2.5.1 M1--M18 & Numerical modelling of cell mechanobiology & Cell model that couples large-strain contact mechanics with receptor transport on the membrane (one-way). & \partly & D2.4, D2.5\\
+WP2.5.2 M7--M22 & Efficient space-time finite element method & A two-scale time integration with adaptive refinement is used instead; a space-time method was not delivered. & \open & D2.5\\
+WP2.5.3 M1--M22 & Coupling of cell advection with fluid flow & Not documented in the deliverables. & \open & --\\
+WP2.5.4 M17--M22 & Upscaling to pre-exascale & Run time reduced by 67.7\% (from 3.9 to 1.25 days on 4 processes). Large-scale runs were not made. & \partly & D2.5\\
+WP2.5.5 M12--M27 & Verification and validation & Verification with manufactured solutions; agreement with in vitro measurements over 30 minutes (milestone 15). & \achieved & D2.5\\
+WP2.5.6 M1--M27 & Integration with the organ digital twins & The cell model runs on a cardiomyocyte deformed by the four-chamber heart simulation. Links to brain and liver were not delivered. & \partly & D2.5\\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{WP2.6 Low-code platform for human organ digital twin creation (EXACT LAB)}}\\
+WP2.6.1 M1--M6 & Analysis of workflows and user experience & User workflow analysed and platform requirements derived. & \achieved & D2.6\\
+WP2.6.2 M7--M17 & Low-code graphical user interface & Node editor with typed connections, reusable subnetworks and a dashboard editor; six releases. & \achieved & D2.7, D2.5\\
+WP2.6.3 M7--M17 & Meta-scheduler & Runs workflows locally or remotely through SSH and Slurm, in serial or with MPI. & \achieved & D2.7, D2.5\\
+WP2.6.4 M18--M22 & Deployment of the proof of concept & First version deployed and tested with brain and liver applications on an HPC cluster (milestone 11). & \achieved & D2.7\\
+WP2.6.5 M23--M27 & Additional features & Coupled workflows: the Virtual Human links eight models and runs on a workstation, in a container and on an HPC system (milestone 16). & \achieved & D2.5\\
+\end{tasktable}
+
+\newpage
+
+\section{{WP3: Co-design, technology exploitation and energy efficiency}}
+\label{sec:wp3}
+
+WP3 measured the finite element kernels on current accelerators, compared programming models and prepared the energy measurements. Table~\ref{tab:wp3} lists the four tasks. The details are in D3.2, D3.3 and D3.4, and in the benchmark sections of D1.10.
+
+\begin{tasktable}{Tasks of WP3.}{tab:wp3}
+WP3.1 M1--M22 & Benchmarking on emerging hardware & Public benchmark suite (CEED bake-off kernels and problems, extended to Raviart--Thomas elements) run on NVIDIA and AMD accelerators (milestone 3). Batched evaluation doubles the speed for linear elements. & \achieved & D3.2, D3.4\\
+WP3.2 M6--M22 & Supporting accelerator programming paradigms & Domain-specific kernel generation, kernel specialization and just-in-time compilation were evaluated against the Kokkos kernels. & \achieved & D3.4\\
+WP3.3 M11--M27 & Performance portability & The same source runs on NVIDIA (JUPITER) and AMD (LUMI) GPUs; weak-scaling efficiency on LUMI is 96\% from 8 to 512 GPU dies. & \achieved & D3.4, D1.10\\
+WP3.4 M17--M27 & Energy and performance profiling & Performance analysis workflow and energy measurement method defined. \confirm{final energy results; the section in D1.10 is not yet written} & \partly & D3.3, D3.4\\
+\end{tasktable}
+
+\paragraph{Connection to other Centres of Excellence.} The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. The collaboration continues after the project (D1.10).
+
+\section{{WP4: Dissemination, communication and exploitation}}
+\label{sec:wp4}
+
+Table~\ref{tab:wp4} lists the six tasks. The details are in D4.6 for communication and dissemination and in D4.7 for exploitation and sustainability.
+
+\begin{tasktable}{Tasks of WP4.}{tab:wp4}
+WP4.1 M1--M6 & Data management plan & Data management plan delivered and applied. & \achieved & D4.3\\
+WP4.2 M1--M27 & Communication and dissemination strategy, branding and tools & 158 communication units against a target of 120; website with about 1800 active users; 445 LinkedIn followers; newsletter with 46 subscribers. The share of result-oriented communication in the second year was 40\% against a target of 50\%. & \achieved & D4.1, D4.5, D4.6\\
+WP4.3 M11--M27 & Dissemination activities & Presence at WCCM--ECCOMAS, SIAM PP, ISC, HiPEAC and VPH2026; Research School in Trieste; public webinar series; final webinar with 75 attendees. 12 published articles and 5 preprints at month 18. \confirm{final number of publications} & \achieved & D4.6\\
+WP4.4 M1--M27 & Stakeholder outreach and alignment with EU initiatives & Alignment with CASTIEL2, other Centres of Excellence and the Virtual Human Twin initiative. The intermediate review asked for stronger stakeholder engagement. \confirm{outcome of the engagement activities} & \partly & D4.6\\
+WP4.5 M6--M27 & Exploitation & Register of exploitable results; the core results are released as open source in \dealii. & \achieved & D4.4, D4.7\\
+WP4.6 M22--M27 & Sustainability & Maintenance through the \dealii community; transfer routes for the direct solver and the low-code platform. & \achieved & D4.7\\
+\end{tasktable}
+
+\section{{WP5: Project management}}
+\label{sec:wp5}
+
+Table~\ref{tab:wp5} lists the four tasks.
+
+\begin{tasktable}{Tasks of WP5.}{tab:wp5}
+WP5.1 M1--M27 & Management & Management structure of the handbook D5.1 applied throughout; monthly consortium meetings; all-hands meetings in Trieste (December 2025) and Garching (October 2026). & \achieved & D5.1--D5.3\\
+WP5.2 M1--M27 & Communication & Interface to the granting authority; periodic reporting at months 12, 22 and 27; intermediate review on 13 May 2026. & \achieved & D5.2, D5.3\\
+WP5.3 M1--M27 & Quality control & Internal review of every deliverable before submission. & \achieved & D5.1\\
+WP5.4 M1--M27 & Financial management & Regular budget monitoring with all partners; reallocations were made in agreement with the Project Officer. The financial statements are part of the periodic reports. & \achieved & --\\
+\end{tasktable}
+
+\newpage
+
+\section{{Milestones}}
+\label{sec:milestones}
+
+Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. Milestones 1 to 12 were accepted in the review of the first reporting period.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{0.5cm}p{4.2cm}p{1.6cm}p{0.8cm}p{1.8cm}p{4.9cm}@{}}
+\caption{Milestones.}\label{tab:milestones}\\
+\toprule
+\textbf{No} & \textbf{Milestone} & \textbf{Lead} & \textbf{Due} & \textbf{Achieved} & \textbf{Verification}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{Milestone} & \textbf{Lead} & \textbf{Due} & \textbf{Achieved} & \textbf{Verification}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Project started, start of online presence & RUB & M4 & M4 & Project website online (D4.2).\\
+2 & PSCToolkit and MUMPS integration & UNITOV & M6 & M10 & Interfaces merged in \dealii (D1.1); postponed together with D1.1.\\
+3 & Public repository of benchmark sets & BADW-LRZ & M10 & \confirm{date} & Benchmarks run on several accelerated platforms (D3.2).\\
+4 & Matrix assembly interface module & RUB & M11 & \confirm{date} & Reported as reached in the first reporting period; GPU assembly kernel in the project repository (D1.10). \confirm{evidence}\\
+5 & Exascale-ready Gmsh API extension & UNIPI & M11 & \confirm{date} & Merged in \dealii (D1.1, D1.10).\\
+6 & Parallel polygonal discretization module & SISSA & M14 & M14 & polyDEAL and \dealii code gallery (D1.5, D1.8).\\
+7 & Scalable coupling algorithms framework & RUB & M17 & M17 & Coupling classes in \dealii and tutorial (D1.7).\\
+8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in life\textsuperscript{x} (D2.3).\\
+9 & Brain simulator established for exascale computing & FAU & M17 & M17 & ExaBrain in the project repository (D2.3).\\
+10 & Multiscale coupled liver model & FVB-WIAS & M17 & M17 & Coupled tissue and vessel model (D2.3).\\
+11 & First version of the platform & EXACT LAB & M17 & M17 & Deployed and tested with two applications (D2.3, D2.7).\\
+12 & Polygonal multigrid module & SISSA & M22 & M22 & Multigrid in polyDEAL (D1.8).\\
+13 & Upscale digital twins to pre-exascale environments & TUM & M22 & 31.07.2026 & Large-scale runs of the brain and cardiac simulators (D2.4, D2.5).\\
+14 & Workflow for full brain simulations & FAU & M27 & 30.12.2026 & Workflow with verification and validation (D2.5).\\
+15 & Verification and validation in mechanobiology & UNIBS & M27 & 30.12.2026 & Manufactured solutions and comparison with in vitro data (D2.5).\\
+16 & Final deployment of the improved platform & EXACT LAB & M27 & 30.12.2026 & Virtual Human workflow delivered and tested on an HPC system (D2.5).\\
+\end{longtable}
+}
+
+\section{{Deliverables}}
+\label{sec:deliverables}
+
+Table~\ref{tab:deliverables} lists the 32 deliverables. All are public.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{0.9cm}p{6.3cm}p{2.0cm}p{0.8cm}p{4.2cm}@{}}
+\caption{Deliverables.}\label{tab:deliverables}\\
+\toprule
+\textbf{No} & \textbf{Title} & \textbf{Lead} & \textbf{Due} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{Title} & \textbf{Lead} & \textbf{Due} & \textbf{Status}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+D1.1 & External libraries integration & INPT & M6 & Submitted in M10, postponement approved\\
+D1.2 & Report on \dealii improvements, I semester & UNIPI & M6 & Submitted\\
+D1.3 & Report on \dealii improvements, II semester & SISSA & M11 & Submitted; revised after the review \confirm{date}\\
+D1.4 & Enhancements in pre-exascale modules & UNIPI & M11 & Submitted\\
+D1.5 & Polygonal discretization in \dealii, I & SISSA & M11 & Submitted\\
+D1.6 & Tutorials based on external libraries & UNITOV & M17 & Submitted\\
+D1.7 & Report on \dealii improvements, III semester & UNITOV & M17 & Submitted\\
+D1.8 & Polygonal discretization in \dealii, II & SISSA & M22 & Submitted\\
+D1.9 & Report on \dealii improvements, IV semester & BADW-LRZ & M22 & Submitted\\
+D1.10 & Final report on \dealii improvements & RUB & M27 & Submitted\\
+\midrule
+D2.1 & Report on applications improvements, I semester & TUM & M6 & Submitted\\
+D2.2 & Report on applications improvements, II semester & POLIMI & M11 & Submitted\\
+D2.3 & Report on applications improvements, III semester & FAU & M17 & Submitted\\
+D2.4 & Report on applications improvements, IV semester & UNIBS & M22 & Submitted\\
+D2.5 & Final report on applications improvements & RUB & M27 & Submitted\\
+D2.6 & Design of the platform & EXACT LAB & M6 & Submitted\\
+D2.7 & Refined design of the platform & EXACT LAB & M22 & Submitted\\
+\midrule
+D3.1 & Connect to other Centres of Excellence & BADW-LRZ & M6 & Submitted\\
+D3.2 & Co-design and energy efficiency report, I & BADW-LRZ & M11 & Submitted\\
+D3.3 & Integration of performance measuring tools & BADW-LRZ & M17 & Submitted\\
+D3.4 & Co-design and energy efficiency report, II & BADW-LRZ & M22 & Submitted\\
+\midrule
+D4.1 & Communication and dissemination plan & VPH Institute & M4 & Submitted\\
+D4.2 & Public website & VPH Institute & M4 & Submitted\\
+D4.3 & Data management plan & RUB & M6 & Submitted\\
+D4.4 & Table of exploitable results & RUB & M6 & Submitted; revised after the review \confirm{date}\\
+D4.5 & Communication and dissemination intermediate report & VPH Institute & M15 & Submitted; revised after the review \confirm{date}\\
+D4.6 & Communication and dissemination final report & VPH Institute & M27 & Submitted\\
+D4.7 & Exploitation report & RUB & M27 & Postponed to 15.01.2027 in agreement with the Project Officer\\
+\midrule
+D5.1 & Project management handbook & RUB & M4 & Submitted\\
+D5.2 & Progress report & RUB & M12 & Submitted\\
+D5.3 & Progress report M22 & RUB & M22 & Submitted\\
+D5.4 & Final report & RUB & M27 & This document\\
+\end{longtable}
+}
+
+\newpage
+
+\section{{Critical risks and deviations from the plan}}
+\label{sec:risks}
+
+\subsection{Critical risks}
+
+Table~\ref{tab:risks} lists the eight critical risks of the Grant Agreement and what happened to each.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}p{0.5cm}p{4.8cm}p{1.5cm}p{7.3cm}@{}}
+\caption{Critical risks of the Grant Agreement.}\label{tab:risks}\\
+\toprule
+\textbf{No} & \textbf{Risk} & \textbf{Occurred} & \textbf{Outcome}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{No} & \textbf{Risk} & \textbf{Occurred} & \textbf{Outcome}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & Integration compatibility issues of PSCToolkit and MUMPS (WP1) & In part & Both libraries are integrated. The build systems and dependencies were harder to combine than expected: milestone 2 and D1.1 were postponed from M6 to M10, and the GPU interface and the block-matrix interface of PSCToolkit are not yet merged in \dealii.\\
+2 & Inadequate GPU optimization of the compute kernels (WP1) & No & The kernels reach up to 74\% of the memory bandwidth and scale to 8192 GPUs.\\
+3 & Delays in preconditioner development (WP1) & Yes & Hierarchical matrices and preconditioners for reduced models were not delivered. The fallback of the plan was used: direct solvers with block low-rank compression (MUMPS).\\
+4 & Insufficient user adoption of the toolkit (WP1) & No & The results are part of \dealii releases, tutorials and the code gallery; training at the Research School and the workshop.\\
+5 & Technical incompatibilities with existing applications (WP1) & No & The interfaces follow the existing wrappers; applications changed solvers without structural changes.\\
+6 & Complexity of the problem overwhelms modelling and implementation (WP2) & In part & Several application tasks were delivered in part (Section~\ref{sec:wp2}). The lung work was focused on alveolar mechanics, and the GPU ports of the heart and brain solvers were not completed.\\
+7 & Interdisciplinary complexity jeopardizes the interaction between units (WP2) & No & The Virtual Human links the heart, circulation, liver, brain, lung and cell models of seven partners in one workflow.\\
+8 & Loss of a partner or beneficiary & No & No partner left the consortium. \confirm{to confirm}\\
+\end{longtable}
+}
+
+Two risks that the Grant Agreement did not foresee affected the last project year. The exascale system JUPITER was unavailable for large parts of the last months, which delayed scaling studies and the assessment by POP3. The intermediate review identified stakeholder engagement and the sustainability plan as weak points; the response is reported in D4.6 and D4.7.
+
+\subsection{Deviations from the plan}
+
+\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
+    \item \textbf{Start of the project.} Recruitment was delayed at several partners. Tasks were reordered and moved between partners; in WP1.2 the block preconditioners (WP1.2.5) were brought forward and the reduced order models (WP1.2.3) moved to the second period.
+    \item \textbf{Deliverables.} Milestone 2 and D1.1 were completed in month 10 instead of month 6, in agreement with the Project Officer. D4.7 is postponed to 15 January 2027 in agreement with the Project Officer. D1.3, D4.4 and D4.5 were revised after the intermediate review.
+    \item \textbf{Milestone 13} was due in month 22 and was achieved on 31 July 2026 for the brain and cardiac simulators; the large-scale lung runs followed in the final period (D2.5).
+    \item \textbf{Focus on GPU performance (WP1.1, WP3).} Effort was moved from matrix assembly to matrix-free algorithms on GPUs, the architecture of the EuroHPC target systems.
+    \item \textbf{Lungs (WP2.1).} The consortium decided early to move the focus from the flow and transport model in the airways, which already performed well at project start, to large-scale simulations of the alveolar structures with a surfactant model. The extension of the lung simulator to other organs (WP2.1.5) was not delivered.
+    \item \textbf{GPU ports of applications.} The lung solver runs on GPUs. The heart solver uses the matrix-free operators on CPUs, and the brain solver stayed on CPUs because its bottleneck is the memory of the direct solver.
+    \item \textbf{Scaling studies on EuroHPC systems.} The largest runs of the building blocks were made on JUPITER and LUMI. The application runs were made mostly on national and institutional systems; the study of the lung solver on EuroHPC systems was postponed.
+    \item \textbf{WP1.} Snapshot-based model reduction, hierarchical matrices, the virtual element proof of concept in \dealii, polygonal preconditioners for multiphysics problems and the GPU interface of PSCToolkit were not delivered, as stated in Table~\ref{tab:wp1}.
+    \item \textbf{Performance assessment by POP3.} The report is pending (Section~\ref{sec:wp3}).
 \end{itemize}
 
-\subsection{{[Subsection Title]}}
-\lipsum[11]
+\section{{Conclusion and outlook}}
+\label{sec:conclusion}
 
-\newpage
+The project delivered its central technical result: \dealii now has a portable matrix-free GPU infrastructure that scales to a third of the first European exascale system, together with interfaces to the European solver libraries MUMPS and PSCToolkit, distributed meshes and coupling operators for multiphysics problems, and a polygonal discretization module. The organ simulators use these building blocks. The brain simulator reached MRI resolution, the heart simulator runs matrix-free electromechanics with several hundred million unknowns, and the lung simulator has a GPU solver that runs with more than two billion unknowns. The low-code platform builds and runs a workflow of eight coupled models.
 
-\section{{[Section Title]}}
-\label{sec:section4}
+Of the 70 tasks of the Grant Agreement, most were achieved in full or in their central part. The tables of this report name the parts that were not delivered. They concern mainly the lung flow model, the GPU ports of the heart and brain solvers, some preconditioning techniques, and scaling studies of the applications on EuroHPC systems.
 
-\lipsum[12-13]
-
-\begin{center}
-    \begin{table}[h!]
-    \small
-    \caption{[Table Caption]}
-    \renewcommand{\arraystretch}{1.25}
-    \label{tab:example_table}
-    \begin{tabular}{|l|l|l|c|}
-    \hline
-    \textbf{Column 1} & \textbf{Column 2} & \textbf{Column 3} & \textbf{Column 4} \\
-    \hline
-    Item 1 & Description & Category & Value \\
-    Item 2 & Description & Category & Value \\
-    Item 3 & Description & Category & Value \\
-    \hline
-    \end{tabular}
-    \end{table}
-\end{center}
-
-\newpage
-
-\section{{[Section Title]}}
-\label{sec:section5}
-
-\lipsum[14-15]
-
-\subsection{{[Subsection Title]}}
-\lipsum[16]
-
-\subsection{{[Subsection Title]}}
-\begin{itemize}[left=1em, itemsep=0pt, topsep=0pt] 
-    \item \textbf{[Item Title]}: \lipsum[17][1-2]
-    \item \textbf{[Item Title]}: \lipsum[17][3-4]
-    \item \textbf{[Item Title]}: \lipsum[17][5-6]
-\end{itemize}
-
-\newpage
-
-\section{{[Section Title]}}
-\label{sec:section6}
-
-\lipsum[18-19]
-
-\begin{center}
-\resizebox{\textwidth}{!}{
-\begin{tabular}{|l|l|l|}
-\hline
-\textbf{Column 1} & \textbf{Column 2} & \textbf{Column 3} \\
-\hline
-Item 1 & Description & Value \\
-\hline
-Item 2 & Description & Value \\
-\hline
-Item 3 & Description & Value \\
-\hline
-\end{tabular}}
-\label{tab:example_table2}
-\end{center}
-
-\newpage 
-
-\section{{Conclusion}} \label{sec:conclusion}
-
-\lipsum[20]
+The results remain available after the project. The building blocks are part of \dealii, which is maintained by its own community, and the application codes and the platform are public. The exploitation and sustainability plan is described in D4.7.
 
 \label{MyLastPage}
 
