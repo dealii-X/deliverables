@@ -418,117 +418,150 @@ WP5.4 M1--M27 & Financial management & Regular budget monitoring with all partne
 \section{{Achievements by partner}}
 \label{sec:partners}
 
-This section lists, for each of the 13 beneficiaries, the main results of the whole project. The deliverables that describe each result are given in brackets.
+The results of dealii-X are the work of 13 beneficiaries, and many of them came out of collaborations between partners that did not exist before the project. This section presents the main results of each partner over the whole project. The deliverables that document each result are given in brackets.
+
 
 \newcommand{\partner}[2]{\subsection*{#1}\noindent\emph{#2}\vspace{-0.3em}}
 
 \partner{RUB -- Ruhr-Universit\"at Bochum (coordinator)}{Lead of WP1, WP1.1 and WP5; contributions to WP2.1, WP3 and WP4}
+
+The RUB team significantly improved the matrix-free solvers of \dealii on GPUs of the European exascale systems and showed that they scale to the size of these machines.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Portable matrix-free GPU kernels in \dealii for continuous, discontinuous and Raviart--Thomas elements of degrees 1 to 8, on NVIDIA and AMD accelerators [D1.3, D1.7, D1.10].
-    \item Mixed-precision geometric and polynomial multigrid on GPUs; core transfer operators merged in \dealii [D1.7, D1.9, D1.10].
-    \item A Poisson problem with 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs of JUPITER; 96\% weak-scaling efficiency on LUMI [D1.10].
-    \item Matrix-free finite-strain elasticity operators and matrix assembly on GPUs; GPU solver for alveolar mechanics with polynomial multigrid, with 2.31 billion unknowns [D1.10, D2.5].
-    \item High-order incompressible flow solver with Raviart--Thomas elements; direct numerical simulations of the periodic hill flow with up to the equivalent of 3.24 billion grid points (13.0 billion unknowns), on up to 9216 CPU cores [D1.9, D1.10].
-    \item Project coordination, data management plan, exploitation and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
+	\item We solved a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs, about a third of the JUPITER booster. The multigrid solver converges in five iterations for every problem size from 4.1 million to 537 billion unknowns, and keeps 89\% weak-scaling efficiency up to 4096 GPUs. The new ghost exchange is merged in \dealii and roughly halves the solve time on 64 GPUs [D1.10]. 
+	\item The same source code runs on the AMD GPUs of LUMI with 96\% weak-scaling efficiency. The latency of the coarse multigrid leves has been analyzed and different remedies, such as overlapping communication with computations, coarse level mesh agglomeration and  hybrid CPU-GPU multigrid, were analyzed.
+
+	\item The kernels behind these results are portable and cover continuous, discontinuous and Raviart--Thomas elements of degrees 1 to 8. Mixed precision fluid solvers for turbulent fluid solvers on GPU were assessed [D1.3, D1.7, D1.10].
+	\item For finite-strain elasticity, the fast batched GPU kernels on hexa- and tetrahedral meshes were devised, together with device-resident matrix assembly. With these building blocks, the alveolar solver computed eight breathing cycles on the tomographic lung geometry and reached 2.31 billion unknowns on 32 A100 GPUs on hexahedral prototype meshes [D1.10, D2.5].
+	\item The high-order flow solver with Raviart--Thomas elements ran direct numerical simulations of the periodic hill flow with 13.0 billion unknowns, the equivalent of 3.24 billion grid points. Since the end of 2025 its run time has dropped by more than a factor of four. A communication-avoiding scheme made a six-dimensional Vlasov--Poisson solver up to 1.76 times faster on 36{,}864 cores [D1.9, D1.10].
+	\item As coordinator, RUB was responsible for the project management, the data management plan, the exploitation plan and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
 \end{itemize}
 
 \partner{UNIPI -- Universit\`a di Pisa}{Lead of WP2 and WP1.2}
+
+UNIPI built the tools that connect meshes, dimensions and models, and used them to assemble the organ models into one \emph{Virtual Human}.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Fully distributed triangulations built from \texttt{Gmsh} partitions, merged in \dealii (milestone 5); VTK import and export utilities [D1.1, D1.4, D1.9].
-    \item Coupling operators for non-matching, independently distributed meshes, and the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
-    \item \texttt{MetricFlowX}, an implicit solver for one-dimensional blood flow in vascular networks, and \texttt{ImmersX} for immersed mixed-dimensional problems [D1.9, D1.10].
-    \item Augmented Lagrangian and block low-rank preconditioners for coupled problems with up to 10.2 million unknowns [D1.4, D1.10].
-    \item The \emph{Virtual Human}: one workflow that couples the heart, circulation, liver, brain, lung and cell models [D2.5].
+	\item Fully distributed triangulations can now be built directly from \texttt{Gmsh} partitions; the reader is merged in \dealii (milestone 5) [D1.1, D1.4, D1.9].
+	\item Coupling operators for non-matching, independently distributed meshes are the basis of the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
+	\item Two open-source libraries came out of the project: \texttt{MetricFlowX}, an implicit solver for blood flow in large vascular networks, and \texttt{ImmersX} for immersed mixed-dimensional problems. Together they solved a coupled liver problem with 10.2 million unknowns [D1.9, D1.10].
+	\item A preconditioner based on block low-rank factorizations of \texttt{MUMPS} converges on fibre-reinforced brain problems for which the standard block preconditioner does not finish in the time limit [D1.10].
+	\item In the \emph{Virtual Human}, one heart simulation in normal and hypertensive conditions drives a systemic circulation with 9086 vessel segments, which in turn feeds the liver, brain, lung and cell models of six partners. The workflow goes well beyond what was planned in the Grant Agreement [D2.5].
 \end{itemize}
 
 \partner{UNIBS -- Universit\`a degli Studi di Brescia}{Lead of WP2.5}
+
+UNIBS developed, within the project, a new \dealii model of how cells sense and respond to mechanical load.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item A \dealii model of cell mechanobiology that couples large-strain contact mechanics with receptor transport on the membrane, on separate non-matching meshes [D2.2--D2.5].
-    \item Run time reduced by 67.7\% through code optimization together with RUB [D2.5].
-    \item Verification with manufactured solutions and comparison with in vitro measurements (milestone 15) [D2.5].
-    \item Protein relocation on a cardiomyocyte driven by the four-chamber heart simulation of POLIMI [D2.5].
+	\item The model couples large-strain contact mechanics in the cell with receptor transport on its membrane, on separate non-matching meshes that are refined independently [D2.2--D2.5].
+	\item The simulations agree with \emph{in vitro} measurements and were verified with manufactured solutions (milestone 15) [D2.5].
+	\item A joint optimization with RUB reduced the run time by 67.7\% [D2.5].
+	\item The model was connected to the organ scale: the four-chamber heart simulation of POLIMI drives the relocation of proteins on a cardiomyocyte, in normal and hypertensive conditions [D2.5].
 \end{itemize}
 
 \partner{BADW-LRZ -- Leibniz Supercomputing Centre}{Lead of WP3}
+
+LRZ gave the project its co-design basis: a public benchmark suite, measured on the hardware of three major GPU vendors, and the first energy figures for the solvers.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Public benchmark suite with the CEED bake-off kernels and problems, run on NVIDIA, AMD and Intel accelerators (milestone 3) [D3.2, D3.4].
-    \item Batched operator evaluation, which doubles the speed of low-order kernels [D3.4].
-    \item Comparison of \texttt{Kokkos}, CUDA, OpenMP offloading, OpenCL and SYCL, and kernel generation with the Tiny Tensor Compiler [D3.4].
-    \item Performance analysis workflow and energy measurement method for the library and the applications [D3.3, D3.4].
-    \item Energy measurements of the matrix-free solvers on NVIDIA and Intel GPUs, with RUB: dependence on the polynomial degree, the precision and the GPU clock [D1.10].
-    \item Connection to other Centres of Excellence [D3.1].
+	\item In close collaboration with RUB partner, the benchmark suite with the CEED bake-off kernels and problems was developed and rendered public. The testsuite runs on NVIDIA, AMD and Intel accelerators (milestone 3). On one NVIDIA GH200, the kernels reach up to 95 billion unknowns per second. Batched operator evaluation doubles the speed of the low-order kernels on  [D3.2, D3.4, D1.10].
+	\item A comparison of \texttt{Kokkos}, CUDA, OpenMP offloading, OpenCL and SYCL showed that the portable \texttt{Kokkos} kernels reach about 90\% of the speed of hand-written CUDA, which supported the project's choice of \texttt{Kokkos} [D3.2, D3.4].
+	\item The energy study, carried out with RUB, shows how the numerical method determines the energy consumption and bill. Single precision needs 53--66\% of the energy of double precision, elements of degree 3 and higher need about half the energy of linear elements for the same problem, and a lower GPU clock saves 20\% of the energy for 23\% of the throughput [D1.10].
+	\item LRZ provided the performance analysis workflow used by the partners and jointly with RUB led the connection to the other Centres of Excellence [D3.1, D3.3].
+	\item LRZ hosted the Workshop ``Exascale Digital Twins of the Human Body'' and the all-hands meeting in Garching in October 2026 and served as a primary link to POP3 Centre of Excellence.
 \end{itemize}
 
 \partner{SISSA -- Scuola Internazionale Superiore di Studi Avanzati}{Lead of WP1.3}
+
+SISSA created \texttt{polyDEAL}, which brings discontinuous Galerkin methods on general polygonal and polyhedral meshes to \dealii and to parallel computers.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item \texttt{polyDEAL}, a parallel discontinuous Galerkin module on agglomerated polygonal and polyhedral meshes (milestone 6); tutorial in the \dealii code gallery [D1.5, D1.8].
-    \item Automatic construction of nested polygonal hierarchies and agglomeration-based multigrid (milestone 12), with over 90\% parallel efficiency up to 2560 processes on a cardiac problem [D1.8, D1.10].
-    \item Adaptive refinement and coarsening of polytopal meshes, quadrature-free assembly up to 95 times faster, and space--time methods on moving domains [D1.10].
-    \item Host of the Research School ``Digital Twins of the Human Body'' and the all-hands meeting in Trieste, December 2025.
+	\item \texttt{polyDEAL} works on agglomerated meshes in parallel (milestone 6) and is available as a tutorial in the \dealii code gallery [D1.5, D1.8].
+	\item Nested polygonal hierarchies are built automatically and used as a multigrid method (milestone 12). On a cardiac problem, the solver keeps more than 90\% parallel efficiency up to 2560 processes and scales to 5120 processes with 80.8 million unknowns [D1.8, D1.10].
+	\item Quadrature-free assembly is up to 95 times faster in the volume terms at degree 6, and adaptive refinement and coarsening of polytopal meshes reaches the same accuracy 2.6 times faster [D1.10].
+	\item The analysis kept pace with the software: SISSA proved stability and optimal convergence for space--time methods on moving domains and for the Oseen problem [D1.10].
+	\item SISSA hosted the Research School ``Digital Twins of the Human Body'' and the all-hands meeting in Trieste in December 2025.
 \end{itemize}
 
 \partner{UNITOV -- Universit\`a degli Studi di Roma Tor Vergata}{Lead of WP1.4}
+
+UNITOV made the algebraic solvers of \texttt{PSCToolkit} available to every \dealii user.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Interface of \dealii to \texttt{PSCToolkit} (\texttt{PSBLAS} and \texttt{AMG4PSBLAS}) as the namespace \texttt{PSCToolkitWrappers} (milestone 2) [D1.1, D1.9].
-    \item Tutorials for the external libraries [D1.6].
-    \item Algebraic multigrid at constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns), and on a cardiac problem with 24 million unknowns [D1.9].
-    \item Nested block matrices in \texttt{PSCToolkit} and \texttt{MUMPS} block low-rank factorizations as multigrid smoothers [D1.10].
+	\item The interface to \texttt{PSBLAS} and \texttt{AMG4PSBLAS} is merged in \dealii as the namespace \texttt{PSCToolkitWrappers} (milestone 2), with tutorials for the external libraries [D1.1, D1.6, D1.9].
+	\item On MareNostrum~5, the algebraic multigrid keeps a constant cost per iteration from 1 to 64 nodes, up to 135 million unknowns. A cardiac problem with 24 million unknowns converges in 12 iterations, independently of the number of processes [D1.9].
+	\item Together with INPT, UNITOV combined the two libraries: block low-rank factorizations of \texttt{MUMPS} serve as smoothers inside the multigrid of \texttt{PSCToolkit}, and remain convergent for a nearly incompressible material where the standard smoothers fail [D1.10].
+	\item \texttt{PSCToolkit} now supports nested block matrices for saddle-point problems, validated on a Stokes flow [D1.10].
 \end{itemize}
 
 \partner{INPT -- Institut National Polytechnique de Toulouse}{Lead of WP1.5}
+
+INPT made the direct solver \texttt{MUMPS} a practical option for the largest and most ill-conditioned problems of the applications.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2) [D1.1, D1.4].
-    \item Block low-rank and mixed-precision factorizations: 85\% smaller factors and 75\% shorter factorization for a brain problem with 24 million unknowns [D1.9, D1.10].
-    \item Factorization on GPUs, 1.6 to 1.8 times faster on one node with four GPUs [D1.10].
-    \item \texttt{MUMPS} as coarsest-level solver and smoother inside \texttt{PSCToolkit} [D1.6, D1.10].
+	\item \texttt{SparseDirectMUMPS} for distributed matrices is part of \dealii~9.7 (milestone 2) [D1.1, D1.4].
+	\item For a brain problem with 24 million unknowns, block low-rank compression and single precision reduce the factors from 2\,TB to 0.3\,TB and the factorization time from 417\,s to 105\,s, with the accuracy recovered by iterative refinement. After further compression, the problem runs on 3 nodes instead of 10 [D1.9, D1.10].
+	\item The factorization now runs on GPUs, with 97--98\% of the operations on the device and a speed-up of 1.6 to 1.8 on one node with four GPUs [D1.10].
+	\item These factorizations are used by FAU in the brain solver and by UNITOV as coarse solver and smoother in \texttt{PSCToolkit} [D1.6, D1.10, D2.5].
 \end{itemize}
 
 \partner{TUM -- Technische Universit\"at M\"unchen}{Lead of WP2.1}
+
+TUM provided the base of the exascale lung model: the mechanics of the alveoli on a geometry taken from real tissue solved on GPUs.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Model of alveolar mechanics in \texttt{ExaDG} with a material law for elastin and collagen and a dynamic surfactant model [D2.3--D2.5].
-    \item Mesh of an alveolar network from synchrotron tomography (2.78 million tetrahedra) [D2.5].
-    \item Matrix-free solver with polynomial multigrid for the alveolar problem, the reference for the GPU solver [D2.4, D2.5].
-    \item Restart capabilities and improvements of the flow and transport modules of \texttt{ExaDG} [D1.2, D2.1].
+	\item The model in \texttt{ExaDG} describes the alveolar wall as a hyperelastic material and includes a dynamic model of the surfactant film [D2.3--D2.5].
+	\item The mesh of an alveolar network was built from synchrotron tomography of lung tissue and has 2.78 million tetrahedra [D2.5].
+	\item The matrix-free solver with polynomial multigrid served as the reference for the GPU solver of RUB; the two codes agree to better than $10^{-6}$ in the stresses [D2.4, D2.5].
+	\item On the real geometry, the simulations show how the surface tension varies across the tissue, which idealized geometries cannot show [D2.5].
 \end{itemize}
 
 \partner{POLIMI -- Politecnico di Milano}{Lead of WP2.2}
+
+POLIMI turned the cardiac solvers of \texttt{life$^x$} into matrix-free solvers and obtained large gains in every physics of the heart model.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Matrix-free solvers in \texttt{life$^x$} for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
-    \item Polynomial multigrid for cardiac mechanics, 8 to 14 times faster than the matrix-based solver [D2.5].
-    \item Electromechanics coupled with a circulation model, with up to about 460 million unknowns (milestone 8) [D2.3, D2.5].
-    \item Four-chamber simulations in normal and hypertensive conditions that drive the organ and cell models of the \emph{Virtual Human} [D2.5].
+	\item Matrix-free solvers are available for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
+	\item For cardiac mechanics with 90.9 million unknowns, polynomial multigrid is 8 to 14 times faster than the matrix-based solver. For electromechanics, the gain reaches a factor of 26 at degree 4, with about a third of the memory [D2.5].
+	\item The poromechanics solver scales to 1152 cores with full parallel efficiency and computed a complete cardiac cycle [D2.5].
+	\item Electromechanics coupled with a circulation model was run with up to about 460 million unknowns (milestone 8) [D2.3, D2.5].
+	\item Four-chamber simulations in normal and hypertensive conditions are the starting point of the \emph{Virtual Human} [D2.5].
 \end{itemize}
 
 \partner{FAU -- Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg}{Lead of WP2.3}
+
+FAU developed \texttt{ExaBrain} and took brain simulations from coarse test meshes to the full resolution of MRI data.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item \texttt{ExaBrain}, the solver for poro-viscoelastic brain tissue, in the project repository (milestone 9) [D2.3].
-    \item Full-brain simulation at MRI resolution with 24.3 million unknowns (milestone 14) [D2.5].
-    \item Robust nonlinear solver that reuses \texttt{MUMPS} block low-rank factorizations as preconditioner [D2.5].
-    \item Inverse parameter identification with improved recovery of the material parameters, from 12.5\% to 81.3\% [D2.3--D2.5].
+	\item \texttt{ExaBrain}, the solver for poro-viscoelastic brain tissue, is public in the project repository (milestone 9) [D2.3].
+	\item A full-brain simulation at MRI resolution, with 24.3 million unknowns, runs in under nine hours on eight nodes (milestone 14). This is about 38 times the resolution at the start of the project, well above the tenfold target of KPI~4 [D2.5].
+	\item The solver became 7 to 10 times faster and needs about a third of the memory, because one block low-rank factorization of \texttt{MUMPS} is reused over many solves: 58 factorizations were enough for 523 linear solves [D2.5].
+	\item The solver was applied to a surgical scenario, the retraction of brain tissue with a spatula, at MRI resolution with nine anatomical regions [D2.5].
+	\item Inverse parameter identification now recovers the material parameters in 81.3\% of the cases, against 12.5\% before [D2.3--D2.5].
 \end{itemize}
 
 \partner{FVB-WIAS -- Weierstrass Institute, Berlin}{Lead of WP2.4}
+
+WIAS developed the liver model from scratch, which resolves the blood vessels of a patient down to the tissue.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Mixed-dimensional model that couples the liver tissue with one-dimensional vessels, with a proof of well-posedness (milestone 10) [D2.2, D2.3].
-    \item Patient-specific liver geometry with arterial, portal and venous networks generated down to the tissue mesh [D2.4, D2.5].
-    \item Two-way coupling of tissue mechanics and blood flow, and a liver prototype for normal and hypertensive conditions [D2.5].
+	\item The mixed-dimensional model couples the liver tissue with one-dimensional vessels and comes with a proof of well-posedness (milestone 10) [D2.2, D2.3].
+	\item On a patient-specific liver geometry, the arterial, portal and venous networks are generated until every element of the tissue mesh is supplied by a vessel [D2.4, D2.5].
+	\item Tissue mechanics and blood flow are coupled in both directions. The liver prototype was run in normal and hypertensive conditions, with the inflow taken from the heart and circulation models [D2.5].
 \end{itemize}
 
 \partner{EXACT LAB and Dualistic}{Lead of WP2.6; Dualistic is an affiliated entity of EXACT LAB}
+
+EXACT LAB and Dualistic built the \texttt{dealii-X} platform, which lets users who are not HPC specialists set up and run the simulations.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Analysis of the user workflows and design of the platform [D2.6, D2.7].
-    \item \texttt{dealii-X} platform, a low-code \texttt{Coral} interface with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
-    \item Execution backend that runs workflows locally, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
-    \item The \emph{Virtual Human} workflow of eight coupled models, built and run in the platform [D2.5].
+	\item The platform is a low-code \texttt{Coral} interface with a graphical node editor, reusable subnetworks and dashboards. Six versions were released during the project [D2.6, D2.7, D2.5].
+	\item The same workflow runs on a desktop, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
+	\item The \emph{Virtual Human} was built and run in the platform as one master graph with eight linked workflows, 158 nodes and 217 connections [D2.5].
+	\item The platform is released under an open-source licence and will be maintained by Dualistic after the project [D4.7]. \confirm{Confirmed?}
 \end{itemize}
 
 \partner{VPH Institute}{Lead of WP4}
+
+The VPH Institute connected the project with the in silico medicine community and gave it a public face.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Communication and dissemination plan, visual identity, website and social media channels (milestone 1) [D4.1, D4.2].
-    \item 158 communication units against a target of 120; about 1800 website users, 445 LinkedIn followers and a quarterly newsletter [D4.5, D4.6].
-    \item Booth at the VPH2026 conference, the final project webinar with 75 attendees and the video episode ``Code \& Cure'' [D4.6].
-    \item Link to the in silico medicine community and the \emph{Virtual Human} Twin initiative [D4.6].
+	\item The communication and dissemination plan, the visual identity, the website and the social media channels were in place early in the project (milestone 1) [D4.1, D4.2].
+	\item The project produced 158 communication units against a target of 120, and reached about 1800 website users and 445 LinkedIn followers [D4.5, D4.6].
+	\item At the VPH2026 conference in Milan, the project was present with its own booth for three days. The final webinar on the \emph{Virtual Human} had 75 attendees, the largest audience of the seminar series [D4.6].
+	\item The video episode on exascale computing in the series \emph{Code \& Cure} explains the topic to a general audience [D4.6].
+	\item The VPH Institute links the project to the \emph{Virtual Human Twin} initiative and will keep the project results accessible on its website [D4.6].
 \end{itemize}
+
+\newpage
 
 \section{{Publications}}
 \label{sec:publications}
