@@ -219,12 +219,12 @@ WP1.3.1 M1--M11 & Enabling polygonal discretization methods & Discontinuous Gale
 WP1.3.2 M7--M14 & Parallelization & Distributed agglomeration and assembly (milestone 6); quadrature-free assembly up to 95 times faster. GPU quadrature was not delivered. & \mainly & D1.8, D1.10\\
 WP1.3.3 M10--M14 & Automatic construction of coarse polygonal grid hierarchies & Nested polygonal hierarchies are built automatically from one fine mesh. & \achieved & D1.8, D1.10\\
 WP1.3.4 M15--M22 & Agglomeration-based geometric multigrid & Multigrid module (milestone 12); over 90\% parallel efficiency up to 2560 processes on a cardiac problem with 23.9 million unknowns. & \achieved & D1.8, D1.10\\
-WP1.3.5 M20--M27 & Polygonal methods as preconditioners for multiphysics & An exploratory Stokes--Darcy example exists; a scalable preconditioner for an application was not demonstrated. & \open & D1.10\\
+WP1.3.5 M20--M27 & Polygonal methods as preconditioners for multiphysics & An exploratory Stokes--Darcy example exists; a scalable preconditioner for an application was not demonstrated. & \partially & D1.10\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.4 Integration of \texttt{PSCToolkit} within \dealii (UNITOV)}}\\
 WP1.4.1 M1--M6 & Integration interface & \texttt{PSBLAS} vectors, matrices and the algebraic multigrid preconditioners of \texttt{AMG4PSBLAS} are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). & \achieved & D1.1, D1.9\\
-WP1.4.2 M7--M18 & GPU computing & The GPU backends were implemented in the interface; the pull request and measurements are not documented. & \open & D1.9\\
-WP1.4.3 M12--M22 & Integration in existing \dealii applications & Tutorial with algebraic multigrid; constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns). Matrix-free and GPU variants were not delivered. & \partially & D1.6, D1.9\\
+WP1.4.2 M7--M18 & GPU computing & The GPU backends were implemented in the interface; the pull request and measurements are not documented. \confirm{Martin, please check this} & \open & D1.9\\
+WP1.4.3 M12--M22 & Integration in existing \dealii applications & Tutorial with algebraic multigrid; constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns). Matrix-free and GPU variants were not delivered.  \confirm{Martin, please check this}  & \partially & D1.6, D1.9\\
 WP1.4.4 M18--M27 & Preconditioners for coupled multiphysics problems & Nested block matrices in \texttt{PSCToolkit} with a \dealii interface, validated on a Stokes problem; the interface awaits the next \texttt{PSCToolkit} release. & \partially & D1.10\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.5 Integration of \texttt{MUMPS} within \dealii (INPT)}}\\
