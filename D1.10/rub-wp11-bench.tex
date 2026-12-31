@@ -763,7 +763,7 @@ to 110--130~\textmu s with the active set and to \mbox{170--230~\textmu s} with 
 14~GB/s (Figure~\ref{fig:rub_platforms}). Below about 100~kB per rank the setups are much closer,
 because latency dominates. However, due to different rank counts, the
 average number of ranks that each rank sends to is different, namely 1.25 on
-one JUPITER node and 2.4 on 8 LUMI ranks. Futhermore, the comparison also
+one JUPITER node and 2.4 on 8 LUMI ranks. Furthermore, the comparison also
 involves different software versions, not just the hardware alone.
 
 \begin{figure}[!htb]
@@ -778,7 +778,7 @@ one MI250X die on LUMI and one GH200 GPU on JUPITER.}
 data. For large halos on a single node, \texttt{update} is the faster direction on both machines.
 The main algorithmic difference is that
 \texttt{compress} has to add the received contributions to the owned vector range. On four LUMI nodes with 32 MPI ranks and when using the
-active set, however, the order is reversed for every degree: At $p=4$,
+active set, however, the order is reversed for every degree: at $p=4$,
 \texttt{compress} keeps the 14~GB/s per rank of the single-node run, while
 \texttt{update} stays at 6 to 8~GB/s. At $p=8$, \texttt{update} peaks at 6.2~GB/s per rank
 and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s.
@@ -798,8 +798,8 @@ for the matrix-free infrastructure of \texttt{deal.II}:
   \item \textbf{Kernels.} With batches, one kernel design covers all degrees from $p=1$ to $8$ on both machines. On LUMI, BK1 and BK3 reach about
         70\,\% of the nominal memory bandwidth at $p=2$. At $p=8$, the throughput on LUMI drops mainly because of the
         smaller shared memory, while JUPITER keeps more than 90\,\% of its best mass and Laplace throughput.
-  \item \textbf{Solvers.} The CG solver provides highest throughput at polynomial degrees $p=4$ to $7$. The most promising target for further optimization of the mass problems
-        depends on the machine. On LUMI, gathering and scattering of the unknowns is a crucial bottleneck. On JUPITER, the larger share of vector operations within the CG solver suggests to explore further algorithmic variants to reduce the memory access, such as finding what of the more advanced CPU variants of \cite{Kronbichler2023} can be used, or mixed-precision strategies as the ones by \cite{Guo2026}. BP3 to BP6 also crucially depend on the quality of preconditioners.
+  \item \textbf{Solvers.} The CG solver provides the highest throughput at polynomial degrees $p=4$ to $7$. The most promising target for further optimization of the mass problems
+        depends on the machine. On LUMI, gathering and scattering of the unknowns is a crucial bottleneck. On JUPITER, the larger share of vector operations within the CG solver suggests exploring further algorithmic variants to reduce the memory access, such as finding which of the more advanced CPU variants of \cite{Kronbichler2023} can be used, or mixed-precision strategies such as those of \cite{Guo2026}. BP3 to BP6 also crucially depend on the quality of preconditioners.
   \item \textbf{Communication.} The active ghost set is sufficient for these operators and almost always faster, confirming the experience of CPU algorithms from \cite{KronbichlerKormann2012}. With
         many unknowns per GPU, the exchange hardly limits the scaling. With few unknowns, JUPITER loses efficiency much
         earlier than LUMI, mostly inside the operator.

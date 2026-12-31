@@ -242,9 +242,9 @@ applications that build on it.
 \subsection{Raviart--Thomas discretization of the Navier--Stokes equations and mixed precision}
 \label{sec:rub-rt-ns}
 
-We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements\textcolor{red}{cite preprint}. A consistent splitting formulation of the equations decouples the velocity and pressure updates, and a linearly implicit treatment of the convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \textcolor{red}{cite preprint}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties, and then ported to GPUs. A version with explicit treatment of the convective term was used in a setting with mixed precision on GPUs \citep{prusak2026}, as described in more detail below.
+We have developed a fully discrete model of the Navier--Stokes equations with Raviart--Thomas elements~\citep{NebulishviliEtAl2026}. A consistent splitting formulation of the equations decouples the velocity and pressure updates, and a linearly implicit treatment of the convective term avoids solving a non-linear momentum equation for each time step. The development of the method and further numerical properties can be found in \citet{NebulishviliEtAl2026}. The method was initially implemented on CPUs, which allowed a thorough investigation of its properties, and then ported to GPUs. A version with explicit treatment of the convective term was used in a setting with mixed precision on GPUs \citep{prusak2026}, as described in more detail below.
 
-As a next step, we developed an implementation of the linearly implicit convective operator on GPUs. In contrast to \textcolor{red}{cite preprint}, we employed the divergence formulation instead of the convective one. It reads as 
+As a next step, we developed an implementation of the linearly implicit convective operator on GPUs. In contrast to \citet{NebulishviliEtAl2026}, we employed the divergence formulation instead of the convective one. It reads as 
 \begin{equation*}
 	\begin{aligned}
 		c_{\mathrm{div}}(\ve{u}, \ve{w}, \ve{v}) :={}
@@ -327,11 +327,11 @@ equations of Section~\ref{sec:rub-rt-ns}. This test case represents one step tow
 \paragraph{Method.}
 The solver uses the consistent splitting scheme with an $H(\mathrm{div})$-conforming
 discontinuous Galerkin discretization of the velocity, which removes the penalty terms that
-are needed to enforce the continuity of the normal velocity and reduce point-wise divergence errors for standard discontinuous Galerkin solvers. Since the solvers involves many time steps,
+are needed to enforce the continuity of the normal velocity and reduce point-wise divergence errors for standard discontinuous Galerkin solvers. Since the solver involves many time steps,
 the CPU version of the code was tuned here as a preparation step for porting a
 GPU solver to the same application after the project end. The case is implemented in
-the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II} on a dedicated brach at \url{https://github.com/kronbichler/exadg/tree/minimal_matrix_free}: all operators
-are applied with matrix-free algorithms using sum factorization and SIMD vectorization over batches of cells~\cite{KronbichlerKormann2019}, the
+the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II} on a dedicated branch at \url{https://github.com/kronbichler/exadg/tree/minimal_matrix_free}: all operators
+are applied with matrix-free algorithms using sum factorization and SIMD vectorization over batches of cells~\citep{KronbichlerKormann2019}, the
 spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
 equation is preconditioned by the mixed-precision hybrid multigrid method as described above. The simulations
 use polynomial spaces with $k=5$ to $8$ nodes per cell and direction, i.e., up to seventh-order polynomials in space, and a third-order accurate time integrator. The mesh follows the hill geometry
@@ -387,17 +387,17 @@ Even though the main thrust of dealii-X is on fast GPU execution and use of
 exascale computers that are primarily GPU-based, we consider the further
 development of the already mature matrix-free CPU infrastructure of
 \texttt{deal.II} equally important. On the one hand, a broader architecture
-supports makes the software project more resilient to future hardware
+support makes the software project more resilient to future hardware
 developments out of the consortium's control, which is especially relevant for
 the EU where most CPU and GPU hardware is currently coming from abroad. On the
 other hand, the developments we make for one type of architecture are often
 available as inspiration for the other, as indicated in several places above.
 
-The starting point was an optimized software stack that was optimized in the
+The starting point was a software stack that was optimized in the
 prior PDExa project, a project funded by the SCALEXA initiative of the German
 Federal Ministry of Research, Technology and Space between 2022 and
 2025. Compared with the code at the end of 2025, the run time for big runs at
-more than 1 billion equivalent grid points was reduced by more than factor of
+more than 1 billion equivalent grid points was reduced by more than a factor of
 four. The main innovations are the following:
 \begin{itemize}[nosep]
 \item The elaborate \textbf{mixed-precision strategy} reported in
@@ -407,13 +407,13 @@ four. The main innovations are the following:
   therefore implemented a \textbf{multigrid semi-coarsening strategy} that
   reduces the aspect ratios in up to two steps towards mostly isotropic
   elements with aspect ratios of at most 3--4. The implementation started from
-  the non-nested multigrid concepts of \cite{Feder2024} and was subsequently
+  the non-nested multigrid concepts of \cite{FederEtAl2024b} and was subsequently
   embedded into a geometrically nested interpolation operator based on
-  anisotropic sum factorization within a non-nested geometry search, as a mean
+  anisotropic sum factorization within a non-nested geometry search, as a means
   to avoid the bottleneck of the generic non-nested concept. With this, we
   could reduce the iteration count for the pressure Poisson solver from 5--7
   to an average iteration count over a million time steps of a mere 1.4. Note
-  that the initial-guess as described in Sec.~\ref{sec:rub-rt-ns} necessitates
+  that the initial guess as described in Sec.~\ref{sec:rub-rt-ns} necessitates
   a typical required residual reduction of around $10^2$ only. While the
   multigrid hierarchy gained two additional levels with additional cost, the
   Poisson solver time was still reduced by a factor of more than 2$\times$, or
@@ -423,8 +423,8 @@ four. The main innovations are the following:
   \texttt{deal.II} as described in \cite{Munch2023} were used to more
   aggressively coarsen cells away from boundary layers.
 \item A crucial improvement for multigrid scalability for production runs on
-  up to 9,216 CPU cores of the Helma-CPU system of the NHR@FAU system in
-  Erlangen, Germany, were \textbf{load rebalancing strategies with MPI-3
+  up to 9,216 CPU cores of the Helma-CPU system of NHR@FAU in
+  Erlangen, Germany, was the use of \textbf{load rebalancing strategies with MPI-3
     shared memory} during transfer that combine the efficiency of the
   first-child and complete-rebalancing policies from \cite{Munch2023}, based
   on the observation that coarser levels can tolerate a load imbalance, as
@@ -441,7 +441,7 @@ four. The main innovations are the following:
   ported to the Raviart--Thomas momentum operator; while overall more
   challenging than continuous elements due to face integrals, we could
   nonetheless reduce memory transfer by 30\% and thus increase throughput of
-  the momentum solver. Furthermore, also the right-hand computation,
+  the momentum solver. Furthermore, also the right-hand side computation,
   extrapolation/projection of initial guesses and other vector operations
   within the solver were established with advanced data locality
   optimizations.
@@ -449,21 +449,21 @@ four. The main innovations are the following:
   condition number, we switched the momentum solver from a point-Jacobi
   preconditioned conjugate gradient solver to a \textbf{point-Jacobi
     preconditioned Chebyshev iterative solver} based on the eigenvalue bounds
-  from the CG solver, using infrastructure added to deal.II in
-  PR\href{https://github.com/dealii/dealii/pull/19871}{\#19871}\footnote{retrieved
-    on 29.12.2026} This solver reduces the vector access by a factor of more
+  from the CG solver, using infrastructure added to \texttt{deal.II} in
+  PR~\href{https://github.com/dealii/dealii/pull/19871}{\#19871}\footnote{retrieved
+    on 29.12.2026}. This solver reduces the vector access by a factor of more
   than 2 in a memory-bound solver, leading to a speedup of 1.7$\times$ of the
   momentum solver or 1.3$\times$ of the overall solver. Part of the
   improvements came from combining this solver run in FP32 with a point-Jacobi
   diagonal in BF16 format. We combined the solver with a conjugate gradient
   fall-back and optimized coefficients for best throughput.
-\item Various \emph{cache optimizations} of sum factorization on CPUs with
+\item Various \textbf{cache optimizations} of sum factorization on CPUs with
   SIMD vectorization across cells, by reducing the size of local arrays and
-  rearrangements of operations, lead to another 1.1$\times$ overall speedup.
+  rearrangements of operations, led to another 1.1$\times$ overall speedup.
 \end{itemize}
 To summarize, production runs achieve a throughput per node (equipped with
 2\,$\times$\,192 core AMD EPYC 9965 processors and 24 memory channels at 5,600
-MT/s) of 1.2--1.5\,GDoF/s per node for a complete time step, which includes a
+MT/s) of 1.2--1.5\,GDoF/s for a complete time step, which includes a
 momentum solver with around 7 Chebyshev iterations, a pressure Poisson solver,
 evaluation of all right-hand sides and convective terms. Compared to a per-GPU
 throughput of the BP3 benchmark of around 9 GDoFs per CG iteration per second
@@ -633,7 +633,7 @@ As a final activity, the RUB group also contributed to performance tuning of
 algorithms for coupled problems used by partners in the consortium, by the
 following actions:
 \begin{itemize}[nosep]
-\item Identification of most efficient evaluation strategies for finite
+\item Identification of the most efficient evaluation strategies for finite
   element assembly in mixed-dimensional evaluation routines.
 \item Improvements of parallel partitioning for both large networks of
   one-dimensional grids embedded in 3D space as well as three-dimensional
@@ -642,5 +642,5 @@ following actions:
 \item Tuning of setup routines in the \texttt{deal.II} library.
 \end{itemize}
 Quantitative evaluations of performance were only made at moderate scale with
-up to a few hundreds of CPU cores, and activities to further exploit the
+up to a few hundred CPU cores, and activities to further exploit the
 parallel capabilities of coupled operators are ongoing as of December 2026.
