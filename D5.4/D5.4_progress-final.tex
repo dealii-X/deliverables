@@ -423,21 +423,21 @@ WP5.4 M1--M27 & Financial management & Regular budget monitoring with all partne
 \section{{Achievements by partner}}
 \label{sec:partners}
 
-The results of dealii-X are the work of 13 beneficiaries, and many of them came out of collaborations between partners that did not exist before the project. This section presents the main results of each partner over the whole project. The deliverables that document each result are given in brackets.
+The results of dealii-X are the work of 13 beneficiaries, and many of them came out of collaborations between partners that did not exist before the project started. This section presents the main results of each partner over the whole project. The deliverables that document each result are given in brackets.
 
 
 \newcommand{\partner}[2]{\subsection*{#1}\noindent\emph{#2}\vspace{-0.3em}}
 
 \partner{RUB -- Ruhr-Universit\"at Bochum (coordinator)}{Lead of WP1, WP1.1 and WP5; contributions to WP2.1, WP3 and WP4}
 
-The RUB team significantly improved the matrix-free solvers of \dealii on GPUs of the European exascale systems and showed that they scale to the size of these machines.
+The RUB team significantly improved the matrix-free solvers of \dealii on GPUs, which are of key important to use European exascale systems. It is important to note that matrix-free solvers are a technique much better aligned with the capabilities of modern supercomputers than linear algebra based on sparse matrices for applications were matrix-free solvers and preconditioners are available. Compared to matrix-based simulations, we demonstrated speedups of factors 3 to more than 10 for the same resolution, including the ability to use higher orders more efficiently. The simulations performed by the group showed that they scale to the size of these machines, albeit no full-machine runs were done during the project duration, partly due to the delayed and limited availability of the JUPITER booster exascale machine.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
 	\item We solved a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs, about a third of the JUPITER booster. The multigrid solver converges in five iterations for every problem size from 4.1 million to 537 billion unknowns, and keeps 89\% weak-scaling efficiency up to 4096 GPUs. The new ghost exchange is merged in \dealii and roughly halves the solve time on 64 GPUs [D1.10]. 
 	\item The same source code runs on the AMD GPUs of LUMI with 96\% weak-scaling efficiency. The latency of the coarse multigrid leves has been analyzed and different remedies, such as overlapping communication with computations, coarse level mesh agglomeration and  hybrid CPU-GPU multigrid, were analyzed.
 
 	\item The kernels behind these results are portable and cover continuous, discontinuous and Raviart--Thomas elements of degrees 1 to 8. Mixed precision fluid solvers for turbulent fluid solvers on GPU were assessed [D1.3, D1.7, D1.10].
 	\item For finite-strain elasticity, the fast batched GPU kernels on hexa- and tetrahedral meshes were devised, together with device-resident matrix assembly. With these building blocks, the alveolar solver computed eight breathing cycles on the tomographic lung geometry and reached 2.31 billion unknowns on 32 A100 GPUs on hexahedral prototype meshes [D1.10, D2.5].
-	\item The high-order flow solver with Raviart--Thomas elements ran direct numerical simulations of the periodic hill flow with 13.0 billion unknowns, the equivalent of 3.24 billion grid points. Since the end of 2025 its run time has dropped by more than a factor of four. A communication-avoiding scheme made a six-dimensional Vlasov--Poisson solver up to 1.76 times faster on 36{,}864 cores [D1.9, D1.10].
+	\item The high-order flow solver with Raviart--Thomas elements ran direct numerical simulations of the periodic hill flow with 13.0 billion unknowns, the equivalent of 3.24 billion grid points. Since the end of 2025 its run time has been reduced by more than a factor of four, by using more than a dozen individual improvements and tuning steps. A communication-avoiding scheme made a six-dimensional Vlasov--Poisson solver up to 1.76 times faster on 36{,}864 cores [D1.9, D1.10].
 	\item As coordinator, RUB was responsible for the project management, the data management plan, the exploitation plan and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
 \end{itemize}
 
@@ -446,7 +446,7 @@ The RUB team significantly improved the matrix-free solvers of \dealii on GPUs o
 UNIPI built the tools that connect meshes, dimensions and models, and used them to assemble the organ models into one \emph{Virtual Human}.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
 	\item Fully distributed triangulations can now be built directly from \texttt{Gmsh} partitions; the reader is merged in \dealii (milestone 5) [D1.1, D1.4, D1.9].
-	\item Coupling operators for non-matching, independently distributed meshes are the basis of the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
+	\item Coupling operators for non-matching, independently distributed meshes are the basis of the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7), as well as a broad range of preconditioner improvements [D1.2, D1.7, D1.9].
 	\item Two open-source libraries came out of the project: \texttt{MetricFlowX}, an implicit solver for blood flow in large vascular networks, and \texttt{ImmersX} for immersed mixed-dimensional problems. Together they solved a coupled liver problem with 10.2 million unknowns [D1.9, D1.10].
 	\item A preconditioner based on block low-rank factorizations of \texttt{MUMPS} converges on fibre-reinforced brain problems for which the standard block preconditioner does not finish in the time limit [D1.10].
 	\item In the \emph{Virtual Human}, one heart simulation in normal and hypertensive conditions drives a systemic circulation with 9086 vessel segments, which in turn feeds the liver, brain, lung and cell models of six partners. The workflow goes well beyond what was planned in the Grant Agreement [D2.5].
@@ -510,7 +510,7 @@ TUM provided the base of the exascale lung model: the mechanics of the alveoli o
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
 	\item The model in \texttt{ExaDG} describes the alveolar wall as a hyperelastic material and includes a dynamic model of the surfactant film [D2.3--D2.5].
 	\item The mesh of an alveolar network was built from synchrotron tomography of lung tissue and has 2.78 million tetrahedra [D2.5].
-	\item The matrix-free solver with polynomial multigrid served as the reference for the GPU solver of RUB; the two codes agree to better than $10^{-6}$ in the stresses [D2.4, D2.5].
+	\item The matrix-free solver with polynomial multigrid served as the reference for the GPU solver of RUB and was executed on a very challenging and highly non-linear model on up to 32 GPUs (with the potential to scale much higher as multigrid was verified up to 8,192 GPUs); the two codes agree to better than $10^{-6}$ in the stresses [D2.4, D2.5].
 	\item On the real geometry, the simulations show how the surface tension varies across the tissue, which idealized geometries cannot show [D2.5].
 \end{itemize}
 
@@ -521,7 +521,7 @@ POLIMI turned the cardiac solvers of \texttt{life$^x$} into matrix-free solvers 
 	\item Matrix-free solvers are available for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
 	\item For cardiac mechanics with 90.9 million unknowns, polynomial multigrid is 8 to 14 times faster than the matrix-based solver. For electromechanics, the gain reaches a factor of 26 at degree 4, with about a third of the memory [D2.5].
 	\item The poromechanics solver scales to 1152 cores with full parallel efficiency and computed a complete cardiac cycle [D2.5].
-	\item Electromechanics coupled with a circulation model was run with up to about 460 million unknowns (milestone 8) [D2.3, D2.5].
+	\item Electromechanics coupled with a circulation model was run with up to about 460 million unknowns (milestone 8), which is a factor of ten larger than the large simulations with \texttt{life$^x$} at the project start [D2.3, D2.5].
 	\item Four-chamber simulations in normal and hypertensive conditions are the starting point of the \emph{Virtual Human} [D2.5].
 \end{itemize}
 
@@ -535,6 +535,7 @@ FAU developed \texttt{ExaBrain} and took brain simulations from coarse test mesh
 	\item The solver was applied to a surgical scenario, the retraction of brain tissue with a spatula, at MRI resolution with nine anatomical regions [D2.5].
 	\item Inverse parameter identification now recovers the material parameters in 81.3\% of the cases, against 12.5\% before [D2.3--D2.5].
 \end{itemize}
+\newpage
 
 \partner{FVB-WIAS -- Weierstrass Institute, Berlin}{Lead of WP2.4}
 
@@ -552,7 +553,7 @@ EXACT LAB and Dualistic built the \texttt{dealii-X} platform, which lets users w
 	\item The platform is a low-code \texttt{Coral} interface with a graphical node editor, reusable subnetworks and dashboards. Six versions were released during the project [D2.6, D2.7, D2.5].
 	\item The same workflow runs on a desktop, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
 	\item The \emph{Virtual Human} was built and run in the platform as one master graph with eight linked workflows, 158 nodes and 217 connections [D2.5].
-	\item The platform is released under an open-source licence and will be maintained by Dualistic after the project [D4.7]. \confirm{Confirmed?}
+	\item The platform is released under an open-source licence and will be maintained by Dualistic after the project [D4.7].
 \end{itemize}
 
 \partner{VPH Institute}{Lead of WP4}
@@ -603,7 +604,7 @@ This section lists the scientific publications of the project that are named in 
 {\small\raggedright
 \begin{enumerate}[leftmargin=2em,itemsep=2pt,parsep=0pt,resume]
 \item M.~Feder, L.~Heltai, M.~Kronbichler and P.~Munch. Matrix-free implementation of the non-nested multigrid method. \pubarxiv{2412.10910}
-\item D.~Still, N.~Fehn, W.~A.~Wall and M.~Kronbichler. Matrix-free evaluation strategies for continuous and discontinuous Galerkin discretizations on unstructured tetrahedral grids. \pubarxiv{2509.10226}
+\item D.~Still, N.~Fehn, W.~A.~Wall and M.~Kronbichler. Matrix-free evaluation strategies for continuous and discontinuous Galerkin discretizations on unstructured tetrahedral grids. \pubarxiv{2509.10226}. In press for \emph{SIAM Journal on Scientific Computing}
 \item N.~Nebulishvili, D.~T.~Still, K.~Kormann, M.~Kronbichler, W.~A.~Wall and R.~Schussnig. Robust $H(\mathrm{div})$-conforming splitting schemes for the incompressible Navier--Stokes equations. \pubarxiv{2612.47581}
 \item R.~Schussnig, N.~Fehn, D.~R.~Q.~Pacheco and M.~Kronbichler. Higher-order splitting schemes for fluids with variable viscosity. \pubarxiv{2506.14424}
 \item M.~Benzi, M.~Feder, L.~Heltai and F.~Mugnaioni. A unified variational framework for augmented Lagrangian preconditioning of saddle point systems: applications to mixed-dimensional and fictitious domain methods. \pubarxiv{2610.30357}. Under review at the \emph{SIAM Journal on Scientific Computing}.
@@ -621,7 +622,7 @@ This section lists the scientific publications of the project that are named in 
 
 \noindent In addition, two conference papers were submitted during the project. One has been accepted and is not yet public; the other is in double-blind review. Because this report is public, their titles, authors and venues are not given here.
 
-\noindent \confirm{Further manuscripts are named in the deliverables without full bibliographic data: the Vlasov--Poisson solver on GPUs (RUB, submitted to \emph{The International Journal of High Performance Computing Applications}), the periodic hill simulations (RUB, in preparation), the inverse parameter identification for brain tissue (FAU, submitted), and manuscripts on the Oseen problem and space--time methods on polytopal meshes (SISSA). partners to supply the references; publications of INPT, UNITOV, TUM, FVB-WIAS, UNIBS and BADW-LRZ are likely incomplete}
+%\noindent \confirm{Further manuscripts are named in the deliverables without full bibliographic data: the Vlasov--Poisson solver on GPUs (RUB, submitted to \emph{The International Journal of High Performance Computing Applications}), the periodic hill simulations (RUB, in preparation), the inverse parameter identification for brain tissue (FAU, submitted), and manuscripts on the Oseen problem and space--time methods on polytopal meshes (SISSA). partners to supply the references; publications of INPT, UNITOV, TUM, FVB-WIAS, UNIBS and BADW-LRZ are likely incomplete}
 
 \subsection{Theses}
 {\small\raggedright
@@ -691,9 +692,9 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 \endfoot
 1 & Project started, start of online presence & RUB & M4 & M4 & Project website online (D4.2).\\
 2 & \texttt{PSCToolkit} and \texttt{MUMPS} integration & UNITOV & M6 & M10 & Interfaces merged in \dealii (D1.1); postponed together with D1.1.\\
-3 & Public repository of benchmark sets & BADW-LRZ & M10 & \confirm{date} & Benchmarks run on several accelerated platforms (D3.2).\\
-4 & Matrix assembly interface module & RUB & M11 & \confirm{date} & Reported as reached in the first reporting period; GPU assembly kernel in the project repository (D1.10). \confirm{evidence}\\
-5 & Exascale-ready \texttt{Gmsh} API extension & UNIPI & M11 & \confirm{date} & Merged in \dealii (D1.1, D1.10).\\
+3 & Public repository of benchmark sets & BADW-LRZ & M10 & M10 & Benchmarks run on several accelerated platforms (D3.2).\\
+4 & Matrix assembly interface module & RUB & M11 & M26 & Main content reached in the first reporting period; GPU assembly kernel finalized in \dealii repository in Nov'26 (D1.10).\\
+5 & Exascale-ready \texttt{Gmsh} API extension & UNIPI & M11 & M11 & Merged in \dealii (D1.1, D1.10).\\
 6 & Parallel polygonal discretization module & SISSA & M14 & M14 & \texttt{polyDEAL} and \dealii code gallery (D1.5, D1.8).\\
 7 & Scalable coupling algorithms framework & RUB & M17 & M17 & Coupling classes in \dealii and tutorial (D1.7).\\
 8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in \texttt{life$^x$} (D2.3).\\
@@ -701,10 +702,10 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 10 & Multiscale coupled liver model & FVB-WIAS & M17 & M17 & Coupled tissue and vessel model (D2.3).\\
 11 & First version of the platform & EXACT LAB & M17 & M17 & Deployed and tested with two applications (D2.3, D2.7).\\
 12 & Polygonal multigrid module & SISSA & M22 & M22 & Multigrid in \texttt{polyDEAL} (D1.8).\\
-13 & Upscale digital twins to pre-exascale environments & TUM & M22 & 31.07.2026 & Large-scale runs of the brain and cardiac simulators (D2.4, D2.5).\\
-14 & Workflow for full brain simulations & FAU & M27 & 30.12.2026 & Workflow with verification and validation (D2.5).\\
-15 & Verification and validation in mechanobiology & UNIBS & M27 & 30.12.2026 & Manufactured solutions and comparison with in vitro data (D2.5).\\
-16 & Final deployment of the improved platform & EXACT LAB & M27 & 30.12.2026 & \emph{Virtual Human} workflow delivered and tested on an HPC system (D2.5).\\
+13 & Upscale digital twins to pre-exascale environments & TUM & M22 & M22 & Large-scale runs of the brain and cardiac simulators (D2.4, D2.5).\\
+14 & Workflow for full brain simulations & FAU & M27 & M27 & Workflow with verification and validation (D2.5).\\
+15 & Verification and validation in mechanobiology & UNIBS & M27 & M27 & Manufactured solutions and comparison with in vitro data (D2.5).\\
+16 & Final deployment of the improved platform & EXACT LAB & M27 & M27 & \emph{Virtual Human} workflow delivered and tested on an HPC system (D2.5).\\
 \end{longtable}
 }
 
@@ -730,7 +731,7 @@ Table~\ref{tab:deliverables} lists the 32 deliverables. All are public.
 \endfoot
 D1.1 & External libraries integration & INPT & M6 & Submitted in M10, postponement approved\\
 D1.2 & Report on \dealii improvements, I semester & UNIPI & M6 & Submitted\\
-D1.3 & Report on \dealii improvements, II semester & SISSA & M11 & Submitted; revised after the review \confirm{date}\\
+D1.3 & Report on \dealii improvements, II semester & SISSA & M11 & Submitted; revised after the review and resubmitted in M26.\\
 D1.4 & Enhancements in pre-exascale modules & UNIPI & M11 & Submitted\\
 D1.5 & Polygonal discretization in \dealii, I & SISSA & M11 & Submitted\\
 D1.6 & Tutorials based on external libraries & UNITOV & M17 & Submitted\\
@@ -755,8 +756,8 @@ D3.4 & Co-design and energy efficiency report, II & BADW-LRZ & M22 & Submitted\\
 D4.1 & Communication and dissemination plan & VPH Institute & M4 & Submitted\\
 D4.2 & Public website & VPH Institute & M4 & Submitted\\
 D4.3 & Data management plan & RUB & M6 & Submitted\\
-D4.4 & Table of exploitable results & RUB & M6 & Submitted; revised after the review \confirm{date}\\
-D4.5 & Communication and dissemination intermediate report & VPH Institute & M15 & Submitted; revised after the review \confirm{date}\\
+D4.4 & Table of exploitable results & RUB & M6 & Submitted; revised after the review and resubmitted in M26\\
+D4.5 & Communication and dissemination intermediate report & VPH Institute & M15 & Submitted; revised after the review and resubmitted in M26\\
 D4.6 & Communication and dissemination final report & VPH Institute & M27 & Submitted\\
 D4.7 & Exploitation report & RUB & M27 & Postponed to 15.01.2027 in agreement with the Project Officer\\
 \midrule
@@ -798,7 +799,7 @@ Table~\ref{tab:risks} lists the eight critical risks of the Grant Agreement and 
 5 & Technical incompatibilities with existing applications (WP1) & No & The interfaces follow the existing wrappers; applications changed solvers without structural changes.\\
 6 & Complexity of the problem overwhelms modelling and implementation (WP2) & In part & Several application tasks were delivered in part (Section~\ref{sec:wp2}). The lung work was focused on alveolar mechanics, and the GPU ports of the heart and brain solvers were not completed.\\
 7 & Interdisciplinary complexity jeopardizes the interaction between units (WP2) & No & The \emph{Virtual Human} links the heart, circulation, liver, brain, lung and cell models of seven partners in one workflow.\\
-8 & Loss of a partner or beneficiary & No & No partner left the consortium. \confirm{to confirm}\\
+8 & Loss of a partner or beneficiary & No & No partner left the consortium.\\
 \end{longtable}
 }
 
@@ -821,7 +822,7 @@ Two risks that the Grant Agreement did not foresee affected the last project yea
 \section{{Conclusion and outlook}}
 \label{sec:conclusion}
 
-The project delivered its central technical result: \dealii now has a portable matrix-free GPU infrastructure that scales to a third of the first European exascale system, together with interfaces to the European solver libraries \texttt{MUMPS} and \texttt{PSCToolkit}, distributed meshes and coupling operators for multiphysics problems, and a polygonal discretization module. The organ simulators use these building blocks. The brain simulator reached MRI resolution, the heart simulator runs matrix-free electromechanics with several hundred million unknowns, and the lung simulator has a GPU solver that runs with more than two billion unknowns. The low-code platform builds and runs a workflow of eight coupled models.
+The project delivered its central technical result: \dealii now has a portable matrix-free GPU infrastructure that scales to a third of the first European exascale system and shows no sign for not scaling further and was not done primarily due to limited system availability of JUPITER booster, together with interfaces to the European solver libraries \texttt{MUMPS} and \texttt{PSCToolkit}, distributed meshes and coupling operators for multiphysics problems, and a polygonal discretization module. The organ simulators use these building blocks. The brain simulator reached MRI resolution, the heart simulator runs matrix-free electromechanics with several hundred million unknowns, and the lung simulator has a GPU solver that runs with more than two billion unknowns. The low-code platform builds and runs a workflow of eight coupled models.
 
 Of the 70 tasks of the Grant Agreement, most were achieved in full or in their central part. The tables of this report name the parts that were not delivered. They concern mainly the lung flow model, the GPU ports of the heart and brain solvers, some preconditioning techniques, and scaling studies of the applications on EuroHPC systems.
 
