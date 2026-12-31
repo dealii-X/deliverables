@@ -8,7 +8,7 @@
 
 This section extends the benchmark results of Section~\ref{sec:rub_benchmarking} from throughput to energy. The
 \texttt{CEED\_BPs} solvers of Section~\ref{sec:rub_solver} were measured for their energy consumption on one GPU, in
-collaboration with LRZ, with the same codes, problems and throughput metrics. The question is how the energy per unknown depends on the polynomial degree, on the
+collaboration of the LRZ and RUB partners, with the same codes, problems and throughput metrics. The question is how the energy per unknown depends on the polynomial degree, on the
 floating-point precision and on the device, and which degree needs the least energy to solve a problem with a given number of unknowns.
 
 \paragraph{Setup.}
@@ -67,7 +67,7 @@ Intel GPU Max 1550, in FP64 and FP32.}
 Figure~\ref{fig:rub_energy_plane} shows the same measurements in the plane of efficiency against performance for
 the scalar problems, with the efficiency in unknowns times CG iterations per joule, the inverse of the energy per
 unknown. Because the power changes little, the points of the GH200 lie close to a line through the origin, and raising the degree
-moves along this line towards the upper right: for BP3 in FP64 from 1.7~GDoF$\cdot$iter/s and 0.002~GDoF$\cdot$iter/J at $p=1$ to
+moves along this line towards the upper right: for BP3 in FP64 they pass from 1.7~GDoF$\cdot$iter/s and 0.002~GDoF$\cdot$iter/J at $p=1$ to
 9.5~GDoF$\cdot$iter/s and 0.016~GDoF$\cdot$iter/J at $p=8$.
 
 \begin{figure}[htbp]
@@ -88,7 +88,10 @@ $10^{-4}$. The error is measured against the exact solution of the problem in a 
 Gauss--Lobatto quadrature in the nodes, so the error between the nodes is not seen. The iteration count for this
 target was determined beforehand by bisection and is the same on both devices; for BP3 it grows from 129 at $p=1$ to
 323 at $p=8$. At this target the comparison measures mostly the convergence of the iteration and not the
-approximation properties of the degrees. For the mass problems the exact solution is constant and lies in every
+approximation properties of the degrees. Note that more sophisticated
+preconditioners would also be necessary, such as the multigrid iteration
+presented in Sec.~\ref{sec:rub-dg-mg}. For the mass problems the exact
+solution is constant and lies in every
 finite element space, so there is no discretization error. For the Poisson problems the discretization error is far
 below the target at high degree, where the error still falls at $10^{-6}$, whereas linear elements come
 close to theirs, of about $6\times10^{-5}$ for BP3. A high degree is therefore not credited for reaching a given
