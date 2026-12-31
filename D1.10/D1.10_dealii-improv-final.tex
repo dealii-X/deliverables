@@ -729,11 +729,11 @@ We follow up on the discussions presented in Deliverable D1.9 on the brain inden
 \label{table:24M_SinD-IR}
 \end{table}
 
-Table~\ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with $24\text{MPI}\times8\text{th}$ per node. In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation results in an $85\%$ reduction in the size of factors and a $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table. 
+Table~\ref{table:24M_SinD-IR} provides the comparison between performing double precision and single precision factorization for different quantities of interest. These results are obtained on 10 compute nodes with 24 MPI processes per node with each using 8 threads ($24\,\text{MPI}\times8\,\text{th}$). In the last two columns, we can observe that iterative refinement helps us recover the loss in accuracy due to approximate computing. Performing the numerical factorization in single precision directly reduces the memory consumption by $50\%$. Combining single precision factorization with block low rank approximation results in an $85\%$ reduction in the size of factors and a $75\%$ reduction in factorization time. Such large gains in memory efficiency point to the fact that we can probably get away with using fewer computational resources compared to the double precision full rank case. To further reduce the memory consumption and communication volume, we can activate compression of the contribution blocks of the frontal matrices; these correspond to temporary data that are produced in the course of the factorization. The large time taken up by the iterative refinement procedure is due to the fact that we are using a centralized matrix currently, which slows down the step of computing $(b-Ax)$, involving a sparse matrix-vector product. This can be improved by providing a distributed matrix as input, as shown in the next table. 
 
 \begin{table}[htbp]
 \centering  
-\caption{Final gain comparison for the larger brain matrix. Each case is run with single precision factorization and a BLR threshold of $\varepsilon=10^{-7}$. Each compute node is configured with $24\text{MPI}\times8\text{th}$.}  
+\caption{Final gain comparison for the larger brain matrix. Each case is run with single precision factorization and a BLR threshold of $\varepsilon=10^{-7}$. Each compute node is configured with $24\,\text{MPI}\times8\,\text{th}$.}  
 \begin{center}
 \begin{tabular}{ p{1.85cm}| p{1.5cm}| p{1cm}| p{1.7cm} | p{1.6cm}| p{1.2cm}| p{1cm}| p{1.1cm} }
  % \hline
@@ -755,7 +755,7 @@ Table~\ref{table:24M_SinD-IR} provides the comparison between performing double 
 \label{table:24M_SinD-IR_dist_CB}
 \end{table}
 
-The results of these changes are highlighted in Table~\ref{table:24M_SinD-IR_dist_CB}. Each compute node is configured with $24\text{MPI}\times8\text{th}$. We can observe that the time taken by the iterative refinement procedure has reduced by almost $80\%$. By compressing the contribution blocks, we gain an additional $25\%$ in memory efficiency on average. Apart from peak memory, the factorization time has also reduced compared to the case of only compressing the factors. One of the reasons for this is the reduction in the communication volume between the processors. We can also observe some increase in the number of FLOPS. This is expected due to additional operations to carry out compression of the contribution blocks.
+The results of these changes are highlighted in Table~\ref{table:24M_SinD-IR_dist_CB}. Each compute node is configured with $24\,\text{MPI}\times8\,\text{th}$. We can observe that the time taken by the iterative refinement procedure has reduced by almost $80\%$. By compressing the contribution blocks, we gain an additional $25\%$ in memory efficiency on average. Apart from peak memory, the factorization time has also reduced compared to the case of only compressing the factors. One of the reasons for this is the reduction in the communication volume between the processors. We can also observe some increase in the number of FLOPS. This is expected due to additional operations to carry out compression of the contribution blocks.
 
 \subsubsection{Cardiac mechanics simulations}
 This application is being pursued by our collaborators at Politecnico di Milano. They are trying to perform an electromechanics simulation of the full heart with a partitioned approach for the multiphysics problem. The matrix we use here is the Jacobian of the displacement components of the non-linear mechanics solver. The model heart is discretized with linear tetrahedral elements resulting in 7.16 million degrees of freedom. The matrix consists of 298.5 million non-zeros and the operation count is $1.39 \times 10^{14}$ FLOPS for full rank factorization. The condition number of the system is $5.5 \times 10^5$.
@@ -790,7 +790,7 @@ Figure~\ref{fig:heart_scaling_bar} illustrates the variation of peak memory usag
     \label{fig:heart_scaling_speedup}
 \end{figure}
 
-The results for strong scaling speedup obtained for the different cases are plotted in Figure~\ref{fig:heart_scaling_speedup}. The speedup has been computed with respect to the baseline case of $1\text{MPI} \times 8\text{th}$ on 1 compute node. The plot indicates that the gain in performance does not depend on the precision of factorization, but rather depends on whether the factors are represented in full rank or block low rank format. FR presents much better strong scalability than BLR. This poorer scalability can be again attributed to the higher relative weight of communications in BLR compared to FR.
+The results for the speedup in strong scaling tests obtained for the different cases are plotted in Figure~\ref{fig:heart_scaling_speedup}. The speedup has been computed with respect to the baseline case of $1\,\text{MPI} \times 8\,\text{th}$ on 1 compute node. The plot indicates that the gain in performance does not depend on the precision of factorization, but rather depends on whether the factors are represented in full rank or block low rank format. FR presents much better strong scalability than BLR. This poorer scalability can be again attributed to the higher relative weight of communications in BLR compared to FR.
 
 \subsection{BLR as a Smoother for AMG Preconditioning}
 \label{sec:inpt-blr-smoother}
@@ -916,7 +916,7 @@ We present results with GPU acceleration for the medium resolution brain matrix 
 
 \begin{table}[htbp]
 \centering  
-\caption{Results obtained on the GPU for the matrices arising from the brain and heart applications. These tests are run on 1 node with a configuration of $4\text{MPI} \times 72 \text{th}$.}  
+\caption{Results obtained on the GPU for the matrices arising from the brain and heart applications. These tests are run on 1 node with a configuration of $4\,\text{MPI} \times 72\, \text{th}$.}  
 \begin{center}
 \begin{tabular}{ p{1.7cm}| p{1.5cm}| p{1cm}| p{1.9cm} | p{1.5cm}| p{1.1cm} | p{1.4cm} }
  % \hline
@@ -944,7 +944,7 @@ We present results with GPU acceleration for the medium resolution brain matrix 
 \label{table:gpu}
 \end{table}
 
-Table~\ref{table:gpu} illustrates the results obtained on multi-GPU configurations for double and single precision factorization cases. These are run on 1 node with $4\text{MPI} \times 72 \text{th}$ per node. We achieve very good GPU utilization with $97$--$98\%$ of the operations being performed on the GPU and a speedup between $1.6$ and $1.8$ for the various cases.
+Table~\ref{table:gpu} illustrates the results obtained on multi-GPU configurations for double and single precision factorization cases. These are run on 1 node with $4\,\text{MPI} \times 72\, \text{th}$ per node. We achieve very good GPU utilization with $97$--$98\%$ of the operations being performed on the GPU and a speedup between $1.6$ and $1.8$ for the various cases.
 
 \newpage 
 
@@ -982,7 +982,7 @@ accuracy, studied the strong scaling of the factorization for a heart problem, a
 obtained speedups of 1.6 to 1.8 from offloading the factorization to GPUs.
 
 Much of this work is part of the development version of \texttt{deal.II} or of the
-libraries it interfaces. The sections also name what remains open at the end of the
+libraries it interfaces with. The sections also name what remains open at the end of the
 reporting period. For the GPU multigrid solver, the latency of the coarse levels limits
 strong scaling; moving these levels to the CPU cores reduces it, and
 communication-avoiding and asynchronous coarse-level strategies are the next step. The
