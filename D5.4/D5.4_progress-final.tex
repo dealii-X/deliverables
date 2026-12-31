@@ -56,9 +56,9 @@
 \begin{deliverableTable}
     \tableEntry{Deliverable title}{Final report}
     \tableEntry{Deliverable number}{D5.4}
-    \tableEntry{Deliverable version}{[Version number]}
+    \tableEntry{Deliverable version}{1.0}
     \tableEntry{Date of delivery}{31.12.2026}
-    \tableEntry{Actual date of delivery}{[Actual date]}
+    \tableEntry{Actual date of delivery}{31.12.2026}
     \tableEntry{Nature of deliverable}{Report}
     \tableEntry{Dissemination level}{Public}
     \tableEntry{Work Package}{WP5}
@@ -74,14 +74,14 @@
 
 \begin{documentControl}
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
-    \addVersion{0.2}{30.12.2026}{Ivan Prusak}{Structure and tables against the Grant Agreement}
-    \addVersion{0.3}{[Date]}{[Author name]}{[Description of changes]}
-    \addVersion{1.0}{[Date]}{[Author name]}{Final version}
+    \addVersion{0.2}{30.12.2026}{Ivan Prusak}{Structure and tables against Grant Agreement}
+    \addVersion{0.3}{31.12.2026}{Ivan Prusak}{Various improvements}
+    \addVersion{1.0}{31.12.2026}{Martin Kronbichler}{Final version}
 \end{documentControl}
 
 \subsection*{{Approval Details}}
-Approved by: [Name] \\
-Approval Date: [Date]
+Approved by: Martin Kronbichler \\
+Approval Date: 31.12.2026
 
 \subsection*{{Distribution List}}
 \begin{itemize}
@@ -107,7 +107,7 @@ The dealii-X Centre of Excellence set out to bring digital twins of the lungs, t
 
 \subsection{{Purpose of the Document}}
 
-This deliverable is the final report of the project. It reports the status of every objective, task, milestone, deliverable and risk according to the Grant Agreement. Additionally, the  report documents the main achievements and outcomes by each partner. The technical results are described in the final reports of the work packages: D1.10 for the \dealii building blocks, D2.5 for the applications, D3.4 and D1.10 for co-design and energy efficiency, D4.6 for communication and dissemination, and D4.7 for exploitation.
+This document is the final report of the project. It reports the status of every objective, task, milestone, deliverable and risk according to the Grant Agreement. Additionally, the  report documents the main achievements and outcomes by each partner. The technical results are described in the final reports of the work packages: D1.10 for the \dealii building blocks, D2.5 for the applications, D3.4 and D1.10 for co-design and energy efficiency, D4.6 for communication and dissemination, and D4.7 for exploitation.
 
 The tables use four status marks.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
@@ -157,7 +157,7 @@ The Grant Agreement defines seven objectives and one key performance indicator (
 \endfoot
 O1 Scalability &
 Scale to 2x or 4x of the scaling capabilities of \dealii at project start, at 90\% of the modeled node-level performance &
-The GPU multigrid solver solves a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs of JUPITER (2048 nodes), with a weak-scaling efficiency of 89\% on 4096 GPUs. Runs at month 17 reached 512 GPUs, so the scale grew by a factor of 16. On the node level, the benchmark solver (CEED BP5, one A100 GPU) became 28 times faster during the project and reaches a modeled bandwidth of 1380\,GB/s, level with the STREAM benchmark (1400\,GB/s). On the GH200 GPUs of JUPITER the operator reaches 74\% of the measured bandwidth. &
+The GPU multigrid solver solves a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs of JUPITER (2048 nodes), with a weak-scaling efficiency of 89\% on 4096 GPUs. Runs at month 17 reached 512 GPUs, so the scale grew by a factor of 16. On the node level, the benchmark solver (CEED BP5, one A100 GPU) became 28 times faster during the project when considering the initial deal.II Kokkos implementation or 1.5 times faster compared to previous hand-written codes, and reaches a modeled bandwidth of 1380\,GB/s, aligned with the STREAM benchmark (1400\,GB/s). On the GH200 GPUs of JUPITER the operator reaches 74\% of the measured bandwidth. &
 \achieved & D1.10, D3.4\\
 O2 Software integration &
 New configuration options of the library to support \texttt{PSCToolkit} and \texttt{MUMPS} &
@@ -165,23 +165,24 @@ New configuration options of the library to support \texttt{PSCToolkit} and \tex
 \achieved & D1.1, D1.9, D1.10\\
 O3 Exascale adoption &
 The digital twins of human organs use the new exascale modules &
-The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses \texttt{MUMPS} with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. \confirm{No application uses \texttt{PSCToolkit} in production (Table~\ref{tab:interop}). Ivan: it was demonstrated on  the electrophysiology case, but I a not sure how we want to frame this well}. &
+The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses \texttt{MUMPS} with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. The integration of PSCToolkit into \dealii provides the foundation for using it in applications, albeit the presented runs mostly use model problems in electrophysiology and elasticity. &
 \mainly & D2.5\\
 O4 Resolution &
 Lungs, heart and brain simulators achieve a 10x resolution increase w.r.t. current implementations &
-Brain: 24.3 million unknowns at MRI resolution, 38 times the benchmark at project start and 7.4 times the first full-brain mesh. Heart: electromechanics with about 460 million unknowns. Lungs: 2.31 billion unknowns on a periodic alveolar mesh and 12.8 million on the tomography-based geometry. These sizes are more than ten times those at project start. \confirm{baselines at project start for heart and lungs to be stated} &
+Brain: 24.3 million unknowns at MRI resolution, 38 times the benchmark at project start and 7.4 times the first full-brain mesh achieved after the first year in the project. Heart: electromechanics with about 460 million unknowns, compared to 47 million unknowns at project start. Lungs: 2.31 billion unknowns on a periodic alveolar mesh and 12.8 million on the tomography-based geometry. At project start, alveolar cells were computed with less than 1 million unknowns; production runs of simpler CFD simulations are now run at more than $10^{10}$ unknowns and 10 million time steps. These sizes are more than ten times those at project start. &
 \achieved & D2.5\\
 O5 Exascale software framework &
 Existing codes can switch between supported libraries and tools &
-The \texttt{PSCToolkit} wrappers mirror the \texttt{PETSc} and \texttt{Trilinos} wrappers, so that changing the preconditioner needs no structural change of the application; \texttt{MUMPS} replaced SuperLU\_DIST in the brain solver as a drop-in; GPU portability is ensured via \texttt{Kokkos} and extensively verified on GPU accelerators from main vendors: NVIDIA, AMD \confirm{and Intel?}. &
+The \texttt{PSCToolkit} wrappers mirror the \texttt{PETSc} and \texttt{Trilinos} wrappers, so that changing the preconditioner needs no structural change of the application; \texttt{MUMPS} replaced SuperLU\_DIST in the brain solver as a drop-in; GPU portability is ensured via \texttt{Kokkos} and extensively verified on GPU accelerators from main vendors: NVIDIA, AMD and Intel. &
 \achieved & D1.6, D1.7, D1.10\\
 O6 User interface &
 An exascale digital twin can be created via a low-code graphical user interface &
-The \texttt{dealii-X} platform builds and runs the \emph{Virtual Human}, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. \confirm{The runs test execution and coupling, not parallel performance.} &
+The \texttt{dealii-X} platform builds and runs the \emph{Virtual Human}, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. The runs primarily focus on execution and coupling. &
 \achieved & D2.5, D2.7\\
 O7 User and developer base &
 New users and new developers employ and/or begin developement of the created modules &
-The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public seminar series of five sessions. The last session, the webinar ``Building a \emph{Virtual Human} with dealii-X: Connecting Models Across Organs and Scales'', was organised by the VPH Institute on 21 December 2026 and had 75 attendees. A project video on the project website presents the project to a general audience. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). At the VPH2026 conference in Milan (September 2026), the main conference of the in silico medicine community, POLIMI, UNIBS and the VPH Institute presented the project at a booth for the three days of the conference. \confirm{users or publications outside the consortium? \emph{Virtual Human} paper? other planned ``experience'' papers?} & \mainly & D4.6, D4.7\\
+The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public seminar series of five sessions. The last session, the webinar ``Building a \emph{Virtual Human} with dealii-X: Connecting Models Across Organs and Scales'', was organised by the VPH Institute on 21 December 2026 and had 75 attendees. A project video on the project website presents the project to a general audience. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). At the VPH2026 conference in Milan (September 2026), the main conference of the in silico medicine community, POLIMI, UNIBS and the VPH Institute presented the project at a booth for the three days of the conference. %\confirm{users or publications outside the consortium? \emph{Virtual Human} paper? other planned ``experience'' papers?}
+& \mainly & D4.6, D4.7\\
 \end{longtable}
 }
 
