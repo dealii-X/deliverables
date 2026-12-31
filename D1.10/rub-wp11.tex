@@ -23,7 +23,7 @@ We consider the Poisson equation as a model problem for elliptic problems. It is
 in many sophisticated solvers of coupled problems in the dealii-X consortium. One
 example is its role as the pressure Poisson equation of
 projection and splitting schemes for the incompressible Navier--Stokes equations.
-For developing the exascale infrastructure of the deal.II library, we consider the
+For developing the exascale infrastructure of the \texttt{deal.II} library, we consider the
 Poisson equation on
 a cube with Dirichlet boundary conditions. It is discretized by the symmetric interior
 penalty method (see the bilinear form in D1.9 or, for example,~\cite{Kronbichler2018} and references therein) with tensor-product polynomials of higher
@@ -123,7 +123,7 @@ efficiency per CG iteration.}
 \input{figures/rub_tab_strong}
 
 \paragraph{Weak scaling on LUMI.}
-The same code runs on LUMI with the HIP backend of Kokkos and again converges in five CG
+The same code runs on LUMI with the HIP backend of \texttt{Kokkos} and again converges in five CG
 iterations. With all levels on the GPUs, the weak scaling efficiency from one to 64 nodes
 (8--512 GCDs) is 96\% at 131M unknowns per GCD, 91--92\% at 32.8M and 65.5M unknowns per
 GCD, and 64\% at 2M unknowns per GCD (Table~\ref{tab:rub-lumi-cpu-gpu}, rows ``GPUs'').
@@ -194,7 +194,7 @@ strategy, as it adds neither work on the fine levels nor iterations.
 
 \paragraph{Software.}
 The solver, the benchmark programs and the scripts are available in the
-\texttt{portable-multigrid} repository of dealii-X.\footnote{\url{https://github.com/dealii-X/portable-multigrid}, retrieved on 28.12.2026}
+\texttt{dealii-X/portable-multigrid} repository.\footnote{\url{https://github.com/dealii-X/portable-multigrid}, retrieved on 28.12.2026}
 The solver builds on the portable matrix-free framework of \texttt{deal.II}, including
 the batched evaluation kernels that our group developed and contributed to the
 development version of \texttt{deal.II}.
@@ -330,7 +330,7 @@ discontinuous Galerkin discretization of the velocity, which removes the penalty
 are needed to enforce the continuity of the normal velocity and reduce point-wise divergence errors for standard discontinuous Galerkin solvers. Since the solver involves many time steps,
 the CPU version of the code was tuned here as a preparation step for porting a
 GPU solver to the same application after the project end. The case is implemented in
-the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II} on a dedicated branch at \url{https://github.com/kronbichler/exadg/tree/minimal_matrix_free}: all operators
+the \texttt{ExaDG} flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II} on a dedicated branch at \url{https://github.com/kronbichler/exadg/tree/minimal_matrix_free}: all operators
 are applied with matrix-free algorithms using sum factorization and SIMD vectorization over batches of cells~\citep{KronbichlerKormann2019}, the
 spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
 equation is preconditioned by the mixed-precision hybrid multigrid method as described above. The simulations
@@ -637,8 +637,8 @@ following actions:
   element assembly in mixed-dimensional evaluation routines.
 \item Improvements of parallel partitioning for both large networks of
   one-dimensional grids embedded in 3D space as well as three-dimensional
-  grids, both with p4est-based meshes, partitioning of (coarser auxiliary)
-  meshes with ParMETIS.
+  grids, both with \texttt{p4est}-based meshes, partitioning of (coarser auxiliary)
+  meshes with \texttt{ParMETIS}.
 \item Tuning of setup routines in the \texttt{deal.II} library.
 \end{itemize}
 Quantitative evaluations of performance were only made at moderate scale with

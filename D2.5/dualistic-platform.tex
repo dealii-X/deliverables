@@ -10,7 +10,7 @@
 \newcommand{\coralshot}[2][1]{\includegraphics[width=#1\linewidth]{figures/coral-#2.png}}
 \newcommand{\coralcaption}[2]{\par\begingroup\small\caption{#2}\label{fig:coral-#1}\endgroup}
 
-\href{https://2listic.github.io/coral/manual/what-is-coral/}{Coral}
+\href{https://2listic.github.io/coral/manual/what-is-coral/}{\texttt{Coral}}
 lets scientists connect programs, scripts and library functions in a
 graph, run the calculation and share an interactive dashboard. D2.7
 described the launch of a single executable or graph. From August to
@@ -32,14 +32,14 @@ control leaves its link to the underlying parameter intact.
 \begin{figure}[htbp]
 \centering
 \coralshot{dashboard}
-\coralcaption{dashboard}{The Virtual Human in Coral Desktop. The upper panels
+\coralcaption{dashboard}{The Virtual Human in \texttt{Coral} Desktop. The upper panels
 open eight linked workflows. The lung view links to a 4D CT recording,
 giving ten views including this overview. Below, the user selects the
 case and launches the job.}
 \end{figure}
 
 \clearpage
-\subsection{How Coral builds and executes a workflow}
+\subsection{How \texttt{Coral} builds and executes a workflow}
 
 \textbf{WP2.6.5.} In December 2026 the team integrated dashboard
 editing and assisted authoring. The active backend advertises the
@@ -51,14 +51,14 @@ checks the submitted workflow against the configured software.
 \begin{figure}[htbp]
 \centering
 \input{figures/coral-design}
-\coralcaption{design}{Coral request paths. The desktop can use the backend
+\coralcaption{design}{\texttt{Coral} request paths. The desktop can use the backend
 with MCP disabled. The standalone server can reach a backend directly.
 Only the backend dispatches work to the execution host.}
 \end{figure}
 
 \paragraph{Assisted authoring.}
 The optional desktop assistant uses Pi, a coding agent included with
-Coral Desktop. The user chooses the language model and supplies the
+\texttt{Coral} Desktop. The user chooses the language model and supplies the
 credentials through a Pi profile. Pi inspects the graph and proposes edits.
 The author reviews the connections and selects \textbf{Apply to workflow}
 to accept them. An external client can use the authenticated
@@ -71,8 +71,8 @@ languages it can import.
 \paragraph{Connecting existing software.}
 The Python orchestrator runs an executable or a script through its
 arguments and files. A library can expose individual functions through
-\href{https://github.com/2listic/coral-cpp}{Coral C++} or
-\href{https://2listic.github.io/coral/manual/components/python/}{Coral Python}.
+\href{https://github.com/2listic/coral-cpp}{\texttt{Coral} C++} or
+\href{https://2listic.github.io/coral/manual/components/python/}{\texttt{Coral} Python}.
 The orchestrator can delegate a subnetwork to either runtime.
 The optional \href{https://github.com/2listic/coral-remote-server}{project server}
 manages accounts and shared projects.
@@ -87,7 +87,7 @@ They check connections, execution and access to results.
 
 \textbf{WP2.6.3.} The Python orchestrator runs executables locally or
 over SSH, directly or through Slurm, in serial or with MPI. In September
-2026 the team extended MPI support from Coral graphs to executables.
+2026 the team extended MPI support from \texttt{Coral} graphs to executables.
 A deployment profile identifies the two solver installations,
 working directories and launch commands.
 
@@ -117,7 +117,7 @@ A missing file blocks the consumer even if the producer exited successfully.
 \paragraph{Inspecting the solution.}
 From \textbf{Latest run}, choose \textbf{View latest outputs} and
 \textbf{Open VTK dataset}. With shared storage and a configured path
-mapping, Coral Visualizer opens the dataset on the GPU server. A small
+mapping, \texttt{Coral} Visualizer opens the dataset on the GPU server. A small
 CSV summary can be transferred separately. If two sites lack shared
 storage, an explicit transfer between their SSH connections streams
 the data through the orchestrator.
@@ -139,21 +139,21 @@ spatial fields (PVD). The dots mark shared files. The diagram omits
 common settings and the lung sampling geometry for clarity.}
 \end{figure}
 
-\textbf{Two routes from the heart.} MetricFlowX integrates the systemic
-network using signed aortic flow from the MOX recording. The 4C model
+\textbf{Two routes from the heart.} \texttt{MetricFlowX} integrates the systemic
+network using signed aortic flow from the MOX recording. The \texttt{4C} model
 uses the pulmonary circuit in that recording, so it can proceed without
-waiting for the systemic solve. ExaDG needs the lung solution, case
+waiting for the systemic solve. \texttt{ExaDG} needs the lung solution, case
 settings and sampling geometry. A separate branch reads the iHeart
 fields for the cardiomyocyte calculation.
 
 \paragraph{What the dashboard shows before a run.}
 The \href{https://github.com/dealii-X/dealii-X/blob/c32fea2278706e6996ab086a34a49b71ad62ffef/workflows/virtual-human/README.md\#dashboard-previews}{preview archive}
 includes 16 CSV tables, nine video clips and a
-ParaView heart scene. Coral resolves the paths relative to the linked
+\texttt{ParaView} heart scene. \texttt{Coral} resolves the paths relative to the linked
 files. The installer checks the files against a manifest. The following
 screens show these prepared examples. The preview keeps its recorded time axis when the user
 changes the run window. After a solve, users can inspect the resulting VTK
-collections in the \href{https://github.com/2listic/coral-visualizer}{ParaView-based visualiser}.
+collections in the \href{https://github.com/2listic/coral-visualizer}{\texttt{ParaView}-based visualiser}.
 
 \paragraph{Checking the saved workflows.}
 The distributed files passed the editor checks with the
@@ -236,7 +236,7 @@ was checked separately in the master graph.
 \begin{figure}[htbp]
 \centering
 \coralshot[.95]{lungs}
-\coralcaption{lungs}{The 4C lung dashboard exposes Young's modulus and
+\coralcaption{lungs}{The \texttt{4C} lung dashboard exposes Young's modulus and
 Poisson's ratio for the lung tissue. The lower panels show volume and
 air pressure for lobe 5. The link in the simulation panel opens the
 4D CT view.}
@@ -250,11 +250,11 @@ air pressure for lobe 5. The link in the simulation panel opens the
 \raggedright\small\textbf{Anatomical reference.} The 4D CT recording of respiratory
 motion, airways and vessels comes from a student project shared by
 Bu\u{g}rahan Tem\"ur. The pressure and volume plots remain those of the
-4C model.
+\texttt{4C} model.
 \end{minipage}
 
 \medskip
-\noindent\textbf{Alveolar cell.} ExaDG samples the 4C deformation to
+\noindent\textbf{Alveolar cell.} \texttt{ExaDG} samples the \texttt{4C} deformation to
 load the alveolar wall. Its dashboard compares deformation and stress
 through the volume ratio \(J\) and mean Piola stress.
 \par\smallskip
@@ -318,13 +318,13 @@ systemic output \\
 HPC worker, four larger sizes & Normal 0.100--0.101 &
 All completed, including the 217,232-tetrahedron brain mesh \\
 Docker, version 4 & Normal 0.100--0.101 and severe 11.631--11.632 &
-Both tiny runs completed. The transferred deformation matched the 4C
+Both tiny runs completed. The transferred deformation matched the \texttt{4C}
 sample within \(2.4\times 10^{-11}\) \\
 \hline
 \end{tabularx}
 \end{table}
 Version 5 corrects the blood and airway diffusivity assignments in
-the pulmonary input. The updated 4C and ExaDG stages completed the
+the pulmonary input. The updated \texttt{4C} and \texttt{ExaDG} stages completed the
 off-grid intervals 0.1001--0.1011 and 11.6313--11.6323\,s.
 The earlier Docker results in Table~\ref{tab:coral-runs} retain their
 original version number.

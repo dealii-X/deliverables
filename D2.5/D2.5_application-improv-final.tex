@@ -40,7 +40,7 @@
 \begin{deliverableTable}
     \tableEntry{Abstract}{This deliverable is the final report on the biomedical
         applications of the dealii-X project, which build on the high-performance
-        capabilities of the deal.II finite element library. It describes the work carried
+        capabilities of the \texttt{deal.II} finite element library. It describes the work carried
         out since deliverable D2.4 (July 2026) and states what has been achieved and what
         remains open. The lung section reports simulations of the alveolar microstructure
         with a dynamic surfactant model (TUM) and the port of this solver to GPUs (RUB).
@@ -51,7 +51,7 @@
         vascular networks (FVB-WIAS). The mechanobiology section reports a cell model
         with receptor dynamics on the membrane and its application to a cardiomyocyte
         (UNIBS). Two further sections report how the heart model drives the other organ and
-        cell models in the Virtual Human (UNIPI) and the Coral platform, in which these
+        cell models in the Virtual Human (UNIPI) and the \texttt{Coral} platform, in which these
         workflows are built and run (Dualistic and eXact lab).}
     \tableEntry{Keywords}{Applications; Exascale; Digital twins; Lung; Heart; Brain; Liver;
         Mechanobiology; Multi-organ coupling; Low-code platform}
@@ -99,7 +99,7 @@ Work Package~1, which are reported in deliverable D1.10: models of the lungs, th
 heart, the brain and the liver, and a model of cell mechanobiology. In the last
 reporting period, the applications were also connected to each other. Recordings of
 the heart model drive a simulation of the systemic circulation, which supplies the
-liver and the brain, as well as the lung and cell models, and the Coral platform makes
+liver and the brain, as well as the lung and cell models, and the \texttt{Coral} platform makes
 the resulting workflows available through a graphical interface.
 
 \subsection{{Purpose of the Document}}
@@ -131,7 +131,7 @@ coupling of the applications, the platform and the conclusion:
 \section{{Lungs (TUM, RUB)}}
 \label{sec:section2}
 
-This section reports on the progress of the lung application. Section~\ref{sec:tum-lung-micro} describes the microstructural simulations of the alveoli carried out by TUM with the CPU-based solver ExaDG, and Section~\ref{sec:rub-lung-gpu} the port of this solver to GPUs, which RUB carried out together with TUM.
+This section reports on the progress of the lung application. Section~\ref{sec:tum-lung-micro} describes the microstructural simulations of the alveoli carried out by TUM with the CPU-based solver \texttt{ExaDG}, and Section~\ref{sec:rub-lung-gpu} the port of this solver to GPUs, which RUB carried out together with TUM.
 
 \subsection{Microstructural simulations of the alveoli (TUM)}
 \label{sec:tum-lung-micro}
@@ -154,7 +154,7 @@ The synthetic representative geometries we generated and used are based on tetra
       \label{fig:PictureTUM2}
 \end{figure}
 
-In earlier reporting periods, we extended the structural solver in ExaDG with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
+In earlier reporting periods, we extended the structural solver in \texttt{ExaDG} with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
 
 \begin{figure}[h!]
       \centering
@@ -170,7 +170,7 @@ In earlier reporting periods, we extended the structural solver in ExaDG with th
 \section{{Heart (POLIMI)}}
 \label{sec:section3}
 
-This section reports on the matrix-free mechanics, electromechanics and poromechanics solvers of the cardiac modeling library \texttt{life$^x$}, which is built on \href{https://www.dealii.org}{deal.II}. The numerical simulations were run on the Kami cluster at MOX, Dipartimento di Matematica, Politecnico di Milano, which consists of 40 CPU nodes, each equipped with two 24-core CPUs and 512~GiB of RAM.
+This section reports on the matrix-free mechanics, electromechanics and poromechanics solvers of the cardiac modeling library \texttt{life$^x$}, which is built on \href{https://www.dealii.org}{\texttt{deal.II}}. The numerical simulations were run on the Kami cluster at MOX, Dipartimento di Matematica, Politecnico di Milano, which consists of 40 CPU nodes, each equipped with two 24-core CPUs and 512~GiB of RAM.
 
 \subsection{P-multigrid for matrix-free cardiac mechanics}
 
@@ -210,7 +210,7 @@ Measuring the matrix-vector product performance independently of the preconditio
 \begin{figure}
 	\centering
 	\includegraphics[width=\textwidth]{PicturePOLIMI4.png}
-	\caption{Throughput of the matrix-vector product (left) and memory of the operator (right) on one node, with about 11.5 million DoFs on a hexahedral mesh of a beam. The MF memory includes the deal.II MF data structures, but not the displacement and fiber vectors.}
+	\caption{Throughput of the matrix-vector product (left) and memory of the operator (right) on one node, with about 11.5 million DoFs on a hexahedral mesh of a beam. The MF memory includes the \texttt{deal.II} MF data structures, but not the displacement and fiber vectors.}
 	\label{fig:PicturePOLIMI4}
 \end{figure}
 
@@ -322,11 +322,11 @@ On Kami, the separate early-filling test with 58.5 million solved degrees of fre
 
 \paragraph{WP2.2.1.} Achieved. High-order finite elements are available in \texttt{life$^x$} for both electrophysiology and mechanics, with matrix-free operators and dedicated preconditioners. They have been tested up to degree 4 on realistic left ventricle geometries. In passive mechanics, cubic elements on a coarse mesh gave an $L^2$ error 5 times smaller than linear elements on a fine mesh, in about one third of the time.
 
-\paragraph{WP2.2.2.} Largely achieved. The electrophysiology and mechanics solvers use deal.II's matrix-free interfaces, and were profiled and optimized for time and memory. The electromechanical solver keeps 73--76\% strong-scaling efficiency from 96 to 768 processes, and weak scaling was tested up to about 460 million degrees of freedom (mechanics and electrophysiology together). The extension to hemodynamics and the support for PSCToolkit remain to be completed, as priority was given to electrophysiology and mechanics.
+\paragraph{WP2.2.2.} Largely achieved. The electrophysiology and mechanics solvers use \texttt{deal.II}'s matrix-free interfaces, and were profiled and optimized for time and memory. The electromechanical solver keeps 73--76\% strong-scaling efficiency from 96 to 768 processes, and weak scaling was tested up to about 460 million degrees of freedom (mechanics and electrophysiology together). The extension to hemodynamics and the support for \texttt{PSCToolkit} remain to be completed, as priority was given to electrophysiology and mechanics.
 
 \paragraph{WP2.2.3.} Partially achieved. Matrix-free solvers were developed for electrophysiology, mechanics, electromechanics and poromechanics. A p-multigrid preconditioner was tuned for anisotropic, finite-strain mechanics, and on 768 processes the mechanics solver is 8 to 14 times faster than the matrix-based one for degrees 2 to 4. The GPU part was not completed. Priority was given to establishing robust algorithms and preconditioners on CPUs, which are a prerequisite for an efficient GPU port.
 
-\paragraph{WP2.2.4.} Partially achieved. As a preliminary test, Gmsh was used to partition cardiac meshes into balanced subdomains with ghost cells. This was tested on a left ventricle (887,489 tetrahedra) and a right atrium surface (157,163 triangles), each split into 8 parts. Mesh fault detection, automatic remeshing in the ALE-based solvers and the transfer of solutions between meshes are not yet integrated. Priority was given to the matrix-free electromechanical and poromechanical solvers, on which the subsequent work packages depend.
+\paragraph{WP2.2.4.} Partially achieved. As a preliminary test, \texttt{Gmsh} was used to partition cardiac meshes into balanced subdomains with ghost cells. This was tested on a left ventricle (887,489 tetrahedra) and a right atrium surface (157,163 triangles), each split into 8 parts. Mesh fault detection, automatic remeshing in the ALE-based solvers and the transfer of solutions between meshes are not yet integrated. Priority was given to the matrix-free electromechanical and poromechanical solvers, on which the subsequent work packages depend.
 
 \paragraph{WP2.2.5.} Partially achieved. The matrix-free solvers for electrophysiology, active force and mechanics are coupled with a 0D circulation model, including mechano-electric feedback. Simulations on a realistic left ventricle range from about 76 to about 460 million degrees of freedom, counting mechanics and electrophysiology together. These are short scalability tests (3~ms), and full heartbeats are the next step. The matrix-free poromechanics solver was run over a full 0.8~s cardiac cycle on an idealized left ventricle. Fluid-structure and electro-fluid-structure interaction are available in \texttt{life$^x$} with matrix-based solvers, and their extension to the matrix-free framework is future work.
 
@@ -354,9 +354,9 @@ The improvements that made it possible are:
         MPI/OpenMP execution (8 MPI ranks with 9 OpenMP threads each per node
         of the NHR@FAU system ``Fritz'');
   \item a nested-dissection DoF ordering based on the node graph, reuse of the
-        MUMPS analysis phase across all factorizations, single-precision BLR
-        factorization, and a tunable MUMPS memory relaxation;
-  \item an adaptive version of the MUMPS-BLR preconditioned FGMRES solver
+        \texttt{MUMPS} analysis phase across all factorizations, single-precision BLR
+        factorization, and a tunable \texttt{MUMPS} memory relaxation;
+  \item an adaptive version of the \texttt{MUMPS}-BLR preconditioned FGMRES solver
         (BLR-Newt): the BLR factorization is no longer recomputed at fixed
         intervals but only when the preconditioner exceeds a maximum age, when
         the number of FGMRES iterations becomes too large, or when FGMRES
@@ -414,7 +414,7 @@ Figure~\ref{fig:brain_memory} compares the peak memory per compute node. On
 the benchmark, the final code with 64 MPI ranks per node needs about as much
 memory as the D2.3 version (59\,GiB vs.\ 63\,GB on one node). The hybrid
 MPI/OpenMP setup, with fewer MPI processes and therefore less replicated data
-and fewer MUMPS work spaces, reduces the memory per node by a factor of 2.6
+and fewer \texttt{MUMPS} work spaces, reduces the memory per node by a factor of 2.6
 to 3.4 on 1 to 8 nodes. For full brain meshes of comparable size (3.13e+6 and
 3.28e+6 DoFs on 2 nodes), the peak memory per node dropped from about
 175\,GB to 60\,GiB as a result of all improvements listed above. The
@@ -443,18 +443,18 @@ identical on different platforms (Linux cluster and macOS) to all printed
 digits.
 
 \subsection{{Solver configuration and software environment}}
-The BLR-Newt solver uses MUMPS through deal.II's \texttt{SparseDirectMUMPS}
-interface, extended by a thin wrapper that keeps the MUMPS instance alive
+The BLR-Newt solver uses \texttt{MUMPS} through \texttt{deal.II}'s \texttt{SparseDirectMUMPS}
+interface, extended by a thin wrapper that keeps the \texttt{MUMPS} instance alive
 between factorizations, so that the analysis phase (ordering and symbolic
 factorization) is performed only once per simulation and only the numerical
-factorization is repeated. Table~\ref{tab:mumps} lists the MUMPS settings,
+factorization is repeated. Table~\ref{tab:mumps} lists the \texttt{MUMPS} settings,
 Table~\ref{tab:fgmres} the parameters of the outer FGMRES solver and of the
 adaptive reuse.
 
 \begin{table}[h!]
 \centering
 \small
-\caption{MUMPS settings of the BLR preconditioner.}
+\caption{\texttt{MUMPS} settings of the BLR preconditioner.}
 \label{tab:mumps}
 \renewcommand{\arraystretch}{1.2}
 \begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{0.5\textwidth}|}
@@ -468,7 +468,7 @@ ICNTL(47) & 1 & factorization in single precision \\ \hline
 CNTL(1) & $10^{-5}$ & relative pivoting threshold (pivoting practically off) \\ \hline
 ICNTL(6), ICNTL(10) & 0, 0 & no maximum transversal, no iterative refinement \\ \hline
 ICNTL(28), ICNTL(7) & 1, 1 & sequential analysis with user-provided
-  nested-dissection ordering (node graph, METIS) \\ \hline
+  nested-dissection ordering (node graph, \texttt{METIS}) \\ \hline
 ICNTL(58) & 2 & efficient symbolic factorization \\ \hline
 ICNTL(48) & 1 & tree parallelism with OpenMP threads \\ \hline
 ICNTL(14) & 20 (40) & memory relaxation in \% (40 for the spatula
@@ -497,13 +497,13 @@ Newton stagnation ratio (switch to tight tolerance) & 0.25 \\ \hline
 To use all features, the following environment is required (versions used
 on ``Fritz''):
 \begin{itemize}
-  \item deal.II 9.8.0-pre (development version, revision \texttt{95600ced65})
-        with MPI, p4est 2.8.7, Trilinos and MUMPS;
-  \item MUMPS 5.9.1 built with OpenMP, METIS 5.1.0 and ParMETIS 4.0.3, in
+  \item \texttt{deal.II} 9.8.0-pre (development version, revision \texttt{95600ced65})
+        with MPI, \texttt{p4est} 2.8.7, \texttt{Trilinos} and \texttt{MUMPS};
+  \item \texttt{MUMPS} 5.9.1 built with OpenMP, \texttt{METIS} 5.1.0 and \texttt{ParMETIS} 4.0.3, in
         single and double precision. The tree parallelism (ICNTL(48))
         requires the OpenMP build; without it, ICNTL(48)=0 must be used.
-        The D2.3 version used MUMPS 5.8.0 without OpenMP;
-  \item Trilinos 13.4.1 (Sacado for automatic differentiation, Epetra linear
+        The D2.3 version used \texttt{MUMPS} 5.8.0 without OpenMP;
+  \item \texttt{Trilinos} 13.4.1 (Sacado for automatic differentiation, \texttt{Epetra} linear
         algebra);
   \item OpenMPI 5.0.8 with GCC 11.5, jemalloc 5.3 as memory allocator, one
         MPI rank per 9 cores with explicit core binding.
@@ -595,7 +595,7 @@ region-specific parameters will be published separately.
 \hline
 \textbf{Item} & \textbf{Status} & \textbf{Evidence} \\ \hline
 WP2.3.1 HPC performance & achieved (GPU: not pursued) &
-  Port to NHR@FAU, MUMPS/BLR solvers, distributed triangulation, hybrid
+  Port to NHR@FAU, \texttt{MUMPS}/BLR solvers, distributed triangulation, hybrid
   MPI/OpenMP, scalable output. GPU acceleration was not pursued since memory
   in the linear solver proved to be the bottleneck. \\ \hline
 WP2.3.2 Geometry & achieved &
@@ -665,7 +665,7 @@ rate and the average cross-sectional pressure.
 In the last phase of the project, the coupling between the mixed-dimensional
 elasticity model for the tissue mechanics and the flow solver has been
 finalized. A critical step towards this result has been the implementation of
-\textsf{metric-flow-x}, a deal.II-based one-dimensional solver, which can now
+\texttt{MetricFlowX}, a \texttt{deal.II}-based one-dimensional solver, which can now
 handle large vascular networks as well as different constitutive vessel laws,
 suitable for both arteries and veins.
 
@@ -997,7 +997,7 @@ To validate the model, experimental and numerical outcomes have been integrated 
 This report has documented the progress of the applications of the dealii-X project
 since deliverable D2.4. For the lungs, TUM simulated real and synthetic alveolar
 geometries with the dynamic surfactant model, and RUB ported the solver to GPUs: the
-GPU solver reproduces the results of ExaDG, computes a breathing cycle on the real
+GPU solver reproduces the results of \texttt{ExaDG}, computes a breathing cycle on the real
 geometry with 12.8 million unknowns in 14 to 32 minutes on four GPUs, and was run with
 up to 2.31 billion unknowns on 32 GPUs. For the heart, POLIMI developed matrix-free
 solvers for mechanics, electromechanics and poromechanics in \texttt{life$^x$}. On 768
@@ -1018,7 +1018,7 @@ The applications were also connected in the Virtual Human. UNIPI used recordings
 the heart model in these two conditions to drive one simulation of the systemic
 circulation, which supplies the liver and brain models, and passed the pulmonary and
 cellular data of the same recordings to the lung and cell models. Dualistic and
-eXact lab extended the Coral platform from single executables to such coupled
+eXact lab extended the \texttt{Coral} platform from single executables to such coupled
 workflows, which can be composed in a graph editor, operated from a dashboard and
 executed on a workstation or on an HPC system.
 

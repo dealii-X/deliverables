@@ -10,10 +10,10 @@ model~\citep{otis1994dynamic,wiechert2009modeling}. A GPU solver for this applic
 matrix-free operators for vector-valued, nonlinear problems on hexahedral and
 tetrahedral meshes, which the portable matrix-free framework of \texttt{deal.II}
 did not provide at the time of D1.9. Since then, we have developed these
-operators in the \texttt{portable-multigrid} repository on top of the batched
+operators in the \texttt{dealii-X/portable-multigrid} repository on top of the batched
 evaluation kernels described in Section~\ref{sec:rub-dg-mg}. This section
 describes the operators and their performance on single GPUs. The nonlinear solver
-that uses them, its validation against the CPU code ExaDG~\citep{Arndt2020} and the
+that uses them, its validation against the CPU code \texttt{ExaDG}~\citep{Arndt2020} and the
 application runs are reported in deliverable D2.5.
 
 \paragraph{Operators.}
@@ -130,8 +130,8 @@ The residual of the linear and the SVK model reaches 4.9--5.1\,GDoF/s at
 $p=2$ and 6.1--6.2\,GDoF/s at $p=4$ in double precision on an A100 GPU. The
 Ogden residual costs a factor of 1.8 to 2.1 more because of the eigensolver.
 For the plain operator application of the linear and the SVK model, a kernel
-specialized for this case, which we ported from the benchmark suite of the
-project, is faster than the general batched kernels of
+specialized for this case, which we ported from the \texttt{dealii-X/benchmarks} repository,
+ is faster than the general batched kernels of
 Table~\ref{tab:rub-elast-hex}: it reaches 6.6 and 9.5\,GDoF/s for linear
 elasticity at $p=2$ and $p=4$. In single precision, the version of the
 kernels of early December reached 8.4--8.5\,GDoF/s at $p=2$ and
@@ -148,7 +148,7 @@ GPUs.
 \paragraph{Tetrahedra.}
 The realistic alveolar geometries are available as tetrahedral meshes only. We
 implemented the same operators for simplex elements of degree 1 to 3 with
-the quadrature formulas used by ExaDG (6, 14 and 35 points). Simplex elements
+the quadrature formulas used by \texttt{ExaDG} (6, 14 and 35 points). Simplex elements
 have no tensor-product structure, so that the kernels apply dense element
 matrices of the reference element. Two layouts are provided: one thread per
 element, which keeps all element data in registers and is the fastest for
@@ -209,7 +209,7 @@ transfer.
 \paragraph{Matrix assembly on the device.}
 The multigrid preconditioner of the application reduces the polynomial degree
 to 1 and continues with the algebraic multigrid method of
-MueLu~\citep{muelu2019guide}, which needs the matrix
+\texttt{MueLu}~\citep{muelu2019guide}, which needs the matrix
 of the tangent on the lowest-degree level. An assembly on the host by a
 conventional cell loop took 9.4\,s per matrix for an alveolar mesh with about
 256\,000 unknowns on that level and dominated the run time of the solver on
@@ -238,7 +238,7 @@ periodic constraints to the portable matrix-free framework of
 \url{https://github.com/dealii/dealii/pull/20541} and
 \url{https://github.com/dealii/dealii/pull/20543}, merged in December 2026,
 retrieved on 30.12.2026}, and implemented the same constraints for
-tetrahedral meshes in the \texttt{portable-multigrid} repository.
+tetrahedral meshes in the \texttt{dealii-X/portable-multigrid} repository.
 
 \paragraph{Status.}
 With these developments, residual, tangent, diagonal, surface terms and the
@@ -250,6 +250,6 @@ LUMI, where the macroscopic stresses of 15 static test cases agree with those
 computed on A100 GPUs to a relative difference of $3.3\cdot10^{-10}$; a
 performance analysis of the elasticity kernels on this architecture is
 outstanding. The operators currently reside in the
-\texttt{portable-multigrid} repository; the batched evaluation kernels and the
+\texttt{dealii-X/portable-multigrid} repository; the batched evaluation kernels and the
 periodic constraints they rely on are part of the development version of
 \texttt{deal.II}.

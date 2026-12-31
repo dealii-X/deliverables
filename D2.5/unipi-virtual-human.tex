@@ -20,8 +20,8 @@ in both directions (see Section~\ref{sec:section5} for the liver model).
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/unipi-circulation-contract.png}
-\caption{Systemic circulation in \href{https://2listic.github.io/coral/}{Coral}.
-The upper panel shows how MetricFlowX receives the aortic flow in
+\caption{Systemic circulation in \href{https://2listic.github.io/coral/}{\texttt{Coral}}.
+The upper panel shows how \texttt{MetricFlowX} receives the aortic flow in
 $\mathrm{m}^3/\mathrm{s}$, the vascular mesh and the model parameters.
 The lower panel shows how the editor and backend exchange messages
 to build, check and run the workflow (Section~\ref{sec:section7}).}
@@ -33,7 +33,7 @@ to build, check and run the workflow (Section~\ref{sec:section7}).}
 \centering\small
 \caption{Physical quantities transferred between models in the detailed
 experiment. Figure~\ref{fig:coral-organs} shows the corresponding files
-in the Coral workflow.}
+in the \texttt{Coral} workflow.}
 \label{tab:unipi-transfer}
 \begin{tabularx}{\linewidth}{@{}p{.21\linewidth}*{2}{>{\raggedright\arraybackslash}X}@{}}
 \hline
@@ -43,18 +43,18 @@ Cardiomyocyte & Cell displacements from MOX (POLIMI) four-chamber
 electromechanics & UNIBS membrane transport and receptor--ligand
 binding on the moving cell surface \\
 Systemic circulation & Recorded aortic flow converted to SI units &
-MetricFlowX, implicit hybridizable discontinuous Galerkin method \\
+\texttt{MetricFlowX}, implicit hybridizable discontinuous Galerkin method \\
 Liver & Hepatic arterial flow, caval pressure and portal reservoir at
-8\,mmHg & ImmersX and MetricFlowX, reduced wall constraint and coupled
+8\,mmHg & \texttt{ImmersX} and \texttt{MetricFlowX}, reduced wall constraint and coupled
 pressure feedback \\
 Whole brain & Scaled middle cerebral artery (M1) flow and jugular
-pressure & ImmersX and MetricFlowX, regional tissue parameters
-supplied through CORAL \\
+pressure & \texttt{ImmersX} and \texttt{MetricFlowX}, regional tissue parameters
+supplied through \texttt{Coral} \\
 Perivascular tissue & Two lumen areas along M1 &
 ExaBrain, conversion to radial displacement and repetition over three beats \\
 Lung and alveolus & Pulmonary root pressures, then local deformation &
-Separate cardiac pulmonary circuit, bilateral 4C model and transfer of
-all nine deformation-gradient entries to ExaDG \\
+Separate cardiac pulmonary circuit, bilateral \texttt{4C} model and transfer of
+all nine deformation-gradient entries to \texttt{ExaDG} \\
 \hline
 \end{tabularx}
 \end{table}
@@ -132,7 +132,7 @@ residual to the loading condition alone.
 
 \subsection{Computational cost of the organ simulations}
 
-Both models in Table~\ref{tab:unipi-cost} use SUNDIALS IDA and MUMPS.
+Both models in Table~\ref{tab:unipi-cost} use \texttt{SUNDIALS} IDA and \texttt{MUMPS}.
 Condensation reduces the liver system from 555,365 to 546,500 rows
 and the whole-brain system from 800,213 to 779,279.
 

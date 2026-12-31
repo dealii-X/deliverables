@@ -15,7 +15,7 @@ floating-point precision and on the device, and which degree needs the least ene
 The \texttt{CEED\_BPs} solvers BP1--BP6 were run for $p=1,\dots,8$ in FP64 and FP32 on one GPU of two systems at LRZ:
 an NVIDIA GH200 of the BEAST testbed and an Intel Data Center GPU Max 1550 of SuperMUC-NG Phase~2.\footnote{The authors
 acknowledge the Leibniz Supercomputing Centre (LRZ) for access to the BEAST testbed and to SuperMUC-NG Phase~2.} Both run
-the same source of the Kokkos kernels, without changes for either device, with \texttt{deal.II}~9.8.0 and Kokkos~5.3.1,
+the same source of the \texttt{Kokkos} kernels, without changes for either device, with \texttt{deal.II}~9.8.0 and \texttt{Kokkos}~5.3.1,
 the CUDA backend (CUDA~13.3) on the GH200 and the SYCL backend (Intel oneAPI~2025.3) on the GPU Max. A GPU Max 1550 consists of two tiles that act as separate devices, and one
 tile was used. The solver stays resident on the device and applies the operator or runs CG iterations
 for about seven seconds, during which the power is sampled every 0.1~s; the first 1.5~s are discarded. Every case
@@ -47,7 +47,7 @@ show the loss: over all degrees the BK3 kernel reaches 30--87\,\% of its FP32 ra
 expected from the data volume, against 8--32\,\% for the BP3 operator. Counted in the same unknowns, the BP3
 operator reaches 67--95\,\% of the kernel rate in FP32, but only 15--18\,\% in FP64 for $p=6$ to 8. Hand-written
 SYCL kernels for the same problems confirm that the device handles FP64, with 42--60\,\% of the FP32 rate for BK3
-from $p=2$. The loss therefore arises neither in the device nor in the compiler or Kokkos as such, but in the
+from $p=2$. The loss therefore arises neither in the device nor in the compiler or \texttt{Kokkos} as such, but in the
 matrix-free operator around the sum factorization on this backend, that is, in the evaluation kernels of
 \texttt{deal.II} and their access to the vectors. The address calculations, which depend on the integer type of the
 indices and on absolute or relative addressing, are a candidate; this was not isolated further. The comparison of the devices also has to be read with the history of the code in mind: the same kernels run

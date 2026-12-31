@@ -6,12 +6,12 @@ A core activity of the RUB group was the optimization of the node-level
 performance of high-order finite element algorithms on GPUs. We
 developed three codes that measure the building blocks of the
 matrix-free infrastructure of \texttt{deal.II}.
-All three are written in C++ with Kokkos~\citep{kokkos}, so the same source runs on AMD and NVIDIA GPUs. This section
+All three are written in C++ with \texttt{Kokkos}~\citep{kokkos}, so the same source runs on AMD and NVIDIA GPUs. This section
 compares the achieved performance on the LUMI (AMD MI250X) and JUPITER (NVIDIA GH200) systems of EuroHPC.
 \texttt{CEED\_BK} measures the element computation on one GPU, \texttt{CEED\_BPs}
 measures complete solvers on many GPUs and \texttt{p-halox} measures the data exchange
 between GPUs. These three benchmarks form the main content of the public repository
-\url{https://github.com/dealii-X/benchmarks/}. Throughput is given in GDoF/s, billions of unknowns (degrees of
+\texttt{dealii-X/benchmarks}.\footnote{\url{https://github.com/dealii-X/benchmarks/}} Throughput is given in GDoF/s, billions of unknowns (degrees of
 freedom, DoFs) processed per second, which is derived from measurements of the run time at a certain problem size. For conjugate gradient (CG) solvers the unit is GDoF$\cdot$iter/s, the unknowns times the CG iterations per second. The kernels BK1 to BK6 and the solver problems BP1 to BP6 are introduced in Section~\ref{sec:rub_background}, see also \cite{fischer2020}. The main results are:
 
 \begin{itemize}[nosep]
@@ -141,13 +141,13 @@ broadcast to the threads at a speed closer to register access. This layout is th
 a thorough benchmarking-and-optimization workflow.
 
 \textbf{Mapping to the GPU.} A GPU kernel launches a \emph{grid} of \emph{thread blocks}. Threads within a block can
-cooperate and share access to a small, fast on-chip memory called \emph{shared memory}. In Kokkos, a thread block is
+cooperate and share access to a small, fast on-chip memory called \emph{shared memory}. In \texttt{Kokkos}, a thread block is
 called a team and its shared memory is called team scratch memory. A key design choice is how many elements to assign
 to each block (team). Figures~\ref{fig:rub_single} and~\ref{fig:rub_batched} illustrate the two mappings considered
 here, and Tables~\ref{tab:rub_map_single} and~\ref{tab:rub_map_batched} summarize the mapping parameters for each design.
 
 \textbf{One element per thread block.} Our earlier kernels (Deliverable~\citetalias{d17}, folder
-\texttt{sum\_factorization} of the benchmark repository) follow \citet{swirydowicz2019}: each block computes one element and keeps $\varphi$, $u$ and $v$ in shared
+\texttt{sum\_factorization} of the \texttt{dealii-X/benchmarks} repository) follow \citet{swirydowicz2019}: each block computes one element and keeps $\varphi$, $u$ and $v$ in shared
 memory, while each thread copies one row of $\varphi$ into its registers and reuses it for a whole line of $v$.
 This design works well at high degrees, but at low degree
 the blocks become too small: at $p=1$ a block has only 9~threads, although AMD and NVIDIA GPUs execute threads in groups of
@@ -314,7 +314,7 @@ becomes $N(p+1)q$ and $Nq^2$.
 Incomplete tiles are padded with zeros, so part of the arithmetic is wasted. In the \texttt{m} direction, batching reduces
 this loss. At $p=1$, a single element has only 4~rows and fills half a tile. A batch of 16~elements has 64~rows and fills
 8~tiles completely, one for each of 8~warps. This is the batch size of the Tensor Core kernel at $p=1$; the values in
-Table~\ref{tab:rub_batch} belong to the Kokkos version.
+Table~\ref{tab:rub_batch} belong to the \texttt{Kokkos} version.
 
 \subsubsection{{The three codes}}
 \label{sec:rub_codes}
@@ -333,7 +333,7 @@ a slow full solver can be traced back to its kernel or to its communication.
 Question & How fast is the element & How fast is a full solver & How fast is the exchange\\
          & computation?            & on many GPUs?             & between GPUs?\\
 Scope & one GPU, no mesh & mesh, MPI, CG solver & mesh, MPI, no computation\\
-Built on & Kokkos (and CUDA) & deal.II, Kokkos, p4est, MPI & deal.II, Kokkos, p4est, MPI\\
+Built on & \texttt{Kokkos} (and CUDA) & \texttt{deal.II}, \texttt{Kokkos}, \texttt{p4est}, MPI & \texttt{deal.II}, \texttt{Kokkos}, \texttt{p4est}, MPI\\
 Checks & serial reference code & true residual after each solve & exact test before/after timing\\
 Result & GDoF/s, GB/s & GDoF/s, GDoF$\cdot$iter/s & time and GB/s\\
 \bottomrule
@@ -341,9 +341,9 @@ Result & GDoF/s, GB/s & GDoF/s, GDoF$\cdot$iter/s & time and GB/s\\
 \end{table}
 
 \paragraph{\texttt{CEED\_BK} -- element kernels.}
-\texttt{CEED\_BK} contains the six kernels in Kokkos, plus serial versions for
+\texttt{CEED\_BK} contains the six kernels in \texttt{Kokkos}, plus serial versions for
 verification and CUDA versions of BK1, BK3, BK4 and BK5 for comparison. The results shown
-here come from the batched Kokkos version described in Section~\ref{sec:rub_algorithm}, on both machines.
+here come from the batched \texttt{Kokkos} version described in Section~\ref{sec:rub_algorithm}, on both machines.
 The mass kernels load one geometry value per quadrature point and all
 other kernels load six values from a symmetric $3\times3$ tensor. The vector kernels reuse the same
 geometry data for all three components.
@@ -351,7 +351,7 @@ geometry data for all three components.
 \paragraph{\texttt{CEED\_BPs} -- complete solvers.}
 \texttt{CEED\_BPs} ports the same six kernels, with the same batched design, into a distributed solver based on
 \texttt{deal.II}~\citep{dealii}. The mesh is a uniformly refined box, distributed across multiple compute devices via MPI with the
-p4est library~\citep{p4est}. Compared with the pure kernels, each operator application also:
+\texttt{p4est} library~\citep{p4est}. Compared with the pure kernels, each operator application also:
 \begin{itemize}[nosep]
   \item masks Dirichlet boundary values (BP3 to BP6),
   \item copies the global unknowns to the elements through an index table (called \emph{scatter} when seen from the perspective of the global vector, or \emph{gather} when interpreted from one element at a time),
@@ -406,8 +406,8 @@ dies~\citep{lumi}. Every die has its own memory and acts as a separate GPU, so w
 rank per die and 8 ranks per node. A JUPITER node has four NVIDIA GH200 superchips with one GPU
 each~\citep{jupiter}, so we run one rank per GPU and 4 ranks per node. \emph{Per rank} therefore means per MI250X die
 on LUMI and per GH200 on JUPITER, which compares half an MI250X module with a whole GH200.
-The halo logs record the development version 9.9.0 of \texttt{deal.II}, Kokkos~5.1.99 and Cray~MPICH~8.1.32 on
-LUMI and \texttt{deal.II}~9.8.0, Kokkos~5.0.99 and Open~MPI~5.0.8 on JUPITER. The JUPITER solvers use the same versions
+The halo logs record the development version 9.9.0 of \texttt{deal.II}, \texttt{Kokkos}~5.1.99 and Cray~MPICH~8.1.32 on
+LUMI and \texttt{deal.II}~9.8.0, \texttt{Kokkos}~5.0.99 and Open~MPI~5.0.8 on JUPITER. The JUPITER solvers use the same versions
 as its halo runs.
 
 \textbf{Metrics.} We report four main quantities:

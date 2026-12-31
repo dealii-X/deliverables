@@ -36,6 +36,7 @@
     xrightmargin=7pt
 }
 
+\DeclareRobustCommand{\headingbreak}{\\}
 \newcommand{\ve}[1]{\text{$\boldsymbol{#1}$}} % vectors
 % Set the deliverable number (without the D prefix, it's added automatically)
 \setdeliverableNumber{1.10}
@@ -64,7 +65,7 @@
 % Abstract and Keywords Section
 \begin{deliverableTable}
     \tableEntry{Abstract}{This deliverable is the final report on the improvements made
-        to the deal.II finite element library in Work Package 1 of the dealii-X project.
+        to the \texttt{deal.II} finite element library in Work Package 1 of the dealii-X project.
         It describes the work carried out since deliverable D1.9 (July 2026) in the five
         activities of the work package and states what has been achieved and what remains
         open. RUB reports a matrix-free multigrid solver for discontinuous Galerkin
@@ -76,9 +77,9 @@
         flow models and block and low-rank preconditioners. SISSA reports adaptive and
         quadrature-free polytopal discontinuous Galerkin methods and new analysis results
         for polytopal, unfitted space--time and virtual element discretizations. UNITOV
-        reports support for block matrices in PSCToolkit and the use of MUMPS block
+        reports support for block matrices in \texttt{PSCToolkit} and the use of \texttt{MUMPS} block
         low-rank factorizations as smoothers in algebraic multigrid. INPT reports block
-        low-rank and mixed-precision factorizations with MUMPS for brain and heart
+        low-rank and mixed-precision factorizations with \texttt{MUMPS} for brain and heart
         problems, and first results with GPU acceleration.}
     \tableEntry{Keywords}{deal.II; exascale computing; matrix-free methods on GPUs;
         multigrid and algebraic preconditioners; polytopal discretizations; sparse direct
@@ -91,7 +92,7 @@
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
     \addVersion{0.2}{23.12.2026}{All partners}{Partners' contribution}
     \addVersion{0.3}{27.12.2026}{Ivan Prusak}{Consolidate partners' contribution}
-    \addVersion{0.4}{29.12.2026}{\shortstack[l]{S.~Filippone, P.~D'Ambra,\\F.~Durastante, M.~Feder}}{PSCToolkit section}
+    \addVersion{0.4}{29.12.2026}{\shortstack[l]{S.~Filippone, P.~D'Ambra,\\F.~Durastante, M.~Feder}}{\texttt{PSCToolkit} section}
     \addVersion{0.5}{30.12.2026}{Luca Heltai}{\shortstack[l]{Updated the UNIPI\\contribution to WP1.2}}
     \addVersion{0.6}{30.12.2026}{Ivan Prusak}{Final consolidation}
     \addVersion{1.0}{[Date]}{[Author name]}{Final version}
@@ -115,7 +116,8 @@ Approval Date: [Date]
 
 \newpage
 
-\tableofcontents % Automatically generated and hyperlinked Table of Contents
+% \headingbreak breaks a long section heading in the text, but not in the table of contents
+{\let\headingbreak\space\tableofcontents} % Automatically generated and hyperlinked Table of Contents
 
 \newpage
 
@@ -127,8 +129,8 @@ simulations of digital twins of the human body on exascale computers. Work Packa
 develops these capabilities in the library itself and in the libraries that
 \texttt{deal.II} interfaces: matrix-free operators and multigrid solvers for GPUs,
 coupling across independent meshes and reduced models, polygonal and polyhedral
-discretizations, the algebraic multigrid preconditioners of PSCToolkit, and the sparse
-direct solver MUMPS. The applications of Work Package~2 build on these components;
+discretizations, the algebraic multigrid preconditioners of \texttt{PSCToolkit}, and the sparse
+direct solver \texttt{MUMPS}. The applications of Work Package~2 build on these components;
 their use in the organ models is reported in deliverable D2.5.
 
 \subsection{{Purpose of the Document}}
@@ -156,31 +158,31 @@ in a direct solver or in a smoother within algebraic multigrid.
 The remainder of this document has one section per activity of the work package,
 followed by the conclusion:
 \begin{itemize}
-    \item Section~\ref{sec:section2}: WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)
-    \item Section~\ref{sec:section3}: WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)
-    \item Section~\ref{sec:section4}: WP1.3: Experimental polygonal discretization module for deal.II (SISSA)
-    \item Section~\ref{sec:section5}: WP1.4: Integration of PSCToolkit within deal.II (UNITOV)
-    \item Section~\ref{sec:section6}: WP1.5: Integration of MUMPS within deal.II (INPT)
+    \item Section~\ref{sec:section2}: WP1.1: Extending and improving the exascale capabilities of \texttt{deal.II} (RUB)
+    \item Section~\ref{sec:section3}: WP1.2: Improvement of pre-exascale modules of the \texttt{deal.II} library (UNIPI)
+    \item Section~\ref{sec:section4}: WP1.3: Experimental polygonal discretization module for \texttt{deal.II} (SISSA)
+    \item Section~\ref{sec:section5}: WP1.4: Integration of \texttt{PSCToolkit} within \texttt{deal.II} (UNITOV)
+    \item Section~\ref{sec:section6}: WP1.5: Integration of \texttt{MUMPS} within \texttt{deal.II} (INPT)
     \item Section~\ref{sec:conclusion}: Conclusion
 \end{itemize}
 
 \newpage
 
-\section{{WP1.1: Extending and improving the exascale capabilities of deal.II (RUB)}}
+\section{{WP1.1: Extending and improving the exascale capabilities of \texttt{deal.II} (RUB)}}
 \label{sec:section2}
 
 \input{rub-wp11}
 
 \newpage
 
-\section{{WP1.2: Improvement of pre-exascale modules of the deal.II library (UNIPI)}}
+\section{{WP1.2: Improvement of pre-exascale modules of the \texttt{deal.II} library (UNIPI)}}
 \label{sec:section3}
 
 \input{unipi-wp12}
 
 \newpage
 
-\section{{WP1.3: Experimental polygonal discretization module for deal.II (SISSA)}}
+\section{{WP1.3: Experimental polygonal discretization module for \texttt{deal.II} (SISSA)}}
 \label{sec:section4}
 
 \subsection{Progress since July 2026}
@@ -191,9 +193,9 @@ The developments below extend the polygonal DG infrastructure, tutorials and mul
 \subsubsection{Adaptive refinement and coarsening of polytopal meshes}
 \label{sec:sissa-adaptivity}
 
-Zhaokun Wang's MHPC thesis~\citep{Wang2026thesis} develops an adaptive DG framework on agglomerated meshes. The module \texttt{include/polytope\_adaptivity.h} refines a polytope by replacing its R-tree node with its children and coarsens it by merging siblings into their parent. When refinement reaches an individual background cell, deal.II and p4est refine the underlying mesh. Thus, the method can both coarsen the initial mesh and refine beyond its original resolution, using a posteriori error indicators to select the regions to adapt.
+Zhaokun Wang's MHPC thesis~\citep{Wang2026thesis} develops an adaptive DG framework on agglomerated meshes. The module \texttt{include/polytope\_adaptivity.h} refines a polytope by replacing its R-tree node with its children and coarsens it by merging siblings into their parent. When refinement reaches an individual background cell, \texttt{deal.II} and \texttt{p4est} refine the underlying mesh. Thus, the method can both coarsen the initial mesh and refine beyond its original resolution, using a posteriori error indicators to select the regions to adapt.
 
-The framework is tested on Poisson problems with a point singularity in two and three dimensions and, combined with adaptive time stepping and solution transfer, on a moving peak for the heat equation. These developments extend the discretization capabilities of WP1.3.1 and reuse the hierarchy construction of WP1.3.3. The accompanying distributed implementation also addresses WP1.3.2: a mesh copy partitioned by ParMETIS over the polytope graph keeps each agglomerate on one MPI rank and balances the degrees of freedom as well as the background cells. The module has been developed in the thesis branch and is intended for integration into the main polyDEAL code.
+The framework is tested on Poisson problems with a point singularity in two and three dimensions and, combined with adaptive time stepping and solution transfer, on a moving peak for the heat equation. These developments extend the discretization capabilities of WP1.3.1 and reuse the hierarchy construction of WP1.3.3. The accompanying distributed implementation also addresses WP1.3.2: a mesh copy partitioned by \texttt{ParMETIS} over the polytope graph keeps each agglomerate on one MPI rank and balances the degrees of freedom as well as the background cells. The module has been developed in the thesis branch and is intended for integration into the main \texttt{polyDEAL} code.
 
 Figure~\ref{fig:sissa-adaptive-polytopes} illustrates how the mesh concentrates refinement near the singular point. In the eight-rank test, metric marking reaches the single-level rule's final $L^2$ accuracy ($6.29\times10^{-7}$) in 28.1\,s, compared with 73.3\,s for the single-level rule: a factor of 2.6, using $14\%$ more degrees of freedom.
 
@@ -207,9 +209,9 @@ Figure~\ref{fig:sissa-adaptive-polytopes} illustrates how the mesh concentrates 
 \subsubsection{Quadrature-free integration on agglomerates}
 \label{sec:sissa-quadrature-free}
 
-The module \texttt{include/quadrature\_free\_integration.h}, developed in the same thesis~\citep{Wang2026thesis}, assembles SIPG mass, diffusion and interface matrices using polynomial moments obtained recursively from the polytope boundary. The implementation uses planar-faced polytopes and total-degree polynomial bases. It implements the quadrature-free approach of \citet{AntoniettiHoustonPennesi2018} with the recursion improvements of \citet{RadleyHoustonHubbard2024}. Basis coefficients are recovered once per polynomial degree from deal.II basis evaluations, allowing the method to work with the existing finite element interface. Polynomial load vectors can also use moments; general right-hand sides retain numerical quadrature.
+The module \texttt{include/quadrature\_free\_integration.h}, developed in the same thesis~\citep{Wang2026thesis}, assembles SIPG mass, diffusion and interface matrices using polynomial moments obtained recursively from the polytope boundary. The implementation uses planar-faced polytopes and total-degree polynomial bases. It implements the quadrature-free approach of \citet{AntoniettiHoustonPennesi2018} with the recursion improvements of \citet{RadleyHoustonHubbard2024}. Basis coefficients are recovered once per polynomial degree from \texttt{deal.II} basis evaluations, allowing the method to work with the existing finite element interface. Polynomial load vectors can also use moments; general right-hand sides retain numerical quadrature.
 
-In the two-dimensional validation with 256 agglomerates, each containing 256 background cells, the assembled matrices agree with exact Gauss integration to a relative Frobenius-norm difference below $3.3\times10^{-14}$ for $p=1,\ldots,6$. On one CPU core, the volume assembly including a polynomial load vector is 1.6 times faster at $p=1$ and 95 times faster at $p=6$; the corresponding interface assembly gains are 4.7 and 13. These are assembly timings for this benchmark, rather than total solver speedups. The module targets the polygonal assembly cost identified in WP1.3.2 and extends WP1.3.1. It also offers a possible route to cheaper coarse-operator assembly in WP1.3.4, for which multigrid-specific validation remains to be done. Integration into the main polyDEAL code is planned.
+In the two-dimensional validation with 256 agglomerates, each containing 256 background cells, the assembled matrices agree with exact Gauss integration to a relative Frobenius-norm difference below $3.3\times10^{-14}$ for $p=1,\ldots,6$. On one CPU core, the volume assembly including a polynomial load vector is 1.6 times faster at $p=1$ and 95 times faster at $p=6$; the corresponding interface assembly gains are 4.7 and 13. These are assembly timings for this benchmark, rather than total solver speedups. The module targets the polygonal assembly cost identified in WP1.3.2 and extends WP1.3.1. It also offers a possible route to cheaper coarse-operator assembly in WP1.3.4, for which multigrid-specific validation remains to be done. Integration into the main \texttt{polyDEAL} code is planned.
 
 The timing and accuracy comparisons are shown in Figure~\ref{fig:sissa-quadrature-free-performance}. The volume assembly cost changes little with $p$ in this test, while the cost of standard quadrature grows rapidly.
 
@@ -304,9 +306,9 @@ Two contributions develop and analyze Virtual Element Methods (VEM) for nonlinea
 \citet{BonnetEtAl2026} develop arbitrary-order $H^2$-conforming VEM for Hamilton--Jacobi--Bellman and Isaacs equations under the Cordes condition on convex polytopal domains. For sufficiently large standard VEM stabilization, the analysis establishes strong monotonicity, existence and uniqueness of the discrete solution, and optimal error estimates in an $H^2$-type norm. The work identifies how the polynomial degrees of the projection operators affect stability and accuracy, including for convection and reaction terms, and analyzes weak imposition of Dirichlet conditions. Numerical experiments in Dune-VEM validate the schemes and compare them with DG discretizations. The paper has been submitted to the \emph{IMA Journal of Numerical Analysis} and is currently in its second round of review.
 
 \noindent\textbf{Nonlinear electrokinetic multiphysics.}
-\citet{AnkurCangiani2026} analyze a coupled Poisson--Nernst--Planck--Navier--Stokes system with a fourth-order electrostatic potential equation. The scheme combines $H^2$-conforming VEM for the potential, $H^1$-conforming VEM for ionic concentrations, and a divergence-free, pressure-robust VEM for the fluid allowing piecewise constant pressure, with backward Euler time stepping. The work establishes continuous well-posedness up to three dimensions, with uniqueness under data-smallness assumptions, and existence and uniqueness of the fully discrete solution under the stated hypotheses. Optimal error estimates cover the potential, concentrations and velocity. DUNE experiments on polygonal meshes confirm the predicted rates and include low-viscosity tests. The paper is being prepared for submission to \emph{Computer Methods in Applied Mechanics and Engineering}.
+\citet{AnkurCangiani2026} analyze a coupled Poisson--Nernst--Planck--Navier--Stokes system with a fourth-order electrostatic potential equation. The scheme combines $H^2$-conforming VEM for the potential, $H^1$-conforming VEM for ionic concentrations, and a divergence-free, pressure-robust VEM for the fluid allowing piecewise constant pressure, with backward Euler time stepping. The work establishes continuous well-posedness up to three dimensions, with uniqueness under data-smallness assumptions, and existence and uniqueness of the fully discrete solution under the stated hypotheses. Optimal error estimates cover the potential, concentrations and velocity. \texttt{DUNE} experiments on polygonal meshes confirm the predicted rates and include low-viscosity tests. The paper is being prepared for submission to \emph{Computer Methods in Applied Mechanics and Engineering}.
 
-These contributions strengthen the numerical analysis basis of WP1.3.1; the coupled study also addresses mathematical questions relevant to the multiphysics aims of WP1.3.5. The proof-of-concept VEM implementation in deal.II specified in WP1.3.1 has not been undertaken.
+These contributions strengthen the numerical analysis basis of WP1.3.1; the coupled study also addresses mathematical questions relevant to the multiphysics aims of WP1.3.5. The proof-of-concept VEM implementation in \texttt{deal.II} specified in WP1.3.1 has not been undertaken.
 
 \subsection{WP1.3 outcomes and status against the Grant Agreement}
 \label{sec:sissa-status}
@@ -314,8 +316,8 @@ These contributions strengthen the numerical analysis basis of WP1.3.1; the coup
 The following assessment separates established results from the developments after July 2026 and identifies the scope still to be addressed. Project months and task objectives follow the Grant Agreement (Annex~1, pp.~9--10).
 
 \noindent\textbf{WP1.3.1. Enabling polygonal discretization methods (M1--M11).}
-\emph{Status: DG capabilities demonstrated; further polyDEAL integration pending.}
-The deal.II \href{https://dealii.org/developer/doxygen/deal.II/code_gallery_agglomeration_poisson.html}{Poisson tutorial} and the \href{https://github.com/fdrmrc/Polydeal}{\texttt{polyDEAL}} \href{https://github.com/fdrmrc/Polydeal/blob/1120f5dec15368fbacdcdb10100043dd170cecf1/examples/oseen.cc}{Oseen example} demonstrate DG discretizations on agglomerated meshes. The reusable agglomeration framework was submitted to the deal.II core library through \href{https://github.com/dealii/dealii/pull/19891}{PR~\#19891}, as already reported in D1.8. The new adaptive and quadrature-free modules and the $p$-independent Oseen stability analysis extend this work (Sections~\ref{sec:sissa-adaptivity}--\ref{sec:sissa-oseen}). The moving-domain analysis extends it to unfitted space--time elements (Section~\ref{sec:sissa-spacetime}). The VEM strand has produced analysis and numerical validation for fully nonlinear elliptic equations and coupled electrokinetic flow (Section~\ref{sec:sissa-vem}); its proof-of-concept implementation in deal.II has not been undertaken. The results reported here do not establish validation for strongly contrasting material coefficients.
+\emph{Status: DG capabilities demonstrated; further \texttt{polyDEAL} integration pending.}
+The \texttt{deal.II} \href{https://dealii.org/developer/doxygen/deal.II/code_gallery_agglomeration_poisson.html}{Poisson tutorial} and the \href{https://github.com/fdrmrc/Polydeal}{\texttt{polyDEAL}} \href{https://github.com/fdrmrc/Polydeal/blob/1120f5dec15368fbacdcdb10100043dd170cecf1/examples/oseen.cc}{Oseen example} demonstrate DG discretizations on agglomerated meshes. The reusable agglomeration framework was submitted to the \texttt{deal.II} core library through \href{https://github.com/dealii/dealii/pull/19891}{PR~\#19891}, as already reported in D1.8. The new adaptive and quadrature-free modules and the $p$-independent Oseen stability analysis extend this work (Sections~\ref{sec:sissa-adaptivity}--\ref{sec:sissa-oseen}). The moving-domain analysis extends it to unfitted space--time elements (Section~\ref{sec:sissa-spacetime}). The VEM strand has produced analysis and numerical validation for fully nonlinear elliptic equations and coupled electrokinetic flow (Section~\ref{sec:sissa-vem}); its proof-of-concept implementation in \texttt{deal.II} has not been undertaken. The results reported here do not establish validation for strongly contrasting material coefficients.
 
 \noindent\textbf{WP1.3.2. Parallelization of polygonal discretization methods (M7--M14).}
 \emph{Status: distributed CPU implementations demonstrated.}
@@ -331,12 +333,12 @@ The multigrid tutorial in D1.8 and the cardiac monodomain solver of \citet{Feder
 
 \noindent\textbf{WP1.3.5. Polygonal discretizations as preconditioners for existing multiphysics problems (M20--M27).}
 \emph{Status: exploratory example available; full preconditioning objective not demonstrated.}
-The \href{https://github.com/fdrmrc/Polydeal/blob/1120f5dec15368fbacdcdb10100043dd170cecf1/examples/darcy_stokes.cc}{Stokes--Darcy example} in polyDEAL uses agglomerated meshes and a direct UMFPACK solve for the coupled system. It provides a test problem for subsequent multiphysics preconditioning. The coupled VEM study in Section~\ref{sec:sissa-vem} adds analysis and numerical validation of nonlinear multiphysics discretization. A scalable polygonal preconditioner for a WP2 multiphysics application, comparative benchmarks against the other project approaches, and polygonal coupling of non-matching grids remain outside the demonstrated scope of these contributions. The Oseen stability result supports the fluid discretization, but does not by itself complete these preconditioning objectives.
+The \href{https://github.com/fdrmrc/Polydeal/blob/1120f5dec15368fbacdcdb10100043dd170cecf1/examples/darcy_stokes.cc}{Stokes--Darcy example} in \texttt{polyDEAL} uses agglomerated meshes and a direct UMFPACK solve for the coupled system. It provides a test problem for subsequent multiphysics preconditioning. The coupled VEM study in Section~\ref{sec:sissa-vem} adds analysis and numerical validation of nonlinear multiphysics discretization. A scalable polygonal preconditioner for a WP2 multiphysics application, comparative benchmarks against the other project approaches, and polygonal coupling of non-matching grids remain outside the demonstrated scope of these contributions. The Oseen stability result supports the fluid discretization, but does not by itself complete these preconditioning objectives.
 
 \subsection{WP1.3 milestones}
 \label{sec:sissa-milestones}
 
-The Grant Agreement specifies Milestone~6 at M14 and Milestone~12 at M22, both verified by software in the deal.II or project repository with tests running. The established demonstrators are summarized below. The new thesis modules extend this baseline; their merge into the main polyDEAL code remains pending.
+The Grant Agreement specifies Milestone~6 at M14 and Milestone~12 at M22, both verified by software in the \texttt{deal.II} or project repository with tests running. The established demonstrators are summarized below. The new thesis modules extend this baseline; their merge into the main \texttt{polyDEAL} code remains pending.
 
 \begin{center}
 \small
@@ -359,30 +361,30 @@ Demonstrated in the project code. D1.8, Section~3, documents the MPI-parallel mu
 
 \newpage
 
-\section{{WP1.4: Integration of PSCToolkit within deal.II (UNITOV)}}
+\section{{WP1.4: Integration of \texttt{PSCToolkit} within \texttt{deal.II}\texorpdfstring{\headingbreak}{ }(UNITOV)}}
 \label{sec:section5}
 
 During the course of the dealii-X project there have been multiple
-developments in the context of the PSCToolkit package~\citep{d2021amg}
-related to its use in conjunction with deal.II, detailed below.
+developments in the context of the \texttt{PSCToolkit} package~\citep{d2021amg}
+related to its use in conjunction with \texttt{deal.II}, detailed below.
 As a general background, a number of changes had to be introduced in
-the main PSBLAS library related to the handling of matrix and vector
-setup to align with the semantics that deal.II expects; these activities have required writing multiple interfaces and
-test cases that have been integrated into the deal.II code.
+the main \texttt{PSBLAS} library related to the handling of matrix and vector
+setup to align with the semantics that \texttt{deal.II} expects; these activities have required writing multiple interfaces and
+test cases that have been integrated into the \texttt{deal.II} code.
 An important aspect that had to be handled was the harmonization
 between the semantics of the matrix and vector build procedures in
-PSCToolkit and deal.II: in particular, the deal.II build procedures
+\texttt{PSCToolkit} and \texttt{deal.II}: in particular, the \texttt{deal.II} build procedures
 require the possibility of delaying the choice of how to handle
 duplicated entries until assembly time.
 
 All new functionalities, including those described below, are now
-available in the development version of PSCToolkit and will be
+available in the development version of \texttt{PSCToolkit} and will be
 published in a forthcoming release.
 
-\subsection{{Adding support for block matrices in PSCToolkit}}
+\subsection{{Adding support for block matrices in \texttt{PSCToolkit}}}
 
 In the course of the last project period, we have added support in
-PSCToolkit for matrices with a nested block structure, that is,
+\texttt{PSCToolkit} for matrices with a nested block structure, that is,
 matrices with the following structure
 \[ M =
     \begin{bmatrix}
@@ -414,7 +416,7 @@ sparse matrix with two different index spaces for rows and columns.
 Such methods had already been implemented for certain special cases,
 i.e., for the transfer operators between different levels of an AMG
 hierarchy; their usage has been extended, and their behavior has been
-harmonized with the requirements from the deal.II code.
+harmonized with the requirements from the \texttt{deal.II} code.
 The new data structures revolve around the matrix nest data structure:
 
 \begin{lstlisting}[style=psblas-fortran]
@@ -452,27 +454,27 @@ The nested data support structures in particular define the tools to
 handle the Schur complement processing that is necessary for the
 solution process. With these structures, the matrix nests can be
 handled through the standard Krylov subspace iterations provided by
-PSCToolkit. 
+\texttt{PSCToolkit}. 
 The effectiveness and tuning of the current setup are the subject of
 ongoing development work.
 
-\subsection{{Interfacing PSCToolkit from deal.II}}
+\subsection{{Interfacing \texttt{PSCToolkit} from \texttt{deal.II}}}
 
 The introduction of the support for block-structured matrices
 again required the development of the appropriate interfaces and test
-codes. The relevant developments have been put into a fork of deal.II,\footnote{\url{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}, retrieved on 29.12.2026}
+codes. The relevant developments have been put into a fork of \texttt{deal.II},\footnote{\url{https://github.com/psctoolkit/dealii/tree/psctoolkit-block}, retrieved on 29.12.2026}
 and a pull request will be opened as soon as the corresponding release
-of PSCToolkit is published.
+of \texttt{PSCToolkit} is published.
 
 A separate pull request, \#20473,\footnote{\url{https://github.com/dealii/dealii/pull/20473}, retrieved on 29.12.2026}
-was opened and merged in the upstream deal.II repository to add support for
-factorizing PSBLAS sparse matrices with MUMPS. The proposed wrappers
-allow users to perform this factorization from deal.II applications
-without calling MUMPS routines directly.
+was opened and merged in the upstream \texttt{deal.II} repository to add support for
+factorizing \texttt{PSBLAS} sparse matrices with \texttt{MUMPS}. The proposed wrappers
+allow users to perform this factorization from \texttt{deal.II} applications
+without calling \texttt{MUMPS} routines directly.
 
 \subsubsection{Validation of the interface for block matrices}
 
-The implementation of PSBLAS block matrices and vectors in the deal.II
+The implementation of \texttt{PSBLAS} block matrices and vectors in the \texttt{deal.II}
 interface was validated by solving the Stokes problem in a lid-driven cavity. The equations were discretized using Taylor--Hood
 $\mathbb{Q}_2$--$\mathbb{Q}_1$ finite elements on a sequence of uniformly
 refined quadrilateral meshes.
@@ -488,9 +490,9 @@ GMRES (FGMRES) with the upper block triangular preconditioner $P$ defined as
 divergence matrix, and $Q$ is the pressure mass matrix.
 Each application of the preconditioner required two inner conjugate gradient
 solves, one for each diagonal block. Both inner solves used algebraic multigrid
-preconditioning provided by AMG4PSBLAS. This test will be part of the forthcoming pull request on block matrices.
+preconditioning provided by \texttt{AMG4PSBLAS}. This test will be part of the forthcoming pull request on block matrices.
 
-\subsection{{Interfacing MUMPS Block Low-Rank Factorizations}}
+\subsection{{Interfacing \texttt{MUMPS} Block Low-Rank Factorizations}}
 Block Low-Rank (BLR) matrices~\citep{amestoy2015improving} provide a data-sparse representation
 that exploits the low-rank structure
 naturally occurring in matrices arising from elliptic
@@ -532,21 +534,21 @@ significant reduction when $r \ll b$.
 
 The multifrontal method with BLR compression computes an approximate
 factorization $A_L \approx LU$ by exploiting the low-rank structure
-during the factorization process. MUMPS implements
+during the factorization process. \texttt{MUMPS} implements
 this through:
 \begin{enumerate}
     \item \textbf{Frontal matrix assembly and BLR clustering:} For each
           node in the elimination tree,
           the frontal matrix is partitioned following geometric or
           graph-based admissibility conditions.
-          MUMPS uses a nested dissection ordering combined with halo-based
+          \texttt{MUMPS} uses a nested dissection ordering combined with halo-based
           clustering to ensure that
           blocks have small diameters and aspect ratios, maximizing
           compression potential.
     \item \textbf{Modified LU factorization:} The factorization follows
           a block algorithm where
           low-rank blocks are compressed after each panel
-          factorization. MUMPS uses the FSCU variant
+          factorization. \texttt{MUMPS} uses the FSCU variant
           (Factor, Solve, Compress, Update): compression is applied between
           the solve and update phases,
           achieving a balance between accuracy and computational efficiency.
@@ -559,11 +561,11 @@ this through:
 The resulting LU factors $L$ and $U$ are stored in BLR format with
 high compression rates.
 
-The basic interfacing of MUMPS in PSCToolkit was already available in
+The basic interfacing of \texttt{MUMPS} in \texttt{PSCToolkit} was already available in
 previous versions of the library; the interface had been written in
 such a way that it is possible to have precise control over the
-behavior of the MUMPS code being called. Therefore, in principle, it
-was only necessary to make sure to invoke MUMPS with the appropriate
+behavior of the \texttt{MUMPS} code being called. Therefore, in principle, it
+was only necessary to make sure to invoke \texttt{MUMPS} with the appropriate
 combination of parameters specifying the BLR factorization. In
 practice, a few more details had to be taken care of, including the
 use of the smoother at different levels in the AMG hierarchy whereas
@@ -572,10 +574,10 @@ input data requirement of providing the global lower (or upper)
 triangle of the matrix, given the symmetry of the global matrix and
 hence the computation of the Cholesky factorization instead of the
 $LU$. Another aspect that required the availability of the latest
-MUMPS release was the interfacing at the level of the global vector
+\texttt{MUMPS} release was the interfacing at the level of the global vector
 distribution, in particular the possibility to hand over and obtain
 back a fully distributed vector according to a suitable data
-partition; indeed, MUMPS does some internal reordering for its own
+partition; indeed, \texttt{MUMPS} does some internal reordering for its own
 performance and efficiency purposes, so a proper interfacing was
 necessary to avoid an excessive amount of work in the data handling
 part.
@@ -623,7 +625,7 @@ strategy for building the AMG hierarchy, namely aggregation based on
 matching.
 
 Figure~\ref{fig:blr_qtys} illustrates the performance quantities
-reported by the deal.II solver. Assembly, setup and solve refer to the
+reported by the \texttt{deal.II} solver. Assembly, setup and solve refer to the
 three main phases of the solver. During the assembly phase,
 the local and global stiffness matrices are assembled. The setup phase
 is dedicated to ordering the degrees of freedom and satisfying the
@@ -683,18 +685,18 @@ smoother is less relevant in this case.
 
 \newpage
 
-\section{{WP1.5: Integration of MUMPS within deal.II (INPT)}}
+\section{{WP1.5: Integration of \texttt{MUMPS} within \texttt{deal.II} (INPT)}}
 \label{sec:section6}
 
-In this section, we provide further performance studies using approximate computing techniques with MUMPS, building on our previous benchmark tests reported in Deliverable D1.9. We first discuss a direct usage of MUMPS on \texttt{deal.II} application problems. We present results on a larger matrix coming from a fine resolution mesh for the brain indentation problem with our collaborators at FAU Erlangen. We also present performance results and scaling tests on a medium-sized matrix from the mechanics simulation of a full 3D heart obtained from our collaborators at Politecnico di Milano. These tests have been carried out on the Kairos HPC cluster in Toulouse. 
+In this section, we provide further performance studies using approximate computing techniques with \texttt{MUMPS}, building on our previous benchmark tests reported in Deliverable D1.9. We first discuss a direct usage of \texttt{MUMPS} on \texttt{deal.II} application problems. We present results on a larger matrix coming from a fine resolution mesh for the brain indentation problem with our collaborators at FAU Erlangen. We also present performance results and scaling tests on a medium-sized matrix from the mechanics simulation of a full 3D heart obtained from our collaborators at Politecnico di Milano. These tests have been carried out on the Kairos HPC cluster in Toulouse. 
 In the second part, we discuss an indirect usage via the utilization of BLR as a smoother for an AMG preconditioner for elliptic problems. This work is done in collaboration with researchers at the University of Pisa and University of Rome Tor Vergata. These tests have been performed on the MareNostrum (MN5) cluster at the Barcelona Supercomputing Center (BSC).
-Finally, we present some discussions around GPU acceleration with MUMPS. We briefly describe the GPU offloading algorithm used in MUMPS and present some initial results with the matrices arising from the brain and heart applications. 
+Finally, we present some discussions around GPU acceleration with \texttt{MUMPS}. We briefly describe the GPU offloading algorithm used in \texttt{MUMPS} and present some initial results with the matrices arising from the brain and heart applications. 
 
 \subsection{Theoretical Background}
-We refer the reader to the Deliverable report D1.9 for a detailed background on the approximate computing techniques used with the latest MUMPS version. Specifically, we focus on the block low rank (BLR) approximation for compressing data-sparse matrices~\citep{amestoy2015improving}. This helps us reduce the size of the factors, peak memory consumption, volume of data being transferred, and consequently, the factorization and solve time. Secondly, we utilize mixed precision computing, where we perform the factorization step at single precision and the update steps at double precision to reduce the memory footprint and enhance the efficiency of the solver. Finally, iterative refinement allows us to recover the accuracy lost due to the above approximate computing approaches, without adding significant costs~\citep{c.h:18, a.b.h.l.:22}.
+We refer the reader to the Deliverable report D1.9 for a detailed background on the approximate computing techniques used with the latest \texttt{MUMPS} version. Specifically, we focus on the block low rank (BLR) approximation for compressing data-sparse matrices~\citep{amestoy2015improving}. This helps us reduce the size of the factors, peak memory consumption, volume of data being transferred, and consequently, the factorization and solve time. Secondly, we utilize mixed precision computing, where we perform the factorization step at single precision and the update steps at double precision to reduce the memory footprint and enhance the efficiency of the solver. Finally, iterative refinement allows us to recover the accuracy lost due to the above approximate computing approaches, without adding significant costs~\citep{c.h:18, a.b.h.l.:22}.
 
-\subsection{MUMPS as a Direct Solver}
-In this sub-section, we discuss the usage of MUMPS as a direct solver for \texttt{deal.II}-based organ simulation problems. We analyze the various approximate computing techniques available in MUMPS to reduce the memory footprint and computational costs of these large-scale simulations (for sub work package WP1.5.3).
+\subsection{\texttt{MUMPS} as a Direct Solver}
+In this sub-section, we discuss the usage of \texttt{MUMPS} as a direct solver for \texttt{deal.II}-based organ simulation problems. We analyze the various approximate computing techniques available in \texttt{MUMPS} to reduce the memory footprint and computational costs of these large-scale simulations (for sub work package WP1.5.3).
 
 \subsubsection{Brain indentation problem}
 We follow up on the discussions presented in Deliverable D1.9 on the brain indentation problem. The linear systems are generated from the finite element discretization with hexahedral Q2-P1 elements in the ExaBrain library based on \texttt{deal.II} by our collaborators at FAU Erlangen. In this report, we shift from the previously studied medium-resolution matrix of 3 million degrees of freedom to a larger matrix coming from a fine-resolution mesh with 24 million degrees of freedom. The condition number of this larger system is $1.0 \times 10^{10}$ with a total operation count of $1.05 \times 10^{16}$ for full rank factorization.
@@ -792,10 +794,10 @@ The results for strong scaling speedup obtained for the different cases are plot
 
 \subsection{BLR as a Smoother for AMG Preconditioning}
 \label{sec:inpt-blr-smoother}
-In this sub-section, we explore an indirect usage of the block low rank approximation of MUMPS as a smoother for AMG preconditioning strategies (for sub work package WP1.5.2). This study is carried out on the AMG implementation available in the PSCToolkit library~\citep{d2021amg}, with our collaborators at the University of Pisa and University of Rome Tor Vergata. The idea is to use the BLR feature of MUMPS as a global, distributed smoother to generate the approximate factors of a symmetric positive definite matrix for the AMG preconditioner. Tests have been performed on the 2D elasticity problem in \texttt{deal.II} for different material choices and compared with other smoother options available in PSCToolkit.
+In this sub-section, we explore an indirect usage of the block low rank approximation of \texttt{MUMPS} as a smoother for AMG preconditioning strategies (for sub work package WP1.5.2). This study is carried out on the AMG implementation available in the \texttt{PSCToolkit} library~\citep{d2021amg}, with our collaborators at the University of Pisa and University of Rome Tor Vergata. The idea is to use the BLR feature of \texttt{MUMPS} as a global, distributed smoother to generate the approximate factors of a symmetric positive definite matrix for the AMG preconditioner. Tests have been performed on the 2D elasticity problem in \texttt{deal.II} for different material choices and compared with other smoother options available in \texttt{PSCToolkit}.
 
 \subsubsection{2D elasticity problem}
-A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elasticity has been adapted as a benchmark test for this study. We solve for the displacement field of a 2D plate subject to body forces. The mesh is generated by discretizing the domain with Q1 elements. The two representative materials and their corresponding physical properties have been summarized in Table~\ref{table:coefficients}. Nearly incompressible materials ($\nu \to 0.5$) usually result in numerically challenging problems. The \texttt{deal.II}-based tester utilizes PSCToolkit as a backend, which eventually interfaces with MUMPS to supply the global, distributed SPD matrix for factorization. Other smoother choices considered for comparison include Block Jacobi (BJAC), Additive Schwarz (AS), and L1-Jacobi. ILU with zero fill is used as a subsolver for BJAC and AS smoothers. MUMPS is used as the coarsest level solver for all cases.
+A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elasticity has been adapted as a benchmark test for this study. We solve for the displacement field of a 2D plate subject to body forces. The mesh is generated by discretizing the domain with Q1 elements. The two representative materials and their corresponding physical properties have been summarized in Table~\ref{table:coefficients}. Nearly incompressible materials ($\nu \to 0.5$) usually result in numerically challenging problems. The \texttt{deal.II}-based tester utilizes \texttt{PSCToolkit} as a backend, which eventually interfaces with \texttt{MUMPS} to supply the global, distributed SPD matrix for factorization. Other smoother choices considered for comparison include Block Jacobi (BJAC), Additive Schwarz (AS), and L1-Jacobi. ILU with zero fill is used as a subsolver for BJAC and AS smoothers. \texttt{MUMPS} is used as the coarsest level solver for all cases.
 
 \begin{table}[htbp]
     \centering
@@ -828,7 +830,7 @@ A parallelized version of step-8 of the \texttt{deal.II} tutorial on linear elas
     \label{table:coefficients}
 \end{table}
 
-We perform strong scaling tests with a matrix of size 526,338 degrees of freedom and assign a BLR threshold of $\varepsilon=0.01$ for all MUMPS cases. The number of MPI ranks is varied from 1 to 64, with 8 OpenMP threads per rank. We focus on four important quantities for comparison: time taken for building the smoother, time taken for the CG iterations, number of CG iterations, and total elapsed time. These are the quantities most affected by the choice of smoother for the AMG preconditioner. 
+We perform strong scaling tests with a matrix of size 526,338 degrees of freedom and assign a BLR threshold of $\varepsilon=0.01$ for all \texttt{MUMPS} cases. The number of MPI ranks is varied from 1 to 64, with 8 OpenMP threads per rank. We focus on four important quantities for comparison: time taken for building the smoother, time taken for the CG iterations, number of CG iterations, and total elapsed time. These are the quantities most affected by the choice of smoother for the AMG preconditioner. 
 
 \begin{figure}[htbp]
     \begin{subfigure}[h]{0.48\textwidth}
@@ -895,7 +897,7 @@ For the case of elastomer, BJAC and AS smoothers did not converge, so we have on
 We plan to extend this study for more complex cases such as anisotropic diffusion and 3D elasticity problems in the future.
 
 \subsection{GPU Acceleration}
-In this sub-section, we elaborate on GPU acceleration with MUMPS, in accordance with sub work package WP1.5.4. For GPU usage in MUMPS, external libraries such as XKBlas~\citep{gautier2020xkblas} take care of tiling, memory management on GPU and data transfers between CPU and GPU. The GPU offload algorithm for MUMPS can be summarized as shown in Algorithm~\ref{algorithm_2}. $\text{AI}_{\text{threshold}}$ depends on the external GPU library, GPU type, and the number of CPU cores.
+In this sub-section, we elaborate on GPU acceleration with \texttt{MUMPS}, in accordance with sub work package WP1.5.4. For GPU usage in \texttt{MUMPS}, external libraries such as XKBlas~\citep{gautier2020xkblas} take care of tiling, memory management on GPU and data transfers between CPU and GPU. The GPU offload algorithm for \texttt{MUMPS} can be summarized as shown in Algorithm~\ref{algorithm_2}. $\text{AI}_{\text{threshold}}$ depends on the external GPU library, GPU type, and the number of CPU cores.
 
 \begin{algorithm}
 	\caption{GPU offloading}
@@ -962,15 +964,15 @@ the operators of finite-strain elasticity to GPUs, performed direct numerical
 simulations of the periodic hill flow, and showed that communication-avoiding
 algorithms reduce the run time of a six-dimensional Vlasov--Poisson solver by a factor
 of up to 1.76 on 512 nodes. UNIPI coupled vascular networks to tissue on independent
-meshes with the libraries ImmersX and MetricFlowX, added block preconditioners that
+meshes with the libraries \texttt{ImmersX} and \texttt{MetricFlowX}, added block preconditioners that
 separate the large tissue solve from the small set of constraints, and solved a coupled
 liver problem with more than ten million unknowns. SISSA developed adaptive refinement
 and coarsening and quadrature-free assembly for agglomerated polytopal meshes, the
 latter up to 95 times faster than Gauss quadrature in the volume assembly at degree
 six, and obtained a discrete inf--sup constant independent of the polynomial degree for
 the Oseen problem and the optimal temporal order for an unfitted space--time method on
-moving domains. UNITOV added matrices with nested block structure to PSCToolkit,
-contributed wrappers to \texttt{deal.II} that factorize PSBLAS matrices with MUMPS, and,
+moving domains. UNITOV added matrices with nested block structure to \texttt{PSCToolkit},
+contributed wrappers to \texttt{deal.II} that factorize \texttt{PSBLAS} matrices with \texttt{MUMPS}, and,
 together with INPT, used block low-rank factorizations as smoothers in algebraic
 multigrid, which remained convergent for a nearly incompressible material where other
 smoothers did not. INPT showed for a brain problem with 24 million unknowns that single
@@ -992,12 +994,12 @@ the planned snapshot-based model reduction and hierarchical matrix solvers were 
 implemented, and the block preconditioners are not yet robust on all imported grids
 within a fixed memory budget. For the polygonal module, the agglomeration framework
 has been submitted to the \texttt{deal.II} core library, the new adaptive and
-quadrature-free modules still have to be merged into the main polyDEAL code, the
+quadrature-free modules still have to be merged into the main \texttt{polyDEAL} code, the
 proof-of-concept virtual element implementation in \texttt{deal.II} was not undertaken,
 and a scalable polygonal preconditioner for a multiphysics application has not been
-demonstrated. The block-matrix support of PSCToolkit awaits the next release of the
+demonstrated. The block-matrix support of \texttt{PSCToolkit} awaits the next release of the
 library, after which the corresponding interface will be submitted to
-\texttt{deal.II}. For MUMPS, the block low-rank factorization scales less well with the
+\texttt{deal.II}. For \texttt{MUMPS}, the block low-rank factorization scales less well with the
 number of processes than the full-rank one, and the GPU results are a first step
 towards larger problems.
 
