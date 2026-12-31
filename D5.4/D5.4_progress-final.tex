@@ -341,7 +341,7 @@ Heart, four chambers & life\textsuperscript{x} & -- (source of flows, pressures 
 Systemic circulation & \texttt{MetricFlowX} & Aortic flow of the heart & UNIPI\\
 Liver & \texttt{ImmersX}, \texttt{MetricFlowX} & Hepatic arterial flow and caval pressure & UNIPI, FVB-WIAS\\
 Whole brain & \texttt{ImmersX}, \texttt{MetricFlowX} & Flow in the middle cerebral artery and jugular pressure & UNIPI\\
-Perivascular brain tissue & ExaBrain & Change of the vessel cross-section & FAU\\
+Perivascular brain tissue & \texttt{ExaBrain} & Change of the vessel cross-section & FAU\\
 Whole lung & \texttt{4C} & Pulmonary pressures of the heart & UNIPI, TUM\\
 Alveolus & \texttt{ExaDG} & Local deformation of the whole-lung model & TUM, RUB\\
 Cardiomyocyte & \dealii cell model & Displacement of the heart tissue & UNIBS\\
@@ -487,7 +487,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 
 \partner{FAU -- Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg}{Lead of WP2.3}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item ExaBrain, the solver for poro-viscoelastic brain tissue, in the project repository (milestone 9) [D2.3].
+    \item \texttt{ExaBrain}, the solver for poro-viscoelastic brain tissue, in the project repository (milestone 9) [D2.3].
     \item Full-brain simulation at MRI resolution with 24.3 million unknowns (milestone 14) [D2.5].
     \item Robust nonlinear solver that reuses \texttt{MUMPS} block low-rank factorizations as preconditioner [D2.5].
     \item Inverse parameter identification with improved recovery of the material parameters, from 12.5\% to 81.3\% [D2.3--D2.5].
@@ -643,7 +643,7 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 6 & Parallel polygonal discretization module & SISSA & M14 & M14 & \texttt{polyDEAL} and \dealii code gallery (D1.5, D1.8).\\
 7 & Scalable coupling algorithms framework & RUB & M17 & M17 & Coupling classes in \dealii and tutorial (D1.7).\\
 8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in life\textsuperscript{x} (D2.3).\\
-9 & Brain simulator established for exascale computing & FAU & M17 & M17 & ExaBrain in the project repository (D2.3).\\
+9 & Brain simulator established for exascale computing & FAU & M17 & M17 & \texttt{ExaBrain} in the project repository (D2.3).\\
 10 & Multiscale coupled liver model & FVB-WIAS & M17 & M17 & Coupled tissue and vessel model (D2.3).\\
 11 & First version of the platform & EXACT LAB & M17 & M17 & Deployed and tested with two applications (D2.3, D2.7).\\
 12 & Polygonal multigrid module & SISSA & M22 & M22 & Multigrid in \texttt{polyDEAL} (D1.8).\\
