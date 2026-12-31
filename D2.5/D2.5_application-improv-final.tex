@@ -27,9 +27,9 @@
 \begin{deliverableTable}
     \tableEntry{Deliverable title}{Final report on applications improvements}
     \tableEntry{Deliverable number}{D2.5}
-    \tableEntry{Deliverable version}{[Version number]}
+    \tableEntry{Deliverable version}{1.0}
     \tableEntry{Date of delivery}{31.12.2026}
-    \tableEntry{Actual date of delivery}{[Actual date]}
+    \tableEntry{Actual date of delivery}{31.12.2026}
     \tableEntry{Nature of deliverable}{Report}
     \tableEntry{Dissemination level}{Public}
     \tableEntry{Work Package}{WP2}
@@ -63,14 +63,14 @@
     \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
     \addVersion{0.2}{23.12.2026}{All partners}{Partners' contribution}
     \addVersion{0.3}{27.12.2026}{Ivan Prusak}{Consolidate partners' contribution}
-    \addVersion{0.4}{30.12.2026}{Luca Heltai}{Updated multi-organ coupling section (UNIPI)}
+    \addVersion{0.4}{30.12.2026}{Luca Heltai}{Updated multi-organ coupling section}
     \addVersion{0.5}{30.12.2026}{Ivan Prusak}{Final consolidation}
-    \addVersion{1.0}{[Date]}{[Author name]}{Final version}
+    \addVersion{1.0}{31.12.2026}{Martin Kronbichler}{Final version}
 \end{documentControl}
 
 \subsection*{{Approval Details}}
-Approved by: [Name] \\
-Approval Date: [Date]
+Approved by: Martin Kronbichler \\
+Approval Date: 31.12.2026
 
 \subsection*{{Distribution List}}
 \begin{itemize}
@@ -133,7 +133,7 @@ coupling of the applications, the platform and the conclusion:
 
 This section reports on the progress of the lung application. Section~\ref{sec:tum-lung-micro} describes the microstructural simulations of the alveoli carried out by TUM with the CPU-based solver \texttt{ExaDG}, and Section~\ref{sec:rub-lung-gpu} the port of this solver to GPUs, which RUB carried out together with TUM.
 
-\subsection{Microstructural simulations of the alveoli (TUM)}
+\subsection{Microstructural simulations of the alveoli}
 \label{sec:tum-lung-micro}
 
 In this reporting period, we primarily set up and ran simulations on real and synthetic representative alveolar geometries. The real geometry is based on that proposed by \citet{rausch2011local}, obtained using synchrotron-based X-ray tomographic microscopy of rat lungs. We smoothed their mesh by solving a Laplace problem on the boundary to increase the robustness of our simulations. This mesh is shown in Figure~\ref{fig:PictureTUM1}.
@@ -154,7 +154,7 @@ The synthetic representative geometries we generated and used are based on tetra
       \label{fig:PictureTUM2}
 \end{figure}
 
-In earlier reporting periods, we extended the structural solver in \texttt{ExaDG} with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
+In earlier reporting periods, we extended the structural solver in \texttt{ExaDG} with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows down computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
 
 \begin{figure}[h!]
       \centering
