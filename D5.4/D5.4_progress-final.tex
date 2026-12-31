@@ -177,11 +177,11 @@ The \texttt{PSCToolkit} wrappers mirror the \texttt{PETSc} and \texttt{Trilinos}
 \achieved & D1.6, D1.7, D1.10\\
 O6 User interface &
 An exascale digital twin can be created via a low-code graphical user interface &
-The \texttt{Coral} platform builds and runs the \emph{Virtual Human}, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. \confirm{The runs test execution and coupling, not parallel performance.} &
+The \texttt{dealii-X} platform builds and runs the \emph{Virtual Human}, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. \confirm{The runs test execution and coupling, not parallel performance.} &
 \achieved & D2.5, D2.7\\
 O7 User and developer base &
 New users and new developers employ and/or begin developement of the created modules &
-The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public seminar series of five sessions. The last session, the webinar ``Building a Virtual Human with dealii-X: Connecting Models Across Organs and Scales'', was organised by the VPH Institute on 21 December 2026 and had 75 attendees. A project video on the project website presents the project to a general audience. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). \confirm{users or publications outside the consortium? virtual human paper? other planned ``experience'' papers?} & \partially & D4.6, D4.7\\
+The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public seminar series of five sessions. The last session, the webinar ``Building a \emph{Virtual Human} with dealii-X: Connecting Models Across Organs and Scales'', was organised by the VPH Institute on 21 December 2026 and had 75 attendees. A project video on the project website presents the project to a general audience. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). \confirm{users or publications outside the consortium? \emph{Virtual Human} paper? other planned ``experience'' papers?} & \partially & D4.6, D4.7\\
 \end{longtable}
 }
 
@@ -235,23 +235,25 @@ WP1.5.4 M19--M22 & GPU integration of \texttt{MUMPS} & Factorization on four GPU
 WP1.5.5 M23--M27 & Coarse problem solvers using \texttt{MUMPS} & \texttt{MUMPS} is available as coarse solver; results inside geometric multigrid are not documented. & \open & D1.6\\
 \end{tasktable}
 
+\newpage
+
 \section{{WP2: dealii-X lighthouse applications for digital twins of the human body}}
 \label{sec:wp2}
 
 WP2 developed the organ simulators and the low-code platform. The main results are the following.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
     \item Lungs: a matrix-free GPU solver for alveolar mechanics with a surfactant model, preconditioned by polynomial multigrid, run with 2.31 billion unknowns on 32 GPUs.
-    \item Heart: matrix-free electromechanics and poromechanics in life\textsuperscript{x}, with runs of about 460 million unknowns.
+    \item Heart: matrix-free electromechanics and poromechanics in \texttt{life$^x$}, with runs of about 460 million unknowns.
     \item Brain: full-brain simulations at MRI resolution (24.3 million unknowns) and inverse parameter identification.
     \item Liver: a patient-specific model that couples the tissue with the arterial, portal and venous networks.
-    \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with in vitro data.
-    \item Platform: the low-code platform \texttt{Coral}, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
+    \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with \emph{in vitro} data.
+    \item \texttt{dealii-X} platform: the low-code platform \texttt{Coral}, which builds and runs the \emph{Virtual Human}, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
 \end{itemize}
 Table~\ref{tab:interop} shows which building blocks of WP1 each application uses at the end of the project.
 
 \begin{table}[H]
 \centering
-\caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used.}\label{tab:interop}
+\caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used. \confirm{Martin, please check this.}}\label{tab:interop}
 \medskip
 \footnotesize
 \renewcommand{\arraystretch}{1.3}
@@ -261,7 +263,7 @@ Table~\ref{tab:interop} shows which building blocks of WP1 each application uses
 \toprule
  & \multicolumn{2}{c}{\textbf{WP1.1}} & \multicolumn{2}{c}{\textbf{WP1.2}} & \textbf{WP1.3} & \textbf{WP1.4} & \textbf{WP1.5} & \textbf{WP2.6}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
-\textbf{Application} & Matrix-free, multi\-grid & GPU kernels & Distri\-buted meshes, \texttt{Gmsh} & Coupling, block precond. & Poly\-gonal multi\-grid & PSC\-Toolkit & \texttt{MUMPS} & \texttt{Coral} plat\-form\\
+\textbf{Application} & Matrix-free, multi\-grid & GPU kernels & Distri\-buted meshes, \texttt{Gmsh} & Coupling, block precond. & Poly\-gonal multi\-grid & PSC\-Toolkit & \texttt{MUMPS} & \texttt{dealii-X} plat\-form\\
 \midrule
 WP2.1 Lungs & $\bullet$ & $\bullet$ & -- & -- & -- & -- & -- & $\bullet$\\
 WP2.2 Heart & $\bullet$ & -- & $\circ$ & -- & $\circ$ & $\circ$ & $\circ$ & $\bullet$\\
@@ -278,20 +280,21 @@ Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier
 \multicolumn{5}{@{}l}{\textbf{WP2.1 Lungs: exascale simulations of the respiratory system (TUM)}}\\
 WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model and polynomial multigrid reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \mainly & D2.4, D2.5\\
 WP2.1.2 M7--M11 & Scalable geometry description in \texttt{ExaDG} & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \mainly & D2.5\\
-WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the Virtual Human (one-way). & \partially & D2.5\\
-WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 GPUs; eight breathing cycles on the real geometry. The scaling study on EuroHPC systems was postponed. & \mainly & D2.5\\
-WP2.1.5 M23--M27 & Extension to related applications in the human body & Not documented in the deliverables. & \open & --\\
+WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the \emph{Virtual Human} (one-way coupling). & \partially & D2.5\\
+WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 A100 GPUs; eight breathing cycles on the realistic geometry. The scaling study on EuroHPC systems was postponed. & \mainly & D2.5\\
+WP2.1.5 M23--M27 & Extension to related applications in the human body & Not documented in the deliverables. \confirm{Martin, please check this.} & \open & --\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.2 Heart: exascale simulations in cardiac computational medicine (POLIMI)}}\\
-WP2.2.1 M1--M6 & High-order finite elements in life\textsuperscript{x} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
+WP2.2.1 M1--M6 & High-order finite elements in \texttt{life$^x$} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
 WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and \texttt{PSCToolkit} support remain open. & \mainly & D2.2, D2.5\\
 WP2.2.3 M12--M17 & Matrix-free GPU-based solvers and preconditioners & Matrix-free solvers for all physics; the mechanics solver is 8 to 14 times faster than the matrix-based one. The GPU part was not completed. & \partially & D2.5\\
 WP2.2.4 M18--M22 & \texttt{Gmsh} integration for automatic remeshing & \texttt{Gmsh} partitioning of cardiac meshes. Automatic remeshing and solution transfer are not integrated. & \partially & D2.5\\
 WP2.2.5 M22--M27 & Multiphysics integration & Matrix-free electromechanics coupled with a circulation model (left ventricle), 76 to 460 million unknowns. Full heartbeats at this size remain open. & \partially & D2.5\\
-WP2.2.6 M23--M27 & Multiscale models at tissue and cell scale & Four-chamber simulations in normal and hypertensive conditions drive a cardiomyocyte model (one-way). & \partially & D2.5\\
+WP2.2.6 M23--M27 & Multiscale models at tissue and cell scale & Four-chamber simulations in normal and hypertensive conditions drive a cardiomyocyte model (one-way coupling).  & \partially & D2.5\\ 
+\newpage
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.3 Brain: exascale simulations of brain tissue mechanics (FAU)}}\\
-WP2.3.1 M1--M6 & Performance optimization of the solver & Run time of the benchmark reduced from 2059\,s to less than 283\,s on one node. A GPU port was not pursued, because memory of the linear solver is the bottleneck. & \achieved & D2.5\\
+WP2.3.1 M1--M6 & Performance optimization of the solver & Run time of the benchmark reduced from 2059\,s to less than 283\,s on one node. A GPU port was not pursued, because memory of the linear solver was identified as the main bottleneck. & \achieved & D2.5\\
 WP2.3.2 M7--M11 & Scalable geometry description & MRI-based full-brain meshes with nine anatomical regions (901\,384 elements). & \achieved & D2.3, D2.5\\
 WP2.3.3 M12--M17 & Nonlinear and optimization routines & Robust Newton solver with adaptive time stepping and reuse of the factorization: 58 factorizations for 523 linear solves. & \achieved & D2.5\\
 WP2.3.4 M17--M22 & Inverse parameter identification & A second measured quantity raises the recovery of the correct parameters from 12.5\% to 81.3\% of 128 fits. & \achieved & D2.3, D2.4, D2.5\\
@@ -317,19 +320,19 @@ WP2.6.1 M1--M6 & Analysis of workflows and user experience & User workflow analy
 WP2.6.2 M7--M17 & Low-code graphical user interface & Node editor with typed connections, reusable subnetworks and a dashboard editor; six releases. & \achieved & D2.7, D2.5\\
 WP2.6.3 M7--M17 & Meta-scheduler & Runs workflows locally or remotely through SSH and Slurm, in serial or with MPI. & \achieved & D2.7, D2.5\\
 WP2.6.4 M18--M22 & Deployment of the proof of concept & First version deployed and tested with brain and liver applications on an HPC cluster (milestone 11). & \achieved & D2.7\\
-WP2.6.5 M23--M27 & Additional features & Coupled workflows: the Virtual Human links eight models and runs on a workstation, in a container and on an HPC system (milestone 16). & \achieved & D2.5\\
+WP2.6.5 M23--M27 & Additional features & Coupled workflows: the \emph{Virtual Human} links eight models and runs on a workstation, in a container and on an HPC system (milestone 16). & \achieved & D2.5\\
 \end{tasktable}
 
-\subsection{The Virtual Human: coupling the organ models}
+\subsection{The \emph{Virtual Human}: coupling the organ models}
 \label{sec:virtual-human}
 
-In the last five months of the project the partners connected their simulators into one experiment, the Virtual Human. It follows two cardiac loading conditions, one with normal blood pressure and one with severe hypertension, from the heart to distant organs and down to the cell. The experiment answers the objective of the Grant Agreement to perform coupled analysis at different scales (organ, vasculature, cell), and it is the demonstrator of the low-code platform (objective 6).
+In the last five months of the project the partners connected their simulators into one experiment, the \emph{Virtual Human}. It follows two cardiac loading conditions, one with normal blood pressure and one with severe hypertension, from the heart to distant organs and down to the cell. The experiment answers the objective of the Grant Agreement to perform coupled analysis at different scales (organ, vasculature, cell), and it is the demonstrator of the low-code platform (objective 6).
 
 The heart simulation of POLIMI is the source. A one-dimensional model of the systemic circulation with 9086 vessel segments (UNIPI) distributes the aortic flow to the organs. Table~\ref{tab:vh} lists the eight models and what each receives.
 
 \begin{table}[!htb]
 \centering
-\caption{The eight models of the Virtual Human and the data they exchange.}\label{tab:vh}
+\caption{The eight models of the \emph{Virtual Human} and the data they exchange.}\label{tab:vh}
 \medskip
 \footnotesize
 \renewcommand{\arraystretch}{1.2}
@@ -337,7 +340,7 @@ The heart simulation of POLIMI is the source. A one-dimensional model of the sys
 \toprule
 \textbf{Model} & \textbf{Code} & \textbf{Receives} & \textbf{Partner}\\
 \midrule
-Heart, four chambers & life\textsuperscript{x} & -- (source of flows, pressures and tissue motion) & POLIMI\\
+Heart, four chambers & \texttt{life$^x$} & -- (source of flows, pressures and tissue motion) & POLIMI\\
 Systemic circulation & \texttt{MetricFlowX} & Aortic flow of the heart & UNIPI\\
 Liver & \texttt{ImmersX}, \texttt{MetricFlowX} & Hepatic arterial flow and caval pressure & UNIPI, FVB-WIAS\\
 Whole brain & \texttt{ImmersX}, \texttt{MetricFlowX} & Flow in the middle cerebral artery and jugular pressure & UNIPI\\
@@ -351,14 +354,14 @@ Cardiomyocyte & \dealii cell model & Displacement of the heart tissue & UNIBS\\
 
 The main results are the following.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
-    \item The models of seven partners, written in seven codes, run as one workflow in the \texttt{Coral} platform: a master graph with eight linked workflows (158 nodes) that a user starts from a dashboard.
+    \item The models of seven partners, written in seven codes, run as one workflow in the \texttt{dealii-X} platform: a master graph with eight linked workflows (158 nodes) that a user starts from a dashboard.
     \item The circulation model was calibrated to the heart recordings: the mean arterial pressures are 86.1 and 104.3\,mmHg against targets of 86.2 and 104.8\,mmHg.
     \item The transfers between the models were verified, for example the deformation passed from the whole lung to the alveolus agrees within $2.4\times10^{-11}$.
     \item The workflow was executed on a workstation, in a container and on an HPC system; the detailed liver and whole-brain runs use about 0.5 and 0.8 million unknowns on 32 processes.
     \item The workflow, the data and tutorials to reproduce it are public in the project repository.
 \end{itemize}
 
-The limits are stated in D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size; they are not a scaling study. The Virtual Human is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project.
+The limits are stated in D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size. The \emph{Virtual Human} is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project.
 
 \section{{WP3: Co-design, technology exploitation and energy efficiency}}
 \label{sec:wp3}
@@ -383,7 +386,7 @@ Table~\ref{tab:wp4} lists the six tasks. The details are in D4.6 for communicati
 WP4.1 M1--M6 & Data management plan & Data management plan delivered and applied. & \achieved & D4.3\\
 WP4.2 M1--M27 & Communication and dissemination strategy, branding and tools & 158 communication units against a target of 120; website with about 1800 active users; 445 LinkedIn followers; newsletter with 46 subscribers. The share of result-oriented communication in the second year was 40\% against a target of 50\%. & \achieved & D4.1, D4.5, D4.6\\
 WP4.3 M11--M27 & Dissemination activities & Presence at WCCM--ECCOMAS, SIAM PP, ISC, HiPEAC and VPH2026; Research School in Trieste; public webinar series; final webinar with 75 attendees. 18 journal articles and 15 preprints (Section~\ref{sec:publications}). & \achieved & D4.6\\
-WP4.4 M1--M27 & Stakeholder outreach and alignment with EU initiatives & Alignment with CASTIEL2, other Centres of Excellence and the Virtual Human Twin initiative. The intermediate review asked for stronger stakeholder engagement. \confirm{outcome of the engagement activities} & \partially & D4.6\\
+WP4.4 M1--M27 & Stakeholder outreach and alignment with EU initiatives & Alignment with CASTIEL2, other Centres of Excellence and the \emph{Virtual Human} Twin initiative. The intermediate review asked for stronger stakeholder engagement. \confirm{outcome of the engagement activities} & \partially & D4.6\\
 WP4.5 M6--M27 & Exploitation & Register of exploitable results; the core results are released as open source in \dealii. & \achieved & D4.4, D4.7\\
 WP4.6 M22--M27 & Sustainability & Maintenance through the \dealii community; transfer routes for the direct solver and the low-code platform. & \achieved & D4.7\\
 \end{tasktable}
@@ -424,7 +427,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item Coupling operators for non-matching, independently distributed meshes, and the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
     \item \texttt{MetricFlowX}, an implicit solver for one-dimensional blood flow in vascular networks, and \texttt{ImmersX} for immersed mixed-dimensional problems [D1.9, D1.10].
     \item Augmented Lagrangian and block low-rank preconditioners for coupled problems with up to 10.2 million unknowns [D1.4, D1.10].
-    \item The Virtual Human: one workflow that couples the heart, circulation, liver, brain, lung and cell models [D2.5].
+    \item The \emph{Virtual Human}: one workflow that couples the heart, circulation, liver, brain, lung and cell models [D2.5].
 \end{itemize}
 
 \partner{UNIBS -- Universit\`a degli Studi di Brescia}{Lead of WP2.5}
@@ -479,10 +482,10 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 
 \partner{POLIMI -- Politecnico di Milano}{Lead of WP2.2}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Matrix-free solvers in life\textsuperscript{x} for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
+    \item Matrix-free solvers in \texttt{life$^x$} for electrophysiology, mechanics, electromechanics and poromechanics, with elements up to degree 4 [D2.2--D2.5].
     \item Polynomial multigrid for cardiac mechanics, 8 to 14 times faster than the matrix-based solver [D2.5].
     \item Electromechanics coupled with a circulation model, with up to about 460 million unknowns (milestone 8) [D2.3, D2.5].
-    \item Four-chamber simulations in normal and hypertensive conditions that drive the organ and cell models of the Virtual Human [D2.5].
+    \item Four-chamber simulations in normal and hypertensive conditions that drive the organ and cell models of the \emph{Virtual Human} [D2.5].
 \end{itemize}
 
 \partner{FAU -- Friedrich-Alexander-Universit\"at Erlangen-N\"urnberg}{Lead of WP2.3}
@@ -503,9 +506,9 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 \partner{EXACT LAB and Dualistic}{Lead of WP2.6; Dualistic is an affiliated entity of EXACT LAB}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
     \item Analysis of the user workflows and design of the platform [D2.6, D2.7].
-    \item \texttt{Coral}, a low-code platform with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
+    \item \texttt{dealii-X} platform, a low-code \texttt{Coral} interface with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
     \item Execution backend that runs workflows locally, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
-    \item The Virtual Human workflow of eight coupled models, built and run in the platform [D2.5].
+    \item The \emph{Virtual Human} workflow of eight coupled models, built and run in the platform [D2.5].
 \end{itemize}
 
 \partner{VPH Institute}{Lead of WP4}
@@ -513,7 +516,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item Communication and dissemination plan, visual identity, website and social media channels (milestone 1) [D4.1, D4.2].
     \item 158 communication units against a target of 120; about 1800 website users, 445 LinkedIn followers and a quarterly newsletter [D4.5, D4.6].
     \item Booth at the VPH2026 conference, the final project webinar with 75 attendees and the video episode ``Code \& Cure'' [D4.6].
-    \item Link to the in silico medicine community and the Virtual Human Twin initiative [D4.6].
+    \item Link to the in silico medicine community and the \emph{Virtual Human} Twin initiative [D4.6].
 \end{itemize}
 
 \section{{Publications}}
@@ -539,7 +542,7 @@ This section lists the scientific publications of the project that are named in 
 \item R.~Schussnig, N.~Fehn, P.~Munch and M.~Kronbichler. Matrix-free higher-order finite element methods for hyperelasticity. \emph{Computer Methods in Applied Mechanics and Engineering} 435 (2025), 117600. \pubdoi{10.1016/j.cma.2024.117600}
 \item I.~Prusak, E.~M.~Soydan, I.~Pribec and M.~Kronbichler. Mixed-precision GPU algorithms for efficient turbulent flow simulations with Raviart--Thomas finite elements. \emph{ACM Transactions on Mathematical Software} (2026). \pubdoi{10.1145/3860898}
 \item I.~Weber, M.~Kronbichler and G.~Kreiss. A novel implementation of Hermite finite element methods in the deal.II library. \emph{ACM Transactions on Mathematical Software} 52(1) (2026), article 7. \pubdoi{10.1145/3797876}
-\item M.~Bucelli. The life\textsuperscript{x} library version 2.0. \emph{ACM Transactions on Mathematical Software} 51(4) (2025). \pubdoi{10.1145/3748817}
+\item M.~Bucelli. The \texttt{life$^x$} library version 2.0. \emph{ACM Transactions on Mathematical Software} 51(4) (2025). \pubdoi{10.1145/3748817}
 \item M.~Bucelli and L.~Dede'. Coupling models of resistive valves to muscle mechanics in cardiac fluid--structure interaction simulations. \emph{International Journal for Numerical Methods in Biomedical Engineering} 41(12) (2025). \pubdoi{10.1002/cnm.70119}
 \item I.~Fumagalli, L.~Dede' and A.~Quarteroni. A reduced 3D-0D fluid--structure interaction model of the aortic valve that includes leaflet curvature. \emph{Biomechanics and Modeling in Mechanobiology} 24 (2025), 1169--1189. \pubdoi{10.1007/s10237-025-01960-9}
 \item I.~Radi\v{s}i\'c, F.~Regazzoni, M.~Bucelli, S.~Pagani, L.~Dede' and A.~Quarteroni. Influence of cellular mechano-calcium feedback in numerical models of cardiac electromechanics. \emph{Computer Methods in Applied Mechanics and Engineering} 445 (2025), 118172. \pubdoi{10.1016/j.cma.2025.118172}
@@ -642,7 +645,7 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 5 & Exascale-ready \texttt{Gmsh} API extension & UNIPI & M11 & \confirm{date} & Merged in \dealii (D1.1, D1.10).\\
 6 & Parallel polygonal discretization module & SISSA & M14 & M14 & \texttt{polyDEAL} and \dealii code gallery (D1.5, D1.8).\\
 7 & Scalable coupling algorithms framework & RUB & M17 & M17 & Coupling classes in \dealii and tutorial (D1.7).\\
-8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in life\textsuperscript{x} (D2.3).\\
+8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in \texttt{life$^x$} (D2.3).\\
 9 & Brain simulator established for exascale computing & FAU & M17 & M17 & \texttt{ExaBrain} in the project repository (D2.3).\\
 10 & Multiscale coupled liver model & FVB-WIAS & M17 & M17 & Coupled tissue and vessel model (D2.3).\\
 11 & First version of the platform & EXACT LAB & M17 & M17 & Deployed and tested with two applications (D2.3, D2.7).\\
@@ -650,7 +653,7 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 13 & Upscale digital twins to pre-exascale environments & TUM & M22 & 31.07.2026 & Large-scale runs of the brain and cardiac simulators (D2.4, D2.5).\\
 14 & Workflow for full brain simulations & FAU & M27 & 30.12.2026 & Workflow with verification and validation (D2.5).\\
 15 & Verification and validation in mechanobiology & UNIBS & M27 & 30.12.2026 & Manufactured solutions and comparison with in vitro data (D2.5).\\
-16 & Final deployment of the improved platform & EXACT LAB & M27 & 30.12.2026 & Virtual Human workflow delivered and tested on an HPC system (D2.5).\\
+16 & Final deployment of the improved platform & EXACT LAB & M27 & 30.12.2026 & \emph{Virtual Human} workflow delivered and tested on an HPC system (D2.5).\\
 \end{longtable}
 }
 
@@ -743,7 +746,7 @@ Table~\ref{tab:risks} lists the eight critical risks of the Grant Agreement and 
 4 & Insufficient user adoption of the toolkit (WP1) & No & The results are part of \dealii releases, tutorials and the code gallery; training at the Research School and the workshop.\\
 5 & Technical incompatibilities with existing applications (WP1) & No & The interfaces follow the existing wrappers; applications changed solvers without structural changes.\\
 6 & Complexity of the problem overwhelms modelling and implementation (WP2) & In part & Several application tasks were delivered in part (Section~\ref{sec:wp2}). The lung work was focused on alveolar mechanics, and the GPU ports of the heart and brain solvers were not completed.\\
-7 & Interdisciplinary complexity jeopardizes the interaction between units (WP2) & No & The Virtual Human links the heart, circulation, liver, brain, lung and cell models of seven partners in one workflow.\\
+7 & Interdisciplinary complexity jeopardizes the interaction between units (WP2) & No & The \emph{Virtual Human} links the heart, circulation, liver, brain, lung and cell models of seven partners in one workflow.\\
 8 & Loss of a partner or beneficiary & No & No partner left the consortium. \confirm{to confirm}\\
 \end{longtable}
 }
