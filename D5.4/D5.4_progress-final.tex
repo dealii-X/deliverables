@@ -207,6 +207,7 @@ WP1.1.2 M7--M11 & High-performance interface for matrix assembly & The main effo
 WP1.1.3 M12--M17 & Scalable coupling algorithms & Coupling on independently distributed meshes with penalties and distributed Lagrange multipliers (milestone 7). Two pull requests to \dealii are still under review. The tuning of the mixed-dimensional assembly and of the partitioning was measured on up to a few hundred CPU cores. & \mainly & D1.7, D1.10\\
 WP1.1.4 M18--M25 & Performance tuning of solvers on node level & Performance model and tuning of the operators (74\% of the memory bandwidth); mixed-precision multigrid, 12.6 times faster on GPUs than on 288 CPU cores of the Grace-Hopper superchip. Tuning of the CPU flow solver reduced the run time of large turbulence simulations by more than a factor of four since the end of 2025 by mixed-precisoin algorithms, improved multigrid algorithms and better data locality. & \achieved & D1.10, D3.4\\
 WP1.1.5 M19--M27 & Scalability of single-physics solvers to large node counts & 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs; weak-scaling efficiency 89\% on 4096 GPUs. Strong scaling is limited by the coarse levels. & \achieved & D1.10\\
+\newpage
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.2 Improvement of pre-exascale modules of the \dealii library (UNIPI)}}\\
 WP1.2.1 M1--M6 & Extension of the \texttt{Gmsh} API & Fully distributed triangulations are built directly from \texttt{Gmsh} partitions; merged in \dealii in September 2025 (milestone 5). & \achieved & D1.1, D1.10\\
@@ -287,38 +288,38 @@ WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & 
 WP2.1.2 M7--M11 & Scalable geometry description in \texttt{ExaDG} & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial, albeit the infrastructure in \dealii was enhanced by lower setup times and memory usage. & \mainly & D2.5\\
 WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the \emph{Virtual Human} (one-way coupling). & \partially & D2.5\\
 WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 A100 GPUs; eight breathing cycles on the realistic geometry. The scaling study on EuroHPC systems was postponed due to limited system availability. & \mainly & D2.5\\
-WP2.1.5 M23--M27 & Extension to related applications in the human body & Contributions to matrix-free methods and multigrid solver ingredients are available as components of the \dealii library. For example, the progress of the heart models in WP2.2 relied one several developments made in the initial project phase. The GPU kernels were not used yet, since additional performance tuning and method development within the alveolar model was prioritized higher in the last project months. & \partially & --\\
+WP2.1.5 M23--M27 & Extension to related applications in the human body & Contributions to matrix-free methods and multigrid solver ingredients are available as components of the \dealii library. For example, the progress of the heart models in WP2.2 relied one several developments made in the initial project phase. The GPU kernels were not used yet, since additional performance tuning and method development within the alveolar model was prioritized higher in the last project months, following the change of scope described for the first reporting period. & \partially & --\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.2 Heart: exascale simulations in cardiac computational medicine (POLIMI)}}\\
 WP2.2.1 M1--M6 & High-order finite elements in \texttt{life$^x$} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
-WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and \texttt{PSCToolkit} support remain open. & \mainly & D2.2, D2.5\\
+WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and \texttt{PSCToolkit} components were not specifically tested. & \mainly & D2.2, D2.5\\
 WP2.2.3 M12--M17 & Matrix-free GPU-based solvers and preconditioners & Matrix-free solvers for all physics; the mechanics solver is 8 to 14 times faster than the matrix-based one. The GPU part was not completed. & \partially & D2.5\\
-WP2.2.4 M18--M22 & \texttt{Gmsh} integration for automatic remeshing & \texttt{Gmsh} partitioning of cardiac meshes. Automatic remeshing and solution transfer are not integrated. & \partially & D2.5\\
+WP2.2.4 M18--M22 & \texttt{Gmsh} integration for automatic remeshing & \texttt{Gmsh} partitioning of cardiac meshes delivered. Automatic remeshing and solution transfer are not integrated. & \partially & D2.5\\
 WP2.2.5 M22--M27 & Multiphysics integration & Matrix-free electromechanics coupled with a circulation model (left ventricle), 76 to 460 million unknowns. Full heartbeats at this size remain open. & \partially & D2.5\\
 WP2.2.6 M23--M27 & Multiscale models at tissue and cell scale & Four-chamber simulations in normal and hypertensive conditions drive a cardiomyocyte model (one-way coupling).  & \partially & D2.5\\ 
-\newpage
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.3 Brain: exascale simulations of brain tissue mechanics (FAU)}}\\
-WP2.3.1 M1--M6 & Performance optimization of the solver & Run time of the benchmark reduced from 2059\,s to less than 283\,s on one node. A GPU port was not pursued, because memory of the linear solver was identified as the main bottleneck. & \achieved & D2.5\\
+WP2.3.1 M1--M6 & Performance optimization of the solver & Run time of the benchmark reduced from 2059\,s to less than 283\,s on one node. A GPU port was not pursued, because memory consumption of the linear solver was identified as the main bottleneck. & \achieved & D2.5\\
 WP2.3.2 M7--M11 & Scalable geometry description & MRI-based full-brain meshes with nine anatomical regions (901\,384 elements). & \achieved & D2.3, D2.5\\
 WP2.3.3 M12--M17 & Nonlinear and optimization routines & Robust Newton solver with adaptive time stepping and reuse of the factorization: 58 factorizations for 523 linear solves. & \achieved & D2.5\\
 WP2.3.4 M17--M22 & Inverse parameter identification & A second measured quantity raises the recovery of the correct parameters from 12.5\% to 81.3\% of 128 fits. & \achieved & D2.3, D2.4, D2.5\\
 WP2.3.5 M22--M27 & High-fidelity full-scale human brain simulation & Full brain at MRI resolution, 24.3 million unknowns, in 8.8 hours on 8 nodes (milestone 14). & \achieved & D2.5\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.4 Liver: development of a digital twin for the human liver (FVB-WIAS)}}\\
-WP2.4.1 M1--M9 & Numerical modelling of the liver & Mixed-dimensional model that couples an elastic tissue with one-dimensional vessels, with a proof of well-posedness. The tissue model is linear elastic. & \mainly & D2.2, D2.5\\
+WP2.4.1 M1--M9 & Numerical modelling of the liver & Mixed-dimensional model that couples an elastic tissue with one-dimensional vessels, with a proof of well-posedness. The tissue model is linear elastic. & \achieved & D2.2, D2.5\\
 WP2.4.2 M4--M9 & Realistic 3D geometrical models & Patient-specific geometry with arterial, portal and venous networks completed by constrained constructive optimization. & \achieved & D2.4, D2.5\\
 WP2.4.3 M10--M17 & Coupling with vasculature and cellular structures & Two-way coupling of tissue mechanics and blood flow in large networks (milestone 10). The coupling with cell models was not delivered. & \mainly & D2.3, D2.5\\
 WP2.4.4 M17--M22 & Upscaling to pre-exascale & Coupled problem with 10.2 million unknowns on 112 processes. A scaling study on a pre-exascale system was not made. & \partially & D1.10, D2.5\\
 WP2.4.5 M22--M27 & Liver simulator prototype & Prototype with patient-specific geometry and cardiac-driven inflow for a normal and a hypertensive scenario. Validation with clinical data remains open. & \partially & D2.5\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.5 Mechanobiology: development of a digital twin for cellular interactions (UNIBS)}}\\
-WP2.5.1 M1--M18 & Numerical modelling of cell mechanobiology & Cell model that couples large-strain contact mechanics with receptor transport on the membrane (one-way). & \mainly & D2.4, D2.5\\
-WP2.5.2 M7--M22 & Efficient space-time finite element method & A two-scale time integration with adaptive refinement is used instead; a space-time method was not delivered. & \open & D2.5\\
-WP2.5.3 M1--M22 & Coupling of cell advection with fluid flow & Not documented in the deliverables. & \open & --\\
-WP2.5.4 M17--M22 & Upscaling to pre-exascale & Run time reduced by 67.7\% (from 3.9 to 1.25 days on 4 processes). Large-scale runs were not made. & \partially & D2.5\\
+WP2.5.1 M1--M18 & Numerical modelling of cell mechanobiology & Cell model that couples large-strain contact mechanics with receptor transport on the membrane (one-way). & \achieved & D2.4, D2.5\\
+WP2.5.2 M7--M22 & Efficient space-time finite element method & A two-scale time integration with adaptive refinement is used instead, following a change in the focus away from the original space-time plans. & \partially & D2.5\\
+WP2.5.3 M1--M22 & Coupling of cell advection with fluid flow & The activities were refocused on a Lerche--Cahn governing equations and integration of psychological data for WP2.5.1 and additional improvements of WP2.5.4 and WP2.5.5. & Replaced. & --\\
+WP2.5.4 M17--M22 & Upscaling to pre-exascale & Run time reduced by 67.7\% (from 3.9 to 1.25 days on 4 processes). Large-scale runs prepared but not executed. & \partially & D2.5\\
 WP2.5.5 M12--M27 & Verification and validation & Verification with manufactured solutions; agreement with in vitro measurements over 30 minutes (milestone 15). & \achieved & D2.5\\
-WP2.5.6 M1--M27 & Integration with the organ digital twins & The cell model runs on a cardiomyocyte deformed by the four-chamber heart simulation. Links to brain and liver were not delivered. & \partially & D2.5\\
+WP2.5.6 M1--M27 & Integration with the organ digital twins & The cell model runs on a cardiomyocyte deformed by the four-chamber heart simulation and from lung alveolar tissue instead of liver tissue. Links to brain started but not finalized. & \partially & D2.5\\
+\newpage
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.6 Low-code platform for human organ digital twin creation (EXACT LAB)}}\\
 WP2.6.1 M1--M6 & Analysis of workflows and user experience & User workflow analysed and platform requirements derived. & \achieved & D2.6\\
@@ -331,7 +332,7 @@ WP2.6.5 M23--M27 & Additional features & Coupled workflows: the \emph{Virtual Hu
 \subsection{The \emph{Virtual Human}: coupling the organ models}
 \label{sec:virtual-human}
 
-In the last five months of the project the partners connected their simulators into one experiment, the \emph{Virtual Human}. It follows two cardiac loading conditions, one with normal blood pressure and one with severe hypertension, from the heart to distant organs and down to the cell. The experiment answers the objective of the Grant Agreement to perform coupled analysis at different scales (organ, vasculature, cell), and it is the demonstrator of the low-code platform (objective 6).
+In the last five months of the project the partners connected their simulators into one experiment, the \emph{Virtual Human}. It follows two cardiac loading conditions, one with normal blood pressure and one with severe hypertension, from the heart to distant organs and down to the cell. The experiment answers the objective of the Grant Agreement to perform coupled analysis at different scales (organ, vasculature, cell), and it is the demonstrator of the low-code platform (objective 6). The integration was made tighter than in the initial plans, such that each of the partners of WP2.1--WP2.5 increased their focus on this joint simulation, explaining some of the only partially achieved objectives reported above.
 
 The heart simulation of POLIMI is the source. A one-dimensional model of the systemic circulation with 9086 vessel segments (UNIPI) distributes the aortic flow to the organs. Table~\ref{tab:vh} lists the eight models and what each receives.
 
@@ -366,7 +367,7 @@ The main results are the following.
     \item The workflow, the data and tutorials to reproduce it are public in the project repository.
 \end{itemize}
 
-The limits are stated in D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size. The \emph{Virtual Human} is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project.
+The limits are stated in the deliverable report D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size. The \emph{Virtual Human} is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project end.
 
 \newpage 
 
@@ -386,22 +387,22 @@ WP3.4 M17--M27 & Energy and performance profiling & Performance analysis workflo
 
 The consortium also took part in joint events with other Centres of Excellence. These were a joint Kokkos workshop in February 2025, the workshop on the readiness of extreme-scaling applications at ISC 2025, the HiDALGO2 clustering event, a minisymposium at SIAM PP 2026 organised together with EoCoE, the panel on the challenges of the Centres of Excellence at HiPEAC 2026, and the EuroHPC JU stand at ISC 2026 (D5.2, D5.3).
 
-The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. In the meantime, the communication cost on the coarse multigrid levels was reduced with the guidance of the POP3 team. The collaboration continues after the project (D1.10).
+The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. In the meantime, the initial interaction with POP3 taught RUB research several important aspects in tuning, which led to significant code improvements with significantly reduced communication cost on the coarse multigrid levels. The collaboration continues after the project as described in the deliverable report D1.10.
 
 \newpage
 
 \section{{WP4: Dissemination, communication and exploitation}}
 \label{sec:wp4}
 
-Table~\ref{tab:wp4} lists the six tasks. The details are in D4.6 for communication and dissemination and in D4.7 for exploitation and sustainability. \confirm{Should we mention here that D4.7 will be delivered in January and mark exploitation here mainly achieved with then making it fully achieved in the technical report for the final report?}
+Table~\ref{tab:wp4} lists the six tasks. The details are in D4.6 for communication and dissemination and in D4.7 for exploitation and sustainability. The deliverable report D4.7 is on track to be delivered in mid January 2027. Hence, the table lists the activities related to D4.7 as partially achieved as of writing this report in December 2026 due to the missing documentation, despite the content being established.
 
 \begin{tasktable}{Tasks of WP4.}{tab:wp4}
 WP4.1 M1--M6 & Data management plan & Data management plan delivered and applied. & \achieved & D4.3\\
 WP4.2 M1--M27 & Communication and dissemination strategy, branding and tools & 158 communication units against a target of 120; website with about 1800 active users; 445 LinkedIn followers; newsletter with 46 subscribers. The share of result-oriented communication in the second year was 40\% against a target of 50\%. & \achieved & D4.1, D4.5, D4.6\\
 WP4.3 M11--M27 & Dissemination activities & Presence at WCCM--ECCOMAS, SIAM PP, ISC and HiPEAC; project booth at the VPH2026 conference in Milan (September 2026). \emph{Digital twins} workshops in Trieste and Garching; public webinar series, with 75 attendees at the final webinar on 21 December 2026. Video on exascale computing in the VPH series \emph{Code \& Cure} (December 2026). 18 journal articles and 15 preprints (Section~\ref{sec:publications}). & \achieved & D4.6\\
-WP4.4 M1--M27 & Stakeholder outreach and alignment with EU initiatives & Alignment with CASTIEL2, other Centres of Excellence and the \emph{Virtual Human Twin} initiative. The intermediate review asked for stronger stakeholder engagement. \confirm{outcome of the engagement activities} & \partially & D4.6\\
-WP4.5 M6--M27 & Exploitation & Register of exploitable results; the core results are released as open source in \dealii. \confirm{to be reported in D4.7}& \achieved & D4.4, D4.7\\
-WP4.6 M22--M27 & Sustainability & Maintenance through the \dealii community; transfer routes for the direct solver and the low-code platform.  \confirm{to be reported in D4.7} & \achieved & D4.7\\
+WP4.4 M1--M27 & Stakeholder outreach and alignment with EU initiatives & Alignment with CASTIEL2, other Centres of Excellence and the \emph{Virtual Human Twin} initiative. The intermediate review asked for stronger stakeholder engagement, an activity started by several partners in dealii-X but not concluded in Dec'26. & \partially & D4.6\\
+WP4.5 M6--M27 & Exploitation & Register of exploitable results; the core results are released as open source in \dealii. & \partially & D4.4, D4.7\\
+WP4.6 M22--M27 & Sustainability & Maintenance through the \dealii community; transfer routes for the direct solver and the low-code platform. & \partially & D4.7\\
 \end{tasktable}
 
 \newpage
@@ -409,7 +410,7 @@ WP4.6 M22--M27 & Sustainability & Maintenance through the \dealii community; tra
 \section{{WP5: Project management}}
 \label{sec:wp5}
 
-Table~\ref{tab:wp5} lists the four tasks.
+Table~\ref{tab:wp5} lists the activities in the four tasks for this work package and their execution.
 
 \begin{tasktable}{Tasks of WP5.}{tab:wp5}
 WP5.1 M1--M27 & Management & Management structure of the handbook D5.1 applied throughout; monthly consortium meetings; all-hands meetings in Trieste (December 2025) and Garching (October 2026). & \achieved & D5.1--D5.3\\
