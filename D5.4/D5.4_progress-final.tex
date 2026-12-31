@@ -159,12 +159,12 @@ Scale to 2x or 4x of the scaling capabilities of \dealii at project start, at 90
 The GPU multigrid solver solves a Poisson problem with 1.07 trillion unknowns in 1.14\,s on 8192 GPUs of JUPITER (2048 nodes), with a weak-scaling efficiency of 89\% on 4096 GPUs. Runs at month 17 reached 512 GPUs, so the scale grew by a factor of 16. On the node level, the benchmark solver (CEED BP5, one A100 GPU) became 28 times faster during the project and reaches a modeled bandwidth of 1380\,GB/s, level with the STREAM benchmark (1400\,GB/s). On the GH200 GPUs of JUPITER the operator reaches 74\% of the measured bandwidth. &
 \achieved & D1.10, D3.4\\
 O2 Software integration &
-New configuration options of the library to support PSCToolkit and MUMPS &
+New configuration options of the library to support \texttt{PSCToolkit} and \texttt{MUMPS} &
 \dealii has the class \texttt{SparseDirectMUMPS} with block low-rank and mixed-precision options (release 9.7) and the namespace \texttt{PSCToolkitWrappers}, enabled at configuration time. &
 \achieved & D1.1, D1.9, D1.10\\
 O3 Exascale adoption &
 The digital twins of human organs use the new exascale modules &
-The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses MUMPS with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses PSCToolkit in production (Table~\ref{tab:interop}). &
+The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses \texttt{MUMPS} with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses \texttt{PSCToolkit} in production (Table~\ref{tab:interop}). &
 \mainly & D2.5\\
 O4 Resolution &
 Lungs, heart and brain simulators achieve a 10x resolution increase &
@@ -172,11 +172,11 @@ Brain: 24.3 million unknowns at MRI resolution, 38 times the benchmark at projec
 \achieved & D2.5\\
 O5 Exascale software framework &
 Existing codes can switch between supported libraries and tools &
-The PSCToolkit wrappers mirror the PETSc and Trilinos wrappers, so that changing the preconditioner needs no structural change of the application; MUMPS replaced SuperLU\_DIST in the brain solver as a drop-in; the same GPU source runs on NVIDIA and AMD accelerators. &
+The \texttt{PSCToolkit} wrappers mirror the PETSc and \texttt{Trilinos} wrappers, so that changing the preconditioner needs no structural change of the application; \texttt{MUMPS} replaced SuperLU\_DIST in the brain solver as a drop-in; the same GPU source runs on NVIDIA and AMD accelerators. &
 \achieved & D1.6, D1.7, D1.10\\
 O6 User interface &
 An exascale digital twin can be created via a low-code graphical user interface &
-The Coral platform builds and runs the Virtual Human, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. The runs test execution and coupling, not parallel performance. &
+The \texttt{Coral} platform builds and runs the Virtual Human, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. The runs test execution and coupling, not parallel performance. &
 \achieved & D2.5, D2.7\\
 O7 User and developer base &
 New users and developers employ or develop the created modules (publications not related to the project) &
@@ -193,9 +193,9 @@ The modules are part of \dealii and its code gallery and are available to all us
 WP1 extended \dealii with the building blocks for exascale simulations. The main results are the following.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
     \item A portable matrix-free GPU infrastructure with a geometric multigrid solver that scales to 8192 GPUs of the exascale system JUPITER (1.07 trillion unknowns).
-    \item Fully distributed meshes read from Gmsh partitions, and coupling operators for non-matching, independently distributed meshes.
-    \item A polygonal discontinuous Galerkin module with automatic agglomeration and multigrid (polyDEAL).
-    \item Interfaces to the European solver libraries PSCToolkit and MUMPS, including block low-rank and mixed-precision factorizations.
+    \item Fully distributed meshes read from \texttt{Gmsh} partitions, and coupling operators for non-matching, independently distributed meshes.
+    \item A polygonal discontinuous Galerkin module with automatic agglomeration and multigrid (\texttt{polyDEAL}).
+    \item Interfaces to the European solver libraries \texttt{PSCToolkit} and \texttt{MUMPS}, including block low-rank and mixed-precision factorizations.
 \end{itemize}
 Table~\ref{tab:wp1} lists the 24 tasks. The details are in D1.10 and, for earlier results, in D1.1 to D1.9.
 
@@ -203,36 +203,36 @@ Table~\ref{tab:wp1} lists the 24 tasks. The details are in D1.10 and, for earlie
 \multicolumn{5}{@{}l}{\textbf{WP1.1 Extending and improving the exascale capabilities of \dealii (RUB)}}\\
 WP1.1.1 M1--M6 & Matrix-free integration for GPUs & One batched kernel design covers degrees 1 to 8 on NVIDIA and AMD GPUs; the Laplace kernel reaches 23.2 billion unknowns per second on one GH200. & \achieved & D1.10, D1.4\\
 WP1.1.2 M7--M11 & High-performance interface for matrix assembly & Effort was moved to the matrix-free GPU algorithms (deviation reported in the first reporting period; milestone 4). The tangent matrix of finite-strain elasticity is assembled on the GPU 138 times faster than on the host; a general interface for several matrix formats in \dealii was not delivered. & \partially & D1.10\\
-WP1.1.3 M12--M17 & Scalable coupling algorithms & Coupling on independently distributed meshes with penalties and distributed Lagrange multipliers (milestone 7). Two pull requests to \dealii are still under review. & \mainly & D1.7, D1.10\\
-WP1.1.4 M18--M25 & Performance tuning of solvers on node level & Performance model and tuning of the operators (74\% of the memory bandwidth); mixed-precision multigrid, 12.6 times faster on GPUs than on 288 CPU cores. & \mainly & D1.10, D3.4\\
+WP1.1.3 M12--M17 & Scalable coupling algorithms & Coupling on independently distributed meshes with penalties and distributed Lagrange multipliers (milestone 7). Two pull requests to \dealii are still under review. The tuning of the mixed-dimensional assembly and of the partitioning was measured on up to a few hundred CPU cores. & \mainly & D1.7, D1.10\\
+WP1.1.4 M18--M25 & Performance tuning of solvers on node level & Performance model and tuning of the operators (74\% of the memory bandwidth); mixed-precision multigrid, 12.6 times faster on GPUs than on 288 CPU cores. Tuning of the CPU flow solver reduced the run time of large turbulence simulations by more than a factor of four since the end of 2025. & \mainly & D1.10, D3.4\\
 WP1.1.5 M19--M27 & Scalability of single-physics solvers to large node counts & 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs; weak-scaling efficiency 89\% on 4096 GPUs. Strong scaling is limited by the coarse levels. & \achieved & D1.10\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.2 Improvement of pre-exascale modules of the \dealii library (UNIPI)}}\\
-WP1.2.1 M1--M6 & Extension of the Gmsh API & Fully distributed triangulations are built directly from Gmsh partitions; merged in \dealii in September 2025 (milestone 5). & \achieved & D1.1, D1.10\\
+WP1.2.1 M1--M6 & Extension of the \texttt{Gmsh} API & Fully distributed triangulations are built directly from \texttt{Gmsh} partitions; merged in \dealii in September 2025 (milestone 5). & \achieved & D1.1, D1.10\\
 WP1.2.2 M7--M11 & Generalized interface for coupling operators & \texttt{FECouplingValues} is in \dealii; coupling by penalties and Lagrange multipliers was demonstrated. Fractional and boundary integral operators were not covered. & \mainly & D1.2, D1.10\\
-WP1.2.3 M12--M16 & Reduced order model capabilities & Geometric reduction with one-dimensional flow on vascular networks (MetricFlowX), validated on a 37-artery benchmark. Snapshot-based reduction was not implemented. & \partially & D1.9, D1.10\\
-WP1.2.4 M17--M22 & Low-rank approximations & Block low-rank factorizations of MUMPS serve as preconditioner for coupled problems (3 iterations against 81, at higher memory cost). Hierarchical matrices were not implemented. & \partially & D1.10\\
+WP1.2.3 M12--M16 & Reduced order model capabilities & Geometric reduction with one-dimensional flow on vascular networks (\texttt{MetricFlowX}), validated on a 37-artery benchmark. Snapshot-based reduction was not implemented. & \partially & D1.9, D1.10\\
+WP1.2.4 M17--M22 & Low-rank approximations & Block low-rank factorizations of \texttt{MUMPS} serve as preconditioner for coupled problems (3 iterations against 81, at higher memory cost). Hierarchical matrices were not implemented. & \partially & D1.10\\
 WP1.2.5 M23--M27 & Block preconditioners for coupling and reduced operators & Augmented Lagrangian block preconditioners solve a coupled liver problem with 10.2 million unknowns on 112 processes. Robustness on imported meshes remains open. & \mainly & D1.4, D1.10\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP1.3 Experimental polygonal discretization module for \dealii (SISSA)}}\\
-WP1.3.1 M1--M11 & Enabling polygonal discretization methods & Discontinuous Galerkin methods on agglomerated meshes in polyDEAL and in the \dealii code gallery; the core framework is submitted to \dealii. & \mainly & D1.5, D1.8, D1.10\\
+WP1.3.1 M1--M11 & Enabling polygonal discretization methods & Discontinuous Galerkin methods on agglomerated meshes in \texttt{polyDEAL} and in the \dealii code gallery; the core framework is submitted to \dealii. & \mainly & D1.5, D1.8, D1.10\\
 WP1.3.2 M7--M14 & Parallelization & Distributed agglomeration and assembly (milestone 6); quadrature-free assembly up to 95 times faster. GPU quadrature was not delivered. & \mainly & D1.8, D1.10\\
 WP1.3.3 M10--M14 & Automatic construction of coarse polygonal grid hierarchies & Nested polygonal hierarchies are built automatically from one fine mesh. & \achieved & D1.8, D1.10\\
 WP1.3.4 M15--M22 & Agglomeration-based geometric multigrid & Multigrid module (milestone 12); over 90\% parallel efficiency up to 2560 processes on a cardiac problem with 23.9 million unknowns. & \achieved & D1.8, D1.10\\
 WP1.3.5 M20--M27 & Polygonal methods as preconditioners for multiphysics & An exploratory Stokes--Darcy example exists; a scalable preconditioner for an application was not demonstrated. & \open & D1.10\\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{WP1.4 Integration of PSCToolkit within \dealii (UNITOV)}}\\
-WP1.4.1 M1--M6 & Integration interface & PSBLAS vectors, matrices and the algebraic multigrid preconditioners of AMG4PSBLAS are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). & \achieved & D1.1, D1.9\\
+\multicolumn{5}{@{}l}{\textbf{WP1.4 Integration of \texttt{PSCToolkit} within \dealii (UNITOV)}}\\
+WP1.4.1 M1--M6 & Integration interface & \texttt{PSBLAS} vectors, matrices and the algebraic multigrid preconditioners of \texttt{AMG4PSBLAS} are in \dealii as \texttt{PSCToolkitWrappers} (milestone 2). & \achieved & D1.1, D1.9\\
 WP1.4.2 M7--M18 & GPU computing & The GPU backends were implemented in the interface; the pull request and measurements are not documented. & \open & D1.9\\
 WP1.4.3 M12--M22 & Integration in existing \dealii applications & Tutorial with algebraic multigrid; constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns). Matrix-free and GPU variants were not delivered. & \partially & D1.6, D1.9\\
-WP1.4.4 M18--M27 & Preconditioners for coupled multiphysics problems & Nested block matrices in PSCToolkit with a \dealii interface, validated on a Stokes problem; the interface awaits the next PSCToolkit release. & \partially & D1.10\\
+WP1.4.4 M18--M27 & Preconditioners for coupled multiphysics problems & Nested block matrices in \texttt{PSCToolkit} with a \dealii interface, validated on a Stokes problem; the interface awaits the next \texttt{PSCToolkit} release. & \partially & D1.10\\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{WP1.5 Integration of MUMPS within \dealii (INPT)}}\\
-WP1.5.1 M1--M6 & Direct integration of MUMPS & \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2); 2 to 3 times faster than the earlier solver in the brain application. & \achieved & D1.1, D1.4\\
-WP1.5.2 M7--M11 & Indirect use of MUMPS via PSCToolkit & MUMPS as coarsest-level solver and as block low-rank smoother inside the algebraic multigrid of PSCToolkit, tested on elasticity. & \mainly & D1.6, D1.10\\
-WP1.5.3 M12--M18 & Approximate computing in MUMPS & Single precision with block low-rank compression reduces the factor size by 85\% and the factorization time by 75\% for a brain problem with 24 million unknowns. & \achieved & D1.9, D1.10\\
-WP1.5.4 M19--M22 & GPU integration of MUMPS & Factorization on four GPUs of one node is 1.6 to 1.8 times faster for brain and heart matrices. Multi-node runs remain open. & \partially & D1.10\\
-WP1.5.5 M23--M27 & Coarse problem solvers using MUMPS & MUMPS is available as coarse solver; results inside geometric multigrid are not documented. & \open & D1.6\\
+\multicolumn{5}{@{}l}{\textbf{WP1.5 Integration of \texttt{MUMPS} within \dealii (INPT)}}\\
+WP1.5.1 M1--M6 & Direct integration of \texttt{MUMPS} & \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2); 2 to 3 times faster than the earlier solver in the brain application. & \achieved & D1.1, D1.4\\
+WP1.5.2 M7--M11 & Indirect use of \texttt{MUMPS} via \texttt{PSCToolkit} & \texttt{MUMPS} as coarsest-level solver and as block low-rank smoother inside the algebraic multigrid of \texttt{PSCToolkit}, tested on elasticity. & \mainly & D1.6, D1.10\\
+WP1.5.3 M12--M18 & Approximate computing in \texttt{MUMPS} & Single precision with block low-rank compression reduces the factor size by 85\% and the factorization time by 75\% for a brain problem with 24 million unknowns. & \achieved & D1.9, D1.10\\
+WP1.5.4 M19--M22 & GPU integration of \texttt{MUMPS} & Factorization on four GPUs of one node is 1.6 to 1.8 times faster for brain and heart matrices. Multi-node runs remain open. & \partially & D1.10\\
+WP1.5.5 M23--M27 & Coarse problem solvers using \texttt{MUMPS} & \texttt{MUMPS} is available as coarse solver; results inside geometric multigrid are not documented. & \open & D1.6\\
 \end{tasktable}
 
 \section{{WP2: dealii-X lighthouse applications for digital twins of the human body}}
@@ -245,7 +245,7 @@ WP2 developed the organ simulators and the low-code platform. The main results a
     \item Brain: full-brain simulations at MRI resolution (24.3 million unknowns) and inverse parameter identification.
     \item Liver: a patient-specific model that couples the tissue with the arterial, portal and venous networks.
     \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with in vitro data.
-    \item Platform: the low-code platform Coral, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
+    \item Platform: the low-code platform \texttt{Coral}, which builds and runs the Virtual Human, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
 \end{itemize}
 Table~\ref{tab:interop} shows which building blocks of WP1 each application uses at the end of the project.
 
@@ -261,7 +261,7 @@ Table~\ref{tab:interop} shows which building blocks of WP1 each application uses
 \toprule
  & \multicolumn{2}{c}{\textbf{WP1.1}} & \multicolumn{2}{c}{\textbf{WP1.2}} & \textbf{WP1.3} & \textbf{WP1.4} & \textbf{WP1.5} & \textbf{WP2.6}\\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-9}
-\textbf{Application} & Matrix-free, multi\-grid & GPU kernels & Distri\-buted meshes, Gmsh & Coupling, block precond. & Poly\-gonal multi\-grid & PSC\-Toolkit & MUMPS & Coral plat\-form\\
+\textbf{Application} & Matrix-free, multi\-grid & GPU kernels & Distri\-buted meshes, \texttt{Gmsh} & Coupling, block precond. & Poly\-gonal multi\-grid & PSC\-Toolkit & \texttt{MUMPS} & \texttt{Coral} plat\-form\\
 \midrule
 WP2.1 Lungs & $\bullet$ & $\bullet$ & -- & -- & -- & -- & -- & $\bullet$\\
 WP2.2 Heart & $\bullet$ & -- & $\circ$ & -- & $\circ$ & $\circ$ & $\circ$ & $\bullet$\\
@@ -277,16 +277,16 @@ Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier
 \begin{tasktable}{Tasks of WP2.}{tab:wp2}
 \multicolumn{5}{@{}l}{\textbf{WP2.1 Lungs: exascale simulations of the respiratory system (TUM)}}\\
 WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model and polynomial multigrid reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \mainly & D2.4, D2.5\\
-WP2.1.2 M7--M11 & Scalable geometry description in ExaDG & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \mainly & D2.5\\
+WP2.1.2 M7--M11 & Scalable geometry description in \texttt{ExaDG} & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \mainly & D2.5\\
 WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the Virtual Human (one-way). & \partially & D2.5\\
 WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 GPUs; eight breathing cycles on the real geometry. The scaling study on EuroHPC systems was postponed. & \mainly & D2.5\\
 WP2.1.5 M23--M27 & Extension to related applications in the human body & Not documented in the deliverables. & \open & --\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.2 Heart: exascale simulations in cardiac computational medicine (POLIMI)}}\\
 WP2.2.1 M1--M6 & High-order finite elements in life\textsuperscript{x} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
-WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and PSCToolkit support remain open. & \mainly & D2.2, D2.5\\
+WP2.2.2 M7--M11 & Optimization of the solver for exascale & 73 to 76\% strong-scaling efficiency from 96 to 768 processes; weak scaling to about 460 million unknowns. Hemodynamics and \texttt{PSCToolkit} support remain open. & \mainly & D2.2, D2.5\\
 WP2.2.3 M12--M17 & Matrix-free GPU-based solvers and preconditioners & Matrix-free solvers for all physics; the mechanics solver is 8 to 14 times faster than the matrix-based one. The GPU part was not completed. & \partially & D2.5\\
-WP2.2.4 M18--M22 & Gmsh integration for automatic remeshing & Gmsh partitioning of cardiac meshes. Automatic remeshing and solution transfer are not integrated. & \partially & D2.5\\
+WP2.2.4 M18--M22 & \texttt{Gmsh} integration for automatic remeshing & \texttt{Gmsh} partitioning of cardiac meshes. Automatic remeshing and solution transfer are not integrated. & \partially & D2.5\\
 WP2.2.5 M22--M27 & Multiphysics integration & Matrix-free electromechanics coupled with a circulation model (left ventricle), 76 to 460 million unknowns. Full heartbeats at this size remain open. & \partially & D2.5\\
 WP2.2.6 M23--M27 & Multiscale models at tissue and cell scale & Four-chamber simulations in normal and hypertensive conditions drive a cardiomyocyte model (one-way). & \partially & D2.5\\
 \midrule
@@ -338,12 +338,12 @@ The heart simulation of POLIMI is the source. A one-dimensional model of the sys
 \textbf{Model} & \textbf{Code} & \textbf{Receives} & \textbf{Partner}\\
 \midrule
 Heart, four chambers & life\textsuperscript{x} & -- (source of flows, pressures and tissue motion) & POLIMI\\
-Systemic circulation & MetricFlowX & Aortic flow of the heart & UNIPI\\
-Liver & ImmersX, MetricFlowX & Hepatic arterial flow and caval pressure & UNIPI, FVB-WIAS\\
-Whole brain & ImmersX, MetricFlowX & Flow in the middle cerebral artery and jugular pressure & UNIPI\\
+Systemic circulation & \texttt{MetricFlowX} & Aortic flow of the heart & UNIPI\\
+Liver & \texttt{ImmersX}, \texttt{MetricFlowX} & Hepatic arterial flow and caval pressure & UNIPI, FVB-WIAS\\
+Whole brain & \texttt{ImmersX}, \texttt{MetricFlowX} & Flow in the middle cerebral artery and jugular pressure & UNIPI\\
 Perivascular brain tissue & ExaBrain & Change of the vessel cross-section & FAU\\
-Whole lung & 4C & Pulmonary pressures of the heart & UNIPI, TUM\\
-Alveolus & ExaDG & Local deformation of the whole-lung model & TUM, RUB\\
+Whole lung & \texttt{4C} & Pulmonary pressures of the heart & UNIPI, TUM\\
+Alveolus & \texttt{ExaDG} & Local deformation of the whole-lung model & TUM, RUB\\
 Cardiomyocyte & \dealii cell model & Displacement of the heart tissue & UNIBS\\
 \bottomrule
 \end{tabular}
@@ -351,7 +351,7 @@ Cardiomyocyte & \dealii cell model & Displacement of the heart tissue & UNIBS\\
 
 The main results are the following.
 \begin{itemize}[left=1em, itemsep=0pt, topsep=0pt]
-    \item The models of seven partners, written in seven codes, run as one workflow in the Coral platform: a master graph with eight linked workflows (158 nodes) that a user starts from a dashboard.
+    \item The models of seven partners, written in seven codes, run as one workflow in the \texttt{Coral} platform: a master graph with eight linked workflows (158 nodes) that a user starts from a dashboard.
     \item The circulation model was calibrated to the heart recordings: the mean arterial pressures are 86.1 and 104.3\,mmHg against targets of 86.2 and 104.8\,mmHg.
     \item The transfers between the models were verified, for example the deformation passed from the whole lung to the alveolus agrees within $2.4\times10^{-11}$.
     \item The workflow was executed on a workstation, in a container and on an HPC system; the detailed liver and whole-brain runs use about 0.5 and 0.8 million unknowns on 32 processes.
@@ -363,16 +363,16 @@ The limits are stated in D2.5. The coupling is one-way from the heart to the oth
 \section{{WP3: Co-design, technology exploitation and energy efficiency}}
 \label{sec:wp3}
 
-WP3 measured the finite element kernels on current accelerators, compared programming models and prepared the energy measurements. Table~\ref{tab:wp3} lists the four tasks. The details are in D3.2, D3.3 and D3.4, and in the benchmark sections of D1.10.
+WP3 measured the finite element kernels on current accelerators, compared programming models and measured the energy consumption of the solvers. Table~\ref{tab:wp3} lists the four tasks. The details are in D3.2, D3.3 and D3.4, and in the benchmark sections of D1.10.
 
 \begin{tasktable}{Tasks of WP3.}{tab:wp3}
 WP3.1 M1--M22 & Benchmarking on emerging hardware & Public benchmark suite (CEED bake-off kernels and problems, extended to Raviart--Thomas elements) run on NVIDIA and AMD accelerators (milestone 3). Batched evaluation doubles the speed for linear elements. & \achieved & D3.2, D3.4\\
-WP3.2 M6--M22 & Supporting accelerator programming paradigms & Domain-specific kernel generation, kernel specialization and just-in-time compilation were evaluated against the Kokkos kernels. & \achieved & D3.4\\
-WP3.3 M11--M27 & Performance portability & The same source runs on NVIDIA (JUPITER) and AMD (LUMI) GPUs; weak-scaling efficiency on LUMI is 96\% from 8 to 512 GPU dies. & \achieved & D3.4, D1.10\\
-WP3.4 M17--M27 & Energy and performance profiling & Performance analysis workflow and energy measurement method defined. \confirm{final energy results; the section in D1.10 is not yet written} & \partially & D3.3, D3.4\\
+WP3.2 M6--M22 & Supporting accelerator programming paradigms & Domain-specific kernel generation, kernel specialization and just-in-time compilation were evaluated against the \texttt{Kokkos} kernels. & \achieved & D3.4\\
+WP3.3 M11--M27 & Performance portability & The same source runs on NVIDIA (JUPITER), AMD (LUMI) and Intel (SuperMUC-NG Phase~2, through SYCL) GPUs; weak-scaling efficiency on LUMI is 96\% from 8 to 512 GPU dies. & \achieved & D3.4, D1.10\\
+WP3.4 M17--M27 & Energy and performance profiling & Performance analysis workflow and energy measurement method defined. Energy of the benchmark solvers measured on one NVIDIA GH200 and one Intel GPU Max 1550. On the GH200, the energy per unknown and iteration of the Poisson solver falls from 411\,nJ at degree 1 to 64\,nJ at degree 8; single precision needs 53--66\% of the energy of double precision; a lower GPU clock saves 20\% of the module energy for 23\% of the throughput. The applications were not measured. & \mainly & D3.3, D3.4, D1.10\\
 \end{tasktable}
 
-\paragraph{Connection to other Centres of Excellence.} The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. The collaboration continues after the project (D1.10).
+\paragraph{Connection to other Centres of Excellence.} The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. In the meantime, the communication cost on the coarse multigrid levels was reduced with the guidance of the POP3 team. The collaboration continues after the project (D1.10).
 
 \section{{WP4: Dissemination, communication and exploitation}}
 \label{sec:wp4}
@@ -414,15 +414,15 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item Mixed-precision geometric and polynomial multigrid on GPUs; core transfer operators merged in \dealii [D1.7, D1.9, D1.10].
     \item A Poisson problem with 1.07 trillion unknowns solved in 1.14\,s on 8192 GPUs of JUPITER; 96\% weak-scaling efficiency on LUMI [D1.10].
     \item Matrix-free finite-strain elasticity operators and matrix assembly on GPUs; GPU solver for alveolar mechanics with polynomial multigrid, with 2.31 billion unknowns [D1.10, D2.5].
-    \item High-order incompressible flow solver with Raviart--Thomas elements [D1.9, D1.10].
+    \item High-order incompressible flow solver with Raviart--Thomas elements; direct numerical simulations of the periodic hill flow with up to the equivalent of 3.24 billion grid points (13.0 billion unknowns), on up to 9216 CPU cores [D1.9, D1.10].
     \item Project coordination, data management plan, exploitation and all progress reports [D4.3, D4.4, D4.7, D5.1--D5.4].
 \end{itemize}
 
 \partner{UNIPI -- Universit\`a di Pisa}{Lead of WP2 and WP1.2}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Fully distributed triangulations built from Gmsh partitions, merged in \dealii (milestone 5); VTK import and export utilities [D1.1, D1.4, D1.9].
+    \item Fully distributed triangulations built from \texttt{Gmsh} partitions, merged in \dealii (milestone 5); VTK import and export utilities [D1.1, D1.4, D1.9].
     \item Coupling operators for non-matching, independently distributed meshes, and the fluid--structure interaction tutorial with distributed Lagrange multipliers (milestone 7) [D1.2, D1.7].
-    \item MetricFlowX, an implicit solver for one-dimensional blood flow in vascular networks, and ImmersX for immersed mixed-dimensional problems [D1.9, D1.10].
+    \item \texttt{MetricFlowX}, an implicit solver for one-dimensional blood flow in vascular networks, and \texttt{ImmersX} for immersed mixed-dimensional problems [D1.9, D1.10].
     \item Augmented Lagrangian and block low-rank preconditioners for coupled problems with up to 10.2 million unknowns [D1.4, D1.10].
     \item The Virtual Human: one workflow that couples the heart, circulation, liver, brain, lung and cell models [D2.5].
 \end{itemize}
@@ -439,14 +439,15 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
     \item Public benchmark suite with the CEED bake-off kernels and problems, run on NVIDIA, AMD and Intel accelerators (milestone 3) [D3.2, D3.4].
     \item Batched operator evaluation, which doubles the speed of low-order kernels [D3.4].
-    \item Comparison of Kokkos, CUDA, OpenMP offloading, OpenCL and SYCL, and kernel generation with the Tiny Tensor Compiler [D3.4].
+    \item Comparison of \texttt{Kokkos}, CUDA, OpenMP offloading, OpenCL and SYCL, and kernel generation with the Tiny Tensor Compiler [D3.4].
     \item Performance analysis workflow and energy measurement method for the library and the applications [D3.3, D3.4].
+    \item Energy measurements of the matrix-free solvers on NVIDIA and Intel GPUs, with RUB: dependence on the polynomial degree, the precision and the GPU clock [D1.10].
     \item Connection to other Centres of Excellence [D3.1].
 \end{itemize}
 
 \partner{SISSA -- Scuola Internazionale Superiore di Studi Avanzati}{Lead of WP1.3}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item polyDEAL, a parallel discontinuous Galerkin module on agglomerated polygonal and polyhedral meshes (milestone 6); tutorial in the \dealii code gallery [D1.5, D1.8].
+    \item \texttt{polyDEAL}, a parallel discontinuous Galerkin module on agglomerated polygonal and polyhedral meshes (milestone 6); tutorial in the \dealii code gallery [D1.5, D1.8].
     \item Automatic construction of nested polygonal hierarchies and agglomeration-based multigrid (milestone 12), with over 90\% parallel efficiency up to 2560 processes on a cardiac problem [D1.8, D1.10].
     \item Adaptive refinement and coarsening of polytopal meshes, quadrature-free assembly up to 95 times faster, and space--time methods on moving domains [D1.10].
     \item Host of the Research School ``Digital Twins of the Human Body'' and the all-hands meeting in Trieste, December 2025.
@@ -454,10 +455,10 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 
 \partner{UNITOV -- Universit\`a degli Studi di Roma Tor Vergata}{Lead of WP1.4}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Interface of \dealii to PSCToolkit (PSBLAS and AMG4PSBLAS) as the namespace \texttt{PSCToolkitWrappers} (milestone 2) [D1.1, D1.9].
+    \item Interface of \dealii to \texttt{PSCToolkit} (\texttt{PSBLAS} and \texttt{AMG4PSBLAS}) as the namespace \texttt{PSCToolkitWrappers} (milestone 2) [D1.1, D1.9].
     \item Tutorials for the external libraries [D1.6].
     \item Algebraic multigrid at constant cost per iteration from 1 to 64 nodes of MareNostrum~5 (135 million unknowns), and on a cardiac problem with 24 million unknowns [D1.9].
-    \item Nested block matrices in PSCToolkit and MUMPS block low-rank factorizations as multigrid smoothers [D1.10].
+    \item Nested block matrices in \texttt{PSCToolkit} and \texttt{MUMPS} block low-rank factorizations as multigrid smoothers [D1.10].
 \end{itemize}
 
 \partner{INPT -- Institut National Polytechnique de Toulouse}{Lead of WP1.5}
@@ -465,15 +466,15 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
     \item \texttt{SparseDirectMUMPS} for distributed matrices in \dealii~9.7 (milestone 2) [D1.1, D1.4].
     \item Block low-rank and mixed-precision factorizations: 85\% smaller factors and 75\% shorter factorization for a brain problem with 24 million unknowns [D1.9, D1.10].
     \item Factorization on GPUs, 1.6 to 1.8 times faster on one node with four GPUs [D1.10].
-    \item MUMPS as coarsest-level solver and smoother inside PSCToolkit [D1.6, D1.10].
+    \item \texttt{MUMPS} as coarsest-level solver and smoother inside \texttt{PSCToolkit} [D1.6, D1.10].
 \end{itemize}
 
 \partner{TUM -- Technische Universit\"at M\"unchen}{Lead of WP2.1}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
-    \item Model of alveolar mechanics in ExaDG with a material law for elastin and collagen and a dynamic surfactant model [D2.3--D2.5].
+    \item Model of alveolar mechanics in \texttt{ExaDG} with a material law for elastin and collagen and a dynamic surfactant model [D2.3--D2.5].
     \item Mesh of an alveolar network from synchrotron tomography (2.78 million tetrahedra) [D2.5].
     \item Matrix-free solver with polynomial multigrid for the alveolar problem, the reference for the GPU solver [D2.4, D2.5].
-    \item Restart capabilities and improvements of the flow and transport modules of ExaDG [D1.2, D2.1].
+    \item Restart capabilities and improvements of the flow and transport modules of \texttt{ExaDG} [D1.2, D2.1].
 \end{itemize}
 
 \partner{POLIMI -- Politecnico di Milano}{Lead of WP2.2}
@@ -488,7 +489,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
     \item ExaBrain, the solver for poro-viscoelastic brain tissue, in the project repository (milestone 9) [D2.3].
     \item Full-brain simulation at MRI resolution with 24.3 million unknowns (milestone 14) [D2.5].
-    \item Robust nonlinear solver that reuses MUMPS block low-rank factorizations as preconditioner [D2.5].
+    \item Robust nonlinear solver that reuses \texttt{MUMPS} block low-rank factorizations as preconditioner [D2.5].
     \item Inverse parameter identification with improved recovery of the material parameters, from 12.5\% to 81.3\% [D2.3--D2.5].
 \end{itemize}
 
@@ -502,7 +503,7 @@ This section lists, for each of the 13 beneficiaries, the main results of the wh
 \partner{EXACT LAB and Dualistic}{Lead of WP2.6; Dualistic is an affiliated entity of EXACT LAB}
 \begin{itemize}[left=1em, itemsep=0pt, topsep=2pt]
     \item Analysis of the user workflows and design of the platform [D2.6, D2.7].
-    \item Coral, a low-code platform with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
+    \item \texttt{Coral}, a low-code platform with a graphical node editor, reusable subnetworks and dashboards; six releases [D2.7, D2.5].
     \item Execution backend that runs workflows locally, in containers or on HPC systems through SSH and Slurm (milestones 11 and 16) [D2.7, D2.5].
     \item The Virtual Human workflow of eight coupled models, built and run in the platform [D2.5].
 \end{itemize}
@@ -599,18 +600,18 @@ Multigrid and Krylov solvers on GPUs (RUB) & \texttt{Portable::MGTwoLevelTransfe
 Matrix-free infrastructure on CPUs (RUB) & Storage of constrained indices, vectorized loads, simpler access with hanging-node constraints. & \href{https://github.com/dealii/dealii/pull/14324}{\#14324}, \href{https://github.com/dealii/dealii/pull/19837}{\#19837}, \href{https://github.com/dealii/dealii/pull/19933}{\#19933} & 3 of 3\\
 Non-nested geometric multigrid (UNIPI, RUB, TUM) & Transfer operators between non-nested levels, also for discontinuous elements, with spatial search by ArborX; tutorial step-88. & \href{https://github.com/dealii/dealii/pull/15141}{\#15141}, \href{https://github.com/dealii/dealii/pull/15209}{\#15209}, \href{https://github.com/dealii/dealii/pull/15538}{\#15538}, \href{https://github.com/dealii/dealii/pull/16896}{\#16896}, \href{https://github.com/dealii/dealii/pull/17919}{\#17919}\textsuperscript{o} & 4 of 5\\
 Coupling of non-matching meshes (UNIPI) & \texttt{FECouplingValues} and renumbered views, coupling on independently distributed meshes, R-tree visitors, fast interpolation on particles; tutorials step-80 and step-95. & \href{https://github.com/dealii/dealii/pull/15773}{\#15773}, \href{https://github.com/dealii/dealii/pull/15819}{\#15819}, \href{https://github.com/dealii/dealii/pull/17879}{\#17879}, \href{https://github.com/dealii/dealii/pull/17929}{\#17929}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18888}{\#18888}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/19105}{\#19105}, \href{https://github.com/dealii/dealii/pull/19520}{\#19520}, \href{https://github.com/dealii/dealii/pull/19525}{\#19525}\textsuperscript{o} & 5 of 8\\
-Distributed meshes from Gmsh (UNIPI) & Fully distributed triangulations read from partitioned Gmsh files, with identifiers; checkpointing of fully distributed triangulations. & \href{https://github.com/dealii/dealii/pull/18759}{\#18759}, \href{https://github.com/dealii/dealii/pull/18874}{\#18874}, \href{https://github.com/dealii/dealii/pull/18908}{\#18908}, \href{https://github.com/dealii/dealii/pull/20374}{\#20374}, \href{https://github.com/dealii/dealii/pull/20559}{\#20559}\textsuperscript{o} & 4 of 5\\
+Distributed meshes from \texttt{Gmsh} (UNIPI) & Fully distributed triangulations read from partitioned \texttt{Gmsh} files, with identifiers; checkpointing of fully distributed triangulations. & \href{https://github.com/dealii/dealii/pull/18759}{\#18759}, \href{https://github.com/dealii/dealii/pull/18874}{\#18874}, \href{https://github.com/dealii/dealii/pull/18908}{\#18908}, \href{https://github.com/dealii/dealii/pull/20374}{\#20374}, \href{https://github.com/dealii/dealii/pull/20559}{\#20559}\textsuperscript{o} & 4 of 5\\
 VTK interoperability (UNIPI) & \texttt{VTKWrappers}: import of meshes with cell and vertex data, conversion between VTK grids and triangulations including manifold, boundary and material identifiers. & \href{https://github.com/dealii/dealii/pull/19023}{\#19023}, \href{https://github.com/dealii/dealii/pull/19024}{\#19024}, \href{https://github.com/dealii/dealii/pull/19026}{\#19026}, \href{https://github.com/dealii/dealii/pull/19062}{\#19062}, \href{https://github.com/dealii/dealii/pull/19133}{\#19133}, \href{https://github.com/dealii/dealii/pull/19134}{\#19134}, \href{https://github.com/dealii/dealii/pull/19151}{\#19151}, \href{https://github.com/dealii/dealii/pull/19315}{\#19315}, \href{https://github.com/dealii/dealii/pull/19316}{\#19316}, \href{https://github.com/dealii/dealii/pull/19630}{\#19630}, \href{https://github.com/dealii/dealii/pull/20494}{\#20494} & 11 of 11\\
-MUMPS interface (UNIPI, INPT) & \texttt{SparseDirectMUMPS} restored and extended: additional data for block low-rank and other options, distributed vectors, PSBLAS matrices, block matrices; parallel matrix scaling. & \href{https://github.com/dealii/dealii/pull/18255}{\#18255}, \href{https://github.com/dealii/dealii/pull/18324}{\#18324}, \href{https://github.com/dealii/dealii/pull/18466}{\#18466}, \href{https://github.com/dealii/dealii/pull/18475}{\#18475}, \href{https://github.com/dealii/dealii/pull/18880}{\#18880}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18911}{\#18911}, \href{https://github.com/dealii/dealii/pull/19080}{\#19080}, \href{https://github.com/dealii/dealii/pull/19529}{\#19529}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20473}{\#20473} & 7 of 9\\
-PSCToolkit interface (UNITOV, UNIPI) & \texttt{PSCToolkitWrappers}: distributed PSBLAS vectors, matrices and sparsity patterns, algebraic multigrid preconditioners of AMG4PSBLAS, configuration and documentation. & \href{https://github.com/dealii/dealii/pull/18199}{\#18199}, \href{https://github.com/dealii/dealii/pull/18662}{\#18662}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18938}{\#18938}, \href{https://github.com/dealii/dealii/pull/19050}{\#19050}, \href{https://github.com/dealii/dealii/pull/19356}{\#19356}, \href{https://github.com/dealii/dealii/pull/19394}{\#19394}, \href{https://github.com/dealii/dealii/pull/19398}{\#19398}, \href{https://github.com/dealii/dealii/pull/20474}{\#20474} & 7 of 8\\
+\texttt{MUMPS} interface (UNIPI, INPT) & \texttt{SparseDirectMUMPS} restored and extended: additional data for block low-rank and other options, distributed vectors, \texttt{PSBLAS} matrices, block matrices; parallel matrix scaling. & \href{https://github.com/dealii/dealii/pull/18255}{\#18255}, \href{https://github.com/dealii/dealii/pull/18324}{\#18324}, \href{https://github.com/dealii/dealii/pull/18466}{\#18466}, \href{https://github.com/dealii/dealii/pull/18475}{\#18475}, \href{https://github.com/dealii/dealii/pull/18880}{\#18880}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18911}{\#18911}, \href{https://github.com/dealii/dealii/pull/19080}{\#19080}, \href{https://github.com/dealii/dealii/pull/19529}{\#19529}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20473}{\#20473} & 7 of 9\\
+\texttt{PSCToolkit} interface (UNITOV, UNIPI) & \texttt{PSCToolkitWrappers}: distributed \texttt{PSBLAS} vectors, matrices and sparsity patterns, algebraic multigrid preconditioners of \texttt{AMG4PSBLAS}, configuration and documentation. & \href{https://github.com/dealii/dealii/pull/18199}{\#18199}, \href{https://github.com/dealii/dealii/pull/18662}{\#18662}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/18938}{\#18938}, \href{https://github.com/dealii/dealii/pull/19050}{\#19050}, \href{https://github.com/dealii/dealii/pull/19356}{\#19356}, \href{https://github.com/dealii/dealii/pull/19394}{\#19394}, \href{https://github.com/dealii/dealii/pull/19398}{\#19398}, \href{https://github.com/dealii/dealii/pull/20474}{\#20474} & 7 of 8\\
 Polygonal discretizations (SISSA, UNIPI) & Framework for discontinuous Galerkin methods on agglomerated meshes; support points for systems of elements; boundary meshes of simplex grids. & \href{https://github.com/dealii/dealii/pull/19052}{\#19052}\textsuperscript{c}, \href{https://github.com/dealii/dealii/pull/19061}{\#19061}, \href{https://github.com/dealii/dealii/pull/19628}{\#19628}, \href{https://github.com/dealii/dealii/pull/19891}{\#19891}\textsuperscript{o} & 2 of 4\\
-Solver and library infrastructure (UNIPI, RUB) & Extended SUNDIALS IDA support, PETSc block matrices and faster reinitialization, sub-matrix extraction, output of selected components, parameter handling, face numbering on rotated faces. & \href{https://github.com/dealii/dealii/pull/18265}{\#18265}, \href{https://github.com/dealii/dealii/pull/18601}{\#18601}, \href{https://github.com/dealii/dealii/pull/19017}{\#19017}, \href{https://github.com/dealii/dealii/pull/20260}{\#20260}, \href{https://github.com/dealii/dealii/pull/20294}{\#20294}, \href{https://github.com/dealii/dealii/pull/20527}{\#20527}, \href{https://github.com/dealii/dealii/pull/20567}{\#20567}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20606}{\#20606}, \href{https://github.com/dealii/dealii/pull/20607}{\#20607}\textsuperscript{o} & 7 of 9\\
+Solver and library infrastructure (UNIPI, RUB) & Extended \texttt{SUNDIALS} IDA support, PETSc block matrices and faster reinitialization, sub-matrix extraction, output of selected components, parameter handling, face numbering on rotated faces. & \href{https://github.com/dealii/dealii/pull/18265}{\#18265}, \href{https://github.com/dealii/dealii/pull/18601}{\#18601}, \href{https://github.com/dealii/dealii/pull/19017}{\#19017}, \href{https://github.com/dealii/dealii/pull/20260}{\#20260}, \href{https://github.com/dealii/dealii/pull/20294}{\#20294}, \href{https://github.com/dealii/dealii/pull/20527}{\#20527}, \href{https://github.com/dealii/dealii/pull/20567}{\#20567}\textsuperscript{o}, \href{https://github.com/dealii/dealii/pull/20606}{\#20606}, \href{https://github.com/dealii/dealii/pull/20607}{\#20607}\textsuperscript{o} & 7 of 9\\
 \midrule
 \textbf{Total} & & & \textbf{74 of 86}\\
 \end{longtable}
 }
 
-The open pull requests are the framework for agglomeration-based discontinuous Galerkin methods (\#19891), the coupling of independently distributed non-matching meshes (\#19525) with its tutorial step-80 (\#18888), the tutorial on non-nested multigrid (\#17919), block matrices in the MUMPS interface (\#19529), and three smaller changes. Further project code is developed in the repositories of the dealii-X organisation\footnote{\url{https://github.com/dealii-X}, retrieved on 31.12.2026} (benchmarks, portable multigrid, applications and workflows) and in polyDEAL, ImmersX and MetricFlowX.
+The open pull requests are the framework for agglomeration-based discontinuous Galerkin methods (\#19891), the coupling of independently distributed non-matching meshes (\#19525) with its tutorial step-80 (\#18888), the tutorial on non-nested multigrid (\#17919), block matrices in the \texttt{MUMPS} interface (\#19529), and three smaller changes. Further project code is developed in the repositories of the dealii-X organisation\footnote{\url{https://github.com/dealii-X}, retrieved on 31.12.2026} (benchmarks, portable multigrid, applications and workflows) and in \texttt{polyDEAL}, \texttt{ImmersX} and \texttt{MetricFlowX}.
 
 \section{{Milestones}}
 \label{sec:milestones}
@@ -633,17 +634,17 @@ Table~\ref{tab:milestones} lists the sixteen milestones of the Grant Agreement. 
 \bottomrule
 \endfoot
 1 & Project started, start of online presence & RUB & M4 & M4 & Project website online (D4.2).\\
-2 & PSCToolkit and MUMPS integration & UNITOV & M6 & M10 & Interfaces merged in \dealii (D1.1); postponed together with D1.1.\\
+2 & \texttt{PSCToolkit} and \texttt{MUMPS} integration & UNITOV & M6 & M10 & Interfaces merged in \dealii (D1.1); postponed together with D1.1.\\
 3 & Public repository of benchmark sets & BADW-LRZ & M10 & \confirm{date} & Benchmarks run on several accelerated platforms (D3.2).\\
 4 & Matrix assembly interface module & RUB & M11 & \confirm{date} & Reported as reached in the first reporting period; GPU assembly kernel in the project repository (D1.10). \confirm{evidence}\\
-5 & Exascale-ready Gmsh API extension & UNIPI & M11 & \confirm{date} & Merged in \dealii (D1.1, D1.10).\\
-6 & Parallel polygonal discretization module & SISSA & M14 & M14 & polyDEAL and \dealii code gallery (D1.5, D1.8).\\
+5 & Exascale-ready \texttt{Gmsh} API extension & UNIPI & M11 & \confirm{date} & Merged in \dealii (D1.1, D1.10).\\
+6 & Parallel polygonal discretization module & SISSA & M14 & M14 & \texttt{polyDEAL} and \dealii code gallery (D1.5, D1.8).\\
 7 & Scalable coupling algorithms framework & RUB & M17 & M17 & Coupling classes in \dealii and tutorial (D1.7).\\
 8 & Cardiac simulator established for exascale computing & POLIMI & M17 & M17 & Electromechanics with circulation model in life\textsuperscript{x} (D2.3).\\
 9 & Brain simulator established for exascale computing & FAU & M17 & M17 & ExaBrain in the project repository (D2.3).\\
 10 & Multiscale coupled liver model & FVB-WIAS & M17 & M17 & Coupled tissue and vessel model (D2.3).\\
 11 & First version of the platform & EXACT LAB & M17 & M17 & Deployed and tested with two applications (D2.3, D2.7).\\
-12 & Polygonal multigrid module & SISSA & M22 & M22 & Multigrid in polyDEAL (D1.8).\\
+12 & Polygonal multigrid module & SISSA & M22 & M22 & Multigrid in \texttt{polyDEAL} (D1.8).\\
 13 & Upscale digital twins to pre-exascale environments & TUM & M22 & 31.07.2026 & Large-scale runs of the brain and cardiac simulators (D2.4, D2.5).\\
 14 & Workflow for full brain simulations & FAU & M27 & 30.12.2026 & Workflow with verification and validation (D2.5).\\
 15 & Verification and validation in mechanobiology & UNIBS & M27 & 30.12.2026 & Manufactured solutions and comparison with in vitro data (D2.5).\\
@@ -734,9 +735,9 @@ Table~\ref{tab:risks} lists the eight critical risks of the Grant Agreement and 
 \endhead
 \bottomrule
 \endfoot
-1 & Integration compatibility issues of PSCToolkit and MUMPS (WP1) & In part & Both libraries are integrated. The build systems and dependencies were harder to combine than expected: milestone 2 and D1.1 were postponed from M6 to M10, and the GPU interface and the block-matrix interface of PSCToolkit are not yet merged in \dealii.\\
+1 & Integration compatibility issues of \texttt{PSCToolkit} and \texttt{MUMPS} (WP1) & In part & Both libraries are integrated. The build systems and dependencies were harder to combine than expected: milestone 2 and D1.1 were postponed from M6 to M10, and the GPU interface and the block-matrix interface of \texttt{PSCToolkit} are not yet merged in \dealii.\\
 2 & Inadequate GPU optimization of the compute kernels (WP1) & No & The kernels reach up to 74\% of the memory bandwidth and scale to 8192 GPUs.\\
-3 & Delays in preconditioner development (WP1) & Yes & Hierarchical matrices and preconditioners for reduced models were not delivered. The fallback of the plan was used: direct solvers with block low-rank compression (MUMPS).\\
+3 & Delays in preconditioner development (WP1) & Yes & Hierarchical matrices and preconditioners for reduced models were not delivered. The fallback of the plan was used: direct solvers with block low-rank compression (\texttt{MUMPS}).\\
 4 & Insufficient user adoption of the toolkit (WP1) & No & The results are part of \dealii releases, tutorials and the code gallery; training at the Research School and the workshop.\\
 5 & Technical incompatibilities with existing applications (WP1) & No & The interfaces follow the existing wrappers; applications changed solvers without structural changes.\\
 6 & Complexity of the problem overwhelms modelling and implementation (WP2) & In part & Several application tasks were delivered in part (Section~\ref{sec:wp2}). The lung work was focused on alveolar mechanics, and the GPU ports of the heart and brain solvers were not completed.\\
@@ -757,14 +758,14 @@ Two risks that the Grant Agreement did not foresee affected the last project yea
     \item \textbf{Lungs (WP2.1).} The consortium decided early to move the focus from the flow and transport model in the airways, which already performed well at project start, to large-scale simulations of the alveolar structures with a surfactant model. The extension of the lung simulator to other organs (WP2.1.5) was not delivered.
     \item \textbf{GPU ports of applications.} The lung solver runs on GPUs. The heart solver uses the matrix-free operators on CPUs, and the brain solver stayed on CPUs because its bottleneck is the memory of the direct solver.
     \item \textbf{Scaling studies on EuroHPC systems.} The largest runs of the building blocks were made on JUPITER and LUMI. The application runs were made mostly on national and institutional systems; the study of the lung solver on EuroHPC systems was postponed.
-    \item \textbf{WP1.} Snapshot-based model reduction, hierarchical matrices, the virtual element proof of concept in \dealii, polygonal preconditioners for multiphysics problems and the GPU interface of PSCToolkit were not delivered, as stated in Table~\ref{tab:wp1}.
+    \item \textbf{WP1.} Snapshot-based model reduction, hierarchical matrices, the virtual element proof of concept in \dealii, polygonal preconditioners for multiphysics problems and the GPU interface of \texttt{PSCToolkit} were not delivered, as stated in Table~\ref{tab:wp1}.
     \item \textbf{Performance assessment by POP3.} The report is pending (Section~\ref{sec:wp3}).
 \end{itemize}
 
 \section{{Conclusion and outlook}}
 \label{sec:conclusion}
 
-The project delivered its central technical result: \dealii now has a portable matrix-free GPU infrastructure that scales to a third of the first European exascale system, together with interfaces to the European solver libraries MUMPS and PSCToolkit, distributed meshes and coupling operators for multiphysics problems, and a polygonal discretization module. The organ simulators use these building blocks. The brain simulator reached MRI resolution, the heart simulator runs matrix-free electromechanics with several hundred million unknowns, and the lung simulator has a GPU solver that runs with more than two billion unknowns. The low-code platform builds and runs a workflow of eight coupled models.
+The project delivered its central technical result: \dealii now has a portable matrix-free GPU infrastructure that scales to a third of the first European exascale system, together with interfaces to the European solver libraries \texttt{MUMPS} and \texttt{PSCToolkit}, distributed meshes and coupling operators for multiphysics problems, and a polygonal discretization module. The organ simulators use these building blocks. The brain simulator reached MRI resolution, the heart simulator runs matrix-free electromechanics with several hundred million unknowns, and the lung simulator has a GPU solver that runs with more than two billion unknowns. The low-code platform builds and runs a workflow of eight coupled models.
 
 Of the 70 tasks of the Grant Agreement, most were achieved in full or in their central part. The tables of this report name the parts that were not delivered. They concern mainly the lung flow model, the GPU ports of the heart and brain solvers, some preconditioning techniques, and scaling studies of the applications on EuroHPC systems.
 
