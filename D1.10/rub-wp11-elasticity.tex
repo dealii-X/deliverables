@@ -29,9 +29,11 @@ stretches. The Ogden law needs the eigenvalues and eigenvectors of the right
 Cauchy--Green tensor at every quadrature point; they are computed inside the
 kernel by a $3 \times 3$ eigensolver written for the device. In addition, the
 operators provide the diagonal of the tangent for the Chebyshev smoothers. The
-usual matrix-free way applies the cell operator to every unit vector of a
-cell, which are $3(p+1)^3$ applications per cell (375 at $p=4$), each with an
-evaluation of the material tangent at every quadrature point. We compute the
+usual matrix-free way in \texttt{deal.II} applies the cell operator to every unit vector of a
+cell, which are $3(p+1)^3$ applications per cell (375 at $p=4$), with a function called \texttt{MatrixFreeTools::compute\_diagonal()}, each with an
+evaluation of the material tangent at every quadrature point. To make the computation of
+the diagonal cheap enough to be possible in every nonlinear step, we developed a new
+algorithm for computing the
 diagonal entry of a shape function $\varphi_i$ and component $c$ directly as
 $\sum_q \sum_{j,l} \partial_j\varphi_i\, \partial_l\varphi_i\, C^c_{jl}$: the
 coefficients $C^c_{jl}$ need the material tangent for only nine directions per
@@ -49,7 +51,7 @@ degrees for the displacement.
 \paragraph{Storage levels of the tangent.}
 The tangent is applied once per iteration of the linear solver, whereas the
 state $\ve{u}$ changes only once per Newton step. The operators therefore offer
-several levels of data stored per quadrature point at the linearization, from
+several levels of data stored per quadrature point, from
 nothing (level 0, the tangent is recomputed from $\ve{u}$ in every application)
 over the displacement gradient (level 1, 9 numbers in 3D) to the folded
 coefficients of the Ogden tangent in the eigenbasis (level 5, 27 numbers), which
@@ -68,7 +70,7 @@ $T_{\mathrm{tan}}$ of the tangent. Table~\ref{tab:rub-elast-hex} lists both
 for the storage levels. For the Ogden
 material at $p=4$ in double precision on an A100 GPU, level 5 applies the
 tangent 3.2 times faster than level 0 and 1.7 times faster than level 1, at the
-price of 138 bytes per unknown and of a linearization step that is 1.5 times
+price of 138 bytes of memory traffic per unknown and of a linearization step that is 1.5 times
 slower than the plain residual. On the GH200 GPUs, the corresponding factors
 are 2.6, 2.3 and 1.8. In terms of the Newton iteration, the more expensive
 linearization of level 5 is recovered by the first application of the tangent
@@ -126,12 +128,12 @@ $p$ & material, level & residual & linearize & tangent & residual & linearize & 
 \end{table}
 
 \paragraph{Performance on hexahedra.}
-The residual of the linear and the SVK model reaches 4.9--5.1\,GDoF/s at
+The residual evaluation for the linear and the SVK models reach 4.9--5.1\,GDoF/s at
 $p=2$ and 6.1--6.2\,GDoF/s at $p=4$ in double precision on an A100 GPU. The
 Ogden residual costs a factor of 1.8 to 2.1 more because of the eigensolver.
-For the plain operator application of the linear and the SVK model, a kernel
-specialized for this case, which we ported from the \texttt{dealii-X/benchmarks} repository,
- is faster than the general batched kernels of
+For the plain operator application of the linear and the SVK models, we ported a kernel
+specialized for this case from the \texttt{dealii-X/benchmarks} repository and
+obtained higher throughput than the general batched kernels of
 Table~\ref{tab:rub-elast-hex}: it reaches 6.6 and 9.5\,GDoF/s for linear
 elasticity at $p=2$ and $p=4$. In single precision, the version of the
 kernels of early December reached 8.4--8.5\,GDoF/s at $p=2$ and
@@ -141,16 +143,16 @@ for linear elasticity at $p=2$ and $p=4$, and 5.1 and 7.4\,GDoF/s for the
 Ogden tangent at level 5. On the A100 GPU and the same mesh, the non-batched
 cell loop of the portable framework of \texttt{deal.II} reaches
 0.36\,GDoF/s at $p=2$ and 1.9\,GDoF/s at $p=4$ for linear elasticity. The
-batched kernels are thus 14 and 3 times faster, and they are the reason why
-low polynomial degrees, which the alveolar meshes require, run efficiently on
-GPUs.
+batched kernels are thus 14 and 3 times faster. Since alveolar meshes require
+low polynomial degrees, these developments are a crucial step in the
+efficient GPU computations of lung models in dealii-X.
 
 \paragraph{Tetrahedra.}
 The realistic alveolar geometries are available as tetrahedral meshes only. We
 implemented the same operators for simplex elements of degree 1 to 3 with
-the quadrature formulas used by \texttt{ExaDG} (6, 14 and 35 points). Simplex elements
-have no tensor-product structure, so that the kernels apply dense element
-matrices of the reference element. Two layouts are provided: one thread per
+the quadrature formulas used by \texttt{ExaDG} via the \texttt{deal.II} library (6, 14 and 35 points). Simplex elements
+have no tensor-product structure and we apply dense element
+matrices of the reference element instead following the CPU optimizations from \cite{Still2026}. Two layouts are provided: one thread per
 element, which keeps all element data in registers and is the fastest for
 $p \le 2$, and one thread per element and quadrature point within a team, which
 is faster for $p=3$ in double precision. Elements with affine geometry store
@@ -230,14 +232,14 @@ The operators work on the distributed vectors of \texttt{deal.II} with
 reduced the memory of operator and vectors from 232 to 130 bytes per unknown
 at $p=2$ and from 146 to 87 at $p=4$. They exchange only the ghost values
 that the cell loop reads, as for the continuous levels in
-Section~\ref{sec:rub-dg-mg}. Representative volumes of the alveolar
+Sections~\ref{sec:rub-dg-mg} and \ref{sec:rub_halo}. Representative volumes of the alveolar
 network are loaded by a macroscopic deformation gradient with periodic
 fluctuations of the displacement. For this purpose, we added support for
 periodic constraints to the portable matrix-free framework of
 \texttt{deal.II}\footnote{Pull requests
 \url{https://github.com/dealii/dealii/pull/20541} and
 \url{https://github.com/dealii/dealii/pull/20543}, merged in December 2026,
-retrieved on 30.12.2026}, and implemented the same constraints for
+retrieved on 30.12.2026} and implemented the same constraints for
 tetrahedral meshes in the \texttt{dealii-X/portable-multigrid} repository.
 
 \paragraph{Status.}
@@ -249,7 +251,7 @@ CPU classes of \texttt{deal.II}. They also run on the AMD MI250X GPUs of
 LUMI, where the macroscopic stresses of 15 static test cases agree with those
 computed on A100 GPUs to a relative difference of $3.3\cdot10^{-10}$; a
 performance analysis of the elasticity kernels on this architecture is
-outstanding. The operators currently reside in the
+currently ongoing. The operators reside in the
 \texttt{dealii-X/portable-multigrid} repository; the batched evaluation kernels and the
 periodic constraints they rely on are part of the development version of
 \texttt{deal.II}.
