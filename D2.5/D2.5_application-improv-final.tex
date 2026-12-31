@@ -337,12 +337,12 @@ On Kami, the separate early-filling test with 58.5 million solved degrees of fre
 \section{{Brain (FAU)}}
 \label{sec:section4}
 
-Here, we report on the final state of the ExaBrain library, which enables high
+Here, we report on the final state of the \texttt{ExaBrain} library, which enables high
 resolution full human brain finite element simulations with a nonlinear
 poro-viscoelastic material model \citep{comellas2020modeling}. We summarize the
 developments since the last reporting period (D2.4) and the status of the WP2.3
 tasks, KPI~4 and milestones MS9 and MS14. The final code is available in the
-public branch \texttt{dealii-X\_FAU\_final} of the ExaBrain repository.
+public branch \texttt{dealii-X\_FAU\_final} of the \texttt{ExaBrain} repository.
 
 \subsection{{Full brain simulations at MRI resolution}}
 In D2.4 we identified the memory consumption of the linear solver as the main
@@ -564,7 +564,7 @@ developed for region-specific hyperelastic parameters of human brain tissue.
 Within dealii-X, we extended it in the following points:
 \begin{itemize}
   \item the forward problem is the nonlinear poro-viscoelastic model of
-        ExaBrain, solved on the HPC system ``Fritz'' with the adaptive
+        \texttt{ExaBrain}, solved on the HPC system ``Fritz'' with the adaptive
         BLR-Newt solver, which reduces the cost of the many forward
         simulations within the optimization loop;
   \item the objective function contains, next to the reaction force, the
@@ -611,7 +611,7 @@ WP2.3.5 Full-scale brain & achieved &
   Full brain simulations at MRI resolution, indentation and retraction load
   cases. \\ \hline
 KPI 4 (10x resolution) & achieved & From 0.64e+6 DoFs (D2.2) to 24.3e+6 DoFs. \\ \hline
-MS9 & achieved (D2.3) & ExaBrain in the dealii-X repository. \\ \hline
+MS9 & achieved (D2.3) & \texttt{ExaBrain} in the dealii-X repository. \\ \hline
 MS14 & achieved & Workflow and V\&V below. \\ \hline
 \end{tabular}
 \end{center}
@@ -634,7 +634,7 @@ post-processing. It was verified and validated as follows:
 
 \subsection{{Availability}}
 The final code is available in the branch \texttt{dealii-X\_FAU\_final} of the
-ExaBrain repository,
+\texttt{ExaBrain} repository,
 \begin{center}\url{https://github.com/BRAINIACS-Group/ExaBrain},\end{center}
 which is included in the dealii-X repository under
 \texttt{applications/brain}. The identified parameters will be published open
@@ -1005,7 +1005,7 @@ processes, the mechanics solver is 8 to 14 times faster than the matrix-based on
 polynomial degrees 2 to 4, the electromechanical solver is coupled with a model of the
 circulation, and the poromechanics solver was run over a full cardiac cycle on an
 idealized left ventricle. For the brain, FAU reached the resolution of the MRI data
-with ExaBrain: a full brain simulation with 24.3 million unknowns runs on eight compute
+with \texttt{ExaBrain}: a full brain simulation with 24.3 million unknowns runs on eight compute
 nodes in about 8.8 hours, a resolution 38 times higher than at the beginning of the
 project. For the liver, FVB-WIAS and UNIPI developed a mixed-dimensional model that
 couples the elastic tissue with one-dimensional blood flow, and set up a prototype
