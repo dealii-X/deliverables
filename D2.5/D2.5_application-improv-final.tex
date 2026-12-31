@@ -106,7 +106,7 @@ the resulting workflows available through a graphical interface.
 
 This deliverable is the final report of Work Package~2. It collects the contributions
 of the application partners TUM, RUB, POLIMI, FAU, FVB-WIAS, UNIBS and UNIPI and of the
-platform developers Dualistic and eXact lab into a single document. Each section
+platform developers eXact lab and Dualistic into a single document. Each section
 describes the work carried out since deliverable D2.4 of July 2026: the models and
 solvers, their verification, and the performance measured. Where the partners assess
 their work against the tasks, key performance indicators and milestones of the Grant
@@ -122,7 +122,7 @@ coupling of the applications, the platform and the conclusion:
     \item Section~\ref{sec:section5}: Liver (FVB-WIAS)
     \item Section~\ref{sec:section6}: Mechanobiology (UNIBS)
     \item Section~\ref{sec:unipi-virtual-human}: Multi-organ coupling in the Virtual Human (UNIPI)
-    \item Section~\ref{sec:section7}: dealii-X platform (Dualistic/eXact-Lab)
+    \item Section~\ref{sec:section7}: dealii-X platform (eXact-Lab/Dualistic)
     \item Section~\ref{sec:conclusion}: Conclusion
 \end{itemize}
 
@@ -350,9 +350,9 @@ bottleneck and stated that one more refinement step of the coarse full brain
 mesh is required to match the maximum MRI resolution. This step has been taken.
 The improvements that made it possible are:
 \begin{itemize}
-  \item \texttt{parallel::distributed} triangulation (D2.4) combined with hybrid
-        MPI/OpenMP execution (8 MPI ranks with 9 OpenMP threads each per node
-        of the NHR@FAU system ``Fritz'');
+  \item \texttt{parallel::distributed::Triangulation} (D2.4) combined with hybrid
+        MPI-OpenMP execution (8 MPI ranks with 9 OpenMP threads each per node
+        of the NHR@FAU system ``Fritz'' with 72 cores per node);
   \item a nested-dissection DoF ordering based on the node graph, reuse of the
         \texttt{MUMPS} analysis phase across all factorizations, single-precision BLR
         factorization, and a tunable \texttt{MUMPS} memory relaxation;
@@ -372,9 +372,9 @@ With these improvements, a full brain simulation on the MRI-resolution mesh
 (901\,384 Q2P1 elements, 24.3e+6 DoFs, 167 time steps) runs on 8 compute nodes
 in about 8.8\,h with a maximum memory of 174\,GiB per node (of 256\,GB). Thanks
 to the adaptive reuse, only 58 BLR factorizations were required for 523 linear
-solves, i.e.\ one factorization about every third time step. Compared to the
+solves, i.e., one factorization about every third time step. Compared to the
 largest system that could be solved at the beginning of the project (644\,916
-DoFs, D2.2), this is a resolution increase by a factor of about 38, i.e.\ KPI~4
+DoFs, D2.2), this is a resolution increase by a factor of about 38, i.e., KPI~4
 (10x resolution increase) is fulfilled for the brain simulator.
 
 To quantify the improvements, we repeated the benchmark of D2.3 (compression
@@ -382,7 +382,7 @@ of a cylindrical specimen, 24\,576 Q2P1 elements, 644\,916 DoFs, 12 time
 steps) with the final code on the same system and with the same parameter
 file (Figure~\ref{fig:brain_bench}). On a single node, the total wall time
 dropped from 2\,059\,s (D2.3, BLR-Newt) to 283\,s with hybrid MPI/OpenMP
-(8 MPI ranks $\times$ 9 threads) and to 212\,s with 64 MPI ranks, i.e.\ by a
+(8 MPI ranks $\times$ 9 threads) and to 212\,s with 64 MPI ranks, i.e., by a
 factor of 7 to 10. While the D2.3 version did not scale beyond 4 nodes, the
 final version keeps scaling up to 8 nodes (103\,s), which is a factor of 10
 faster than the best D2.3 result (1\,074\,s on 4 nodes). A run that recomputes
@@ -391,7 +391,9 @@ the BLR factorization in every time step, as the D2.3 version did, takes
 factor of 1.3, the remaining factor of 5.4 results from the faster assembly
 (1\,329\,s $\to$ 146\,s) and the faster factorization. The hybrid setup is
 somewhat slower on one node than 64 MPI ranks, but needs far less memory
-(Figure~\ref{fig:brain_memory}). For the next refinement level
+(Figure~\ref{fig:brain_memory}), see also the deliverable report D1.10 on
+MUMPS progresses for the algorithmic reasons in terms of BLR quality.
+For the next refinement level
 (5.04e+6 DoFs, 8 nodes), the wall time dropped from 15\,150\,s (D2.3, 512 MPI
 ranks) to 791\,s with a maximum memory of 43.7\,GiB per node.
 
@@ -564,7 +566,7 @@ developed for region-specific hyperelastic parameters of human brain tissue.
 Within dealii-X, we extended it in the following points:
 \begin{itemize}
   \item the forward problem is the nonlinear poro-viscoelastic model of
-        \texttt{ExaBrain}, solved on the HPC system ``Fritz'' with the adaptive
+        \texttt{ExaBrain}, and is solved on the HPC system ``Fritz'' with the adaptive
         BLR-Newt solver, which reduces the cost of the many forward
         simulations within the optimization loop;
   \item the objective function contains, next to the reaction force, the
@@ -572,7 +574,7 @@ Within dealii-X, we extended it in the following points:
         with synthetic data showed that, starting from 128 different initial
         parameter sets, the correct poro-viscoelastic parameters are
         recovered in only 12.5\,\% of the fits when the reaction force is used
-        alone, but in 81.3\,\% when the lateral displacement is included
+        alone, but in 81.3\,\% of the fits when the lateral displacement is included
         (D2.3). This held for relaxation, cyclic, and combined cyclic and
         relaxation loading, and the extended objective also captured the
         lateral displacement of pig brain tissue experiments (D2.4);
@@ -645,7 +647,7 @@ access together with the corresponding publications.
 \section{{Liver (FVB-WIAS)}}
 \label{sec:section5}
 
-This section concerns the latest updates on the development of the liver model, led by WIAS in collaboration with UNIPI. The underlying mathematical framework is based on a mixed-dimensional immersed method, combining a three-dimensional elastic model for the tissue and a one-dimensional fluid model for the vasculature.
+This section reports the latest updates on the development of the liver model, led by WIAS in collaboration with UNIPI. The underlying mathematical framework is based on a mixed-dimensional immersed method, combining a three-dimensional elastic model for the tissue and a one-dimensional fluid model for the vasculature.
 
 The research covered the following directions:
 \begin{itemize}[left=1.5em, itemsep=0pt, topsep=0pt]
@@ -698,7 +700,7 @@ liver geometry, a completed hepatic vasculature, and physiologically realistic
 inflow conditions.
 
 The liver geometry has been taken from the 3D-IRCADb-01
-dataset\footnote{\url{https://www.ircad.fr/research-and-development/data-sets/liver-segmentation-3d-ircadb-01/}},
+dataset,\footnote{\url{https://www.ircad.fr/research-and-development/data-sets/liver-segmentation-3d-ircadb-01/}}
 from which tissue meshes with different levels of refinement have been
 generated (Figure~\ref{fig:liver-mesh}). The application includes the three
 hepatic vascular networks: the hepatic artery, the portal vein and the hepatic
@@ -774,7 +776,7 @@ the normotensive scenario.
 
 \subsection{Toward a Pre-Exascale Digital Twin of Cellular Mechanobiology}
 
-As discussed in Deliverables D2.1--D2.4, we employ a fully distributed-memory parallelization strategy leveraging MPI through \texttt{deal.II}'s \texttt{parallel::distributed::Triangulation} class. To manage the distinct physical phenomena characterizing the problem, we maintain a 3D bulk mesh (for the large-strain contact mechanics) and a 2D manifold mesh (where the surface chemo-diffusive receptor equations are solved), which remain independent (see Fig.~\ref{fig:Picture1:new}). At each macroscopic time step, the 3D displacement field computed by the bulk solver is evaluated, synchronized across MPI processes via ghost-value updates, and projected onto the non-matching 2D surface mesh. This field transfer enables the surface reaction-diffusion equations to be solved on the updated displacement field.
+As discussed in Deliverables D2.1--D2.4, we employ a fully distributed-memory parallelization strategy through the \texttt{parallel::distributed::Triangulation} class of \texttt{deal.II} based on MPI. To manage the distinct physical phenomena characterizing the problem, we maintain a 3D bulk mesh (for the large-strain contact mechanics) and a 2D manifold mesh (where the surface chemo-diffusive receptor equations are solved), which remain independent (see Fig.~\ref{fig:Picture1:new}). At each macroscopic time step, the 3D displacement field computed by the bulk solver is evaluated, synchronized across MPI processes via ghost-value updates, and projected onto the non-matching 2D surface mesh. This field transfer enables the surface reaction-diffusion equations to be solved on the updated displacement field.
 %
 Because the two meshes are decoupled, the 3D bulk and 2D manifold can be refined or coarsened independently based on distinct physical criteria. Specifically, adaptive mesh refinement (AMR) is implemented within a Lagrangian framework that integrates global and local refinement strategies driven by \texttt{deal.II}'s \texttt{KellyErrorEstimator}.
 
@@ -977,6 +979,9 @@ To validate the model, experimental and numerical outcomes have been integrated 
     \label{fig:total_quantities}
 \end{figure}
 
+These achievements mark the completion of Milestone 15 -- ``Verification and
+validation in Mechanobiology'' in month 27.
+
 \clearpage
 
 \section{Multi-organ coupling in the Virtual Human (UNIPI)}
@@ -985,7 +990,7 @@ To validate the model, experimental and numerical outcomes have been integrated 
 
 \clearpage
 
-\section{{dealii-X platform (Dualistic/eXact-Lab)}}
+\section{{dealii-X platform (eXact-Lab/Dualistic)}}
 \label{sec:section7}
 
 \input{dualistic-platform}
@@ -1017,15 +1022,15 @@ the heart model in baseline conditions and with severe systemic hypertension.
 The applications were also connected in the Virtual Human. UNIPI used recordings of
 the heart model in these two conditions to drive one simulation of the systemic
 circulation, which supplies the liver and brain models, and passed the pulmonary and
-cellular data of the same recordings to the lung and cell models. Dualistic and
-eXact lab extended the \texttt{Coral} platform from single executables to such coupled
+cellular data of the same recordings to the lung and cell models. eXact lab and
+Dualistic extended the \texttt{Coral} platform from single executables to such coupled
 workflows, which can be composed in a graph editor, operated from a dashboard and
 executed on a workstation or on an HPC system.
 
-The sections also name what remains open at the end of the reporting period. On the
+At the end of each section, the main open topics in the respective projects are listed. On the
 real lung geometry with quadratic elements, the GPU solver does not yet complete a
 simulation robustly in a single run, and its scalability study on the EuroHPC systems
-was postponed. For the heart, the GPU port, the extension of the matrix-free solvers
+was postponed due to limited system availability. For the heart, the GPU port, the extension of the matrix-free solvers
 to hemodynamics and the mesh adaptation were not completed, the large
 electromechanical runs are short scalability tests, with full heartbeats as the next
 step, and the link between the organ and the cell is one-way. The brain model was not
@@ -1033,7 +1038,13 @@ ported to GPUs. In the Virtual Human, the pressure computed in the circulation i
 fed back to the heart, and a discrepancy in the hepatic volume balance of the
 hypertensive case limits conclusions on the perfusion of the liver. The runs recorded
 for the platform test the execution of the workflows and not their parallel
-performance.
+performance. In summary, all of the listed open topics point a way forward in
+the scientific developements and none represents an actual
+failure in meeting the overall project goals. The deviations are rather a manifestation of how scientific
+progress takes place, embedded into ongoing developments of each partner and several
+joint activities, like the virtual human workflow that is significantly beyond the initially planned state. In other words,
+certain topics were reprioritized, to conclude the scientifically most important
+goals or to enable even broader progress in the near future.
 
 \bibliographystyle{plainnat}
 \bibliography{../common/bibliography.bib}
