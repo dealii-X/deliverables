@@ -1,0 +1,184 @@
+% Energy efficiency of the CEED BP solvers: draft contribution of LRZ (WP3), included from rub-wp11.tex (Section sec:rub-energy).
+% Figures: figures_report.py of the LRZ run kit, in the style of the BK/BP figures of this section.
+% Plotted data: tables/lrz_energy_sweep.csv (operator and CG iteration), tables/lrz_energy_solve.csv (solve to a
+% given error) and tables/lrz_energy_freq_scan.csv (frequency scan); the figures are redrawn from these files alone.
+% Data: campaigns with the benchmark drivers of the dealii-X/benchmarks repository,
+% three repetitions per case, meshes of up to 1e7 unknowns.
+% Frequency scan: one GH200 of BEAST, GPU clock locked with nvidia-smi, BP1/BP3/BP5 at p=3 and 6.
+
+This section extends the benchmark results of Section~\ref{sec:rub_benchmarking} from throughput to energy. The
+\texttt{CEED\_BPs} solvers of Section~\ref{sec:rub_solver} were measured for their energy consumption on one GPU, in
+collaboration with LRZ, with the same codes, problems and throughput metrics. The question is how the energy per unknown depends on the polynomial degree, on the
+floating-point precision and on the device, and which degree needs the least energy to solve a problem with a given number of unknowns.
+
+\paragraph{Setup.}
+The \texttt{CEED\_BPs} solvers BP1--BP6 were run for $p=1,\dots,8$ in FP64 and FP32 on one GPU of two systems at LRZ:
+an NVIDIA GH200 of the BEAST testbed and an Intel Data Center GPU Max 1550 of SuperMUC-NG Phase~2.\footnote{The authors
+acknowledge the Leibniz Supercomputing Centre (LRZ) for access to the BEAST testbed and to SuperMUC-NG Phase~2.} Both run
+the same source of the Kokkos kernels, without changes for either device, with \texttt{deal.II}~9.8.0 and Kokkos~5.3.1,
+the CUDA backend (CUDA~13.3) on the GH200 and the SYCL backend (Intel oneAPI~2025.3) on the GPU Max. A GPU Max 1550 consists of two tiles that act as separate devices, and one
+tile was used. The solver stays resident on the device and applies the operator or runs CG iterations
+for about seven seconds, during which the power is sampled every 0.1~s; the first 1.5~s are discarded. Every case
+was measured three times on a mesh with at most $10^7$ unknowns, and the figures show the mean. The 95\,\% confidence
+interval of the energy per unknown is 1.6\,\% of the mean on average and at most 14.5\,\% (GPU Max, BP2 at $p=3$ in FP32); for
+the energy of a solve it is 0.7\,\% on average and at most 3.0\,\%. Two differences between the meters limit the comparison of the devices. On the GH200 the
+power is that of the GPU as reported by the driver, without the CPU and memory of the module. On the GPU Max
+it is the energy counter of the whole card, which includes the idle second tile. The idle power is about 90~W
+for the GH200 and 115~W for the GPU Max card. Unless noted otherwise, the devices ran at their default operating point.
+
+\paragraph{Energy per unknown.}
+Figure~\ref{fig:rub_energy_dof} shows the energy of one CG iteration per unknown. On the GH200, the energy falls
+with the polynomial degree for all six problems and changes little above $p=4$: for BP3 in FP64 from 411~nJ at $p=1$
+to 64~nJ at $p=8$. The power under load varies only between 450 and 800~W over all cases, so the energy per unknown
+follows the inverse of the throughput and the degree with the highest throughput is also the most efficient
+one. The operator throughput measured here on one GH200, for example 13.5~GDoF/s for BP3 at $p=8$, agrees with
+the JUPITER results of Table~\ref{tab:rub_key} and Section~\ref{sec:rub_solver}. A CG iteration needs between 1.05 and 2.1 times the energy of
+one operator application. The factor is largest for the mass problems at high degree, where the vector updates
+of CG weigh most against the cheap operator. FP32 needs 53--66\,\% of the energy of FP64 for all problems and degrees.
+
+On the GPU Max, the FP32 results follow the same trends at a lower level: over all problems and degrees
+the GH200 needs 24--51\,\% of the energy of the GPU Max card per unknown and CG iteration. In FP64, the throughput
+on the GPU Max is irregular. The BP3 operator reaches 0.94~GDoF/s at $p=4$ and falls to 0.34~GDoF/s at $p=8$,
+whereas it reaches 3.6 and 4.3~GDoF/s in FP32, and the mass problems lose throughput at $p=4$, 5 and 7. The energy
+per unknown rises accordingly, and FP32 needs as little as 10\,\% of the energy of FP64 for BP3 and BP4 at $p=8$.
+Ahead-of-time and just-in-time compilation of the device code give the same rates for BP3. To locate
+the cause, the \texttt{CEED\_BK} kernels BK1, BK3 and BK5 were run on the same tile in both precisions. They do not
+show the loss: over all degrees the BK3 kernel reaches 30--87\,\% of its FP32 rate in FP64, mostly about half as
+expected from the data volume, against 8--32\,\% for the BP3 operator. Counted in the same unknowns, the BP3
+operator reaches 67--95\,\% of the kernel rate in FP32, but only 15--18\,\% in FP64 for $p=6$ to 8. Hand-written
+SYCL kernels for the same problems confirm that the device handles FP64, with 42--60\,\% of the FP32 rate for BK3
+from $p=2$. The loss therefore arises neither in the device nor in the compiler or Kokkos as such, but in the
+matrix-free operator around the sum factorization on this backend, that is, in the evaluation kernels of
+\texttt{deal.II} and their access to the vectors. The address calculations, which depend on the integer type of the
+indices and on absolute or relative addressing, are a candidate; this was not isolated further. The comparison of the devices also has to be read with the history of the code in mind: the same kernels run
+on both, but they were developed and tuned on the GH200 and on the AMD GPUs of Section~\ref{sec:rub_benchmarking},
+and less effort was spent on the GPU Max. Its lower and less regular rates may therefore reflect this
+difference in tuning as much as the hardware, and the FP64 results in particular should be read as the state of
+this software stack and not as a property of the device.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{lrz_energy_per_unknown_cg.pdf}
+\caption{Energy per unknown of one CG iteration for BP1--BP6 on one NVIDIA GH200 and on one tile of an
+Intel GPU Max 1550, in FP64 and FP32.}
+\label{fig:rub_energy_dof}
+\end{figure}
+
+Figure~\ref{fig:rub_energy_plane} shows the same measurements in the plane of efficiency against performance for
+the scalar problems, with the efficiency in unknowns times CG iterations per joule, the inverse of the energy per
+unknown. Because the power changes little, the points of the GH200 lie close to a line through the origin, and raising the degree
+moves along this line towards the upper right: for BP3 in FP64 from 1.7~GDoF$\cdot$iter/s and 0.002~GDoF$\cdot$iter/J at $p=1$ to
+9.5~GDoF$\cdot$iter/s and 0.016~GDoF$\cdot$iter/J at $p=8$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{lrz_efficiency_performance_cg.pdf}
+\caption{Efficiency against performance of a CG iteration at the default operating point, one point per polynomial
+degree, joined in order of the degree; the labels mark $p=1$ and $p=8$ of the GH200 in FP64.}
+\label{fig:rub_energy_plane}
+\end{figure}
+
+\paragraph{Energy to solution at equal error.}
+A lower energy per unknown at high degree does not by itself make high degrees more efficient, because the
+number of CG iterations grows with the degree. The growth reflects the conditioning of the operators: the
+Gauss--Lobatto nodes cluster towards the element boundaries, with a smallest spacing of order $h/p^2$, so the
+matrices become stiffer with the degree even at a fixed number of unknowns. The degrees were therefore compared on the same cube with the
+same number of unknowns per solution component ($4.8\times10^6$), solved in FP64 until the relative error of the solution falls below
+$10^{-4}$. The error is measured against the exact solution of the problem in a discrete $L_2$ norm, with
+Gauss--Lobatto quadrature in the nodes, so the error between the nodes is not seen. The iteration count for this
+target was determined beforehand by bisection and is the same on both devices; for BP3 it grows from 129 at $p=1$ to
+323 at $p=8$. At this target the comparison measures mostly the convergence of the iteration and not the
+approximation properties of the degrees. For the mass problems the exact solution is constant and lies in every
+finite element space, so there is no discretization error. For the Poisson problems the discretization error is far
+below the target at high degree, where the error still falls at $10^{-6}$, whereas linear elements come
+close to theirs, of about $6\times10^{-5}$ for BP3. A high degree is therefore not credited for reaching a given
+accuracy with fewer unknowns; such a comparison needs a mesh chosen for every degree and is left open.
+Figure~\ref{fig:rub_energy_sol} shows the result. On the GH200, the energy of a BP3 solve falls from 52.8~J per
+million unknowns at $p=1$ to about 20~J at $p=5$ and stays there up to $p=8$. For the Poisson problems BP3--BP6
+every degree between 3 and 8 needs 38--65\,\% of the energy of $p=1$, so the higher cost per iteration and the larger
+number of iterations are more than compensated by the higher throughput. For the mass problems BP1 and BP2,
+which converge in 13 to 91 iterations, the energy is lowest at $p=3$ and about twice that of $p=1$ at $p=8$.
+On the GPU Max a BP3 solve needs 362~J per million unknowns at $p=1$ and 109~J at $p=4$; above $p=5$ the energy rises
+again because of the irregular FP64 throughput. Table~\ref{tab:rub_energy_key} lists the lowest energy
+of every problem.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{lrz_energy_to_solution.pdf}
+\caption{Energy of a CG solve to a relative solution error of $10^{-4}$ in FP64, per million unknowns, on the same
+cube for every degree.}
+\label{fig:rub_energy_sol}
+\end{figure}
+
+\begin{table}[!htb]
+\setlength{\belowcaptionskip}{6pt}
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{Lowest measured energy of every problem and the polynomial degree $p$ at which it occurs: energy per
+unknown of one CG iteration, and energy of a solve to a relative solution error of $10^{-4}$ in FP64. GH200: power
+of the GPU. GPU Max 1550: power of the whole card with one of two tiles computing.}
+\label{tab:rub_energy_key}
+\begin{tabular}{@{}clrcrcrcrcrcrc@{}}
+\toprule
+ & & \multicolumn{8}{c}{CG iteration, nJ per unknown} & \multicolumn{4}{c}{Solve, J per $10^6$ unknowns}\\
+\cmidrule(lr){3-10}\cmidrule(l){11-14}
+ & & \multicolumn{4}{c}{GH200} & \multicolumn{4}{c}{GPU Max 1550} & \multicolumn{2}{c}{GH200} & \multicolumn{2}{c}{GPU Max 1550}\\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}\cmidrule(lr){11-12}\cmidrule(l){13-14}
+No. & Problem & FP64 & $p$ & FP32 & $p$ & FP64 & $p$ & FP32 & $p$ & FP64 & $p$ & FP64 & $p$\\
+\midrule
+1 & mass, scalar & 33.2 & 8 & 19.4 & 7 & 114 & 8 & 40.4 & 7 & 1.1 & 3 & 2.9 & 3 \\
+2 & mass, vector & 32.3 & 7 & 18.8 & 7 & 90.9 & 3 & 37.1 & 7 & 1.0 & 3 & 2.8 & 3 \\
+3 & Laplace, scalar & 63.7 & 8 & 35.9 & 7 & 439 & 4 & 100 & 8 & 19.8 & 5 & 109 & 4 \\
+4 & Laplace, vector & 58.4 & 8 & 32.9 & 7 & 397 & 4 & 86.8 & 7 & 17.5 & 4 & 101 & 4 \\
+5 & collocated, scalar & 44.9 & 7 & 26.0 & 7 & 214 & 5 & 69.0 & 8 & 16.2 & 7 & 69.9 & 3 \\
+6 & collocated, vector & 42.1 & 7 & 24.1 & 7 & 186 & 5 & 56.0 & 5 & 14.6 & 3 & 59.9 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Frequency scaling.}
+The default operating point is not the most energy-efficient one. On the GH200, the GPU clock was locked with
+\texttt{nvidia-smi} to values between 600 and 1800~MHz, against up to 1980~MHz by default, and BP1, BP3 and BP5
+were measured at $p=3$ and $p=6$ in both precisions with three repetitions. In this scan the power of the whole
+module was recorded besides that of the GPU. Figure~\ref{fig:rub_energy_freq} shows the power of the GPU against
+the clock. The power has two regimes: up to
+1200~MHz it grows by about 20~W per 100~MHz, above by about 40~W per 100~MHz, as expected when the supply voltage
+has to rise with the clock. At the default clocks the GPU draws up to 800~W and the module 885~W, against limits of
+900~W and 1000~W. All problems, degrees and precisions follow nearly the same curves.
+Figure~\ref{fig:rub_energy_freq_plane} places the clock settings in the same plane as Figure~\ref{fig:rub_energy_plane}.
+Unlike the degree, the clock does not move a case along a line through the origin: lowering it from the default
+first raises the efficiency at a small loss of throughput, up to a maximum at the change of regime, at 1200~MHz,
+and below that both efficiency and throughput fall. For BP3 at $p=6$ in FP64, the efficiency rises from 0.015 to
+0.019~GDoF$\cdot$iter/J while the throughput falls from 7.8 to 5.3~GDoF$\cdot$iter/s. Over all cases, a CG iteration
+at 1200~MHz needs in the median 28\,\% less energy of
+the GPU and 20\,\% less energy of the module at a 23\,\% lower throughput. A milder limit of 1400~MHz saves 14\,\% of
+the module energy for 13\,\% of the throughput. Below 1000~MHz the energy rises again, because the power that does
+not depend on the clock is spent over a longer run time: the CPU and memory of the module draw 80--89~W under
+load at every clock, so that at 600~MHz the module needs more energy than at the default clocks. Among the cases,
+BP3 at $p=6$ gains least, with 13--15\,\% of the module energy at 1200~MHz.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{lrz_freq_power_cg.pdf}
+\caption{Power of the GPU during CG iterations on one NVIDIA GH200 against the locked GPU clock. The rightmost
+point of each curve is the default operating point. The whole module draws 80--89~W more.}
+\label{fig:rub_energy_freq}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{lrz_freq_efficiency_performance_cg.pdf}
+\caption{Efficiency against performance of a CG iteration on one NVIDIA GH200, one point per clock setting from
+600~MHz to the default clocks (stars), with the power of the GPU. The labels mark the lowest clock, the most
+efficient clock and the default clocks on the uppermost curve; the other curves follow the same order.}
+\label{fig:rub_energy_freq_plane}
+\end{figure}
+
+\paragraph{Lessons learned.}
+For the matrix-free solvers considered here, the energy to solution is determined by the throughput: the power
+under load changes by less than a factor of two between all problems, degrees and precisions on a device, whereas
+the throughput changes by more than a factor of ten. Tuning for throughput and tuning for energy therefore
+coincide at a given operating point. Lowering the GPU clock offers a further 20\,\% of the module energy for about a
+quarter of the throughput, independently of the problem and degree, which makes it a setting for the operation
+of a system rather than for the design of the kernels. For Poisson-type problems, degrees of $p=3$ and above need about half
+the energy of linear elements for the same error on the same number of unknowns, and FP32 saves 34--47\,\% of the energy per iteration on the
+GH200 where the precision is sufficient, which supports the mixed-precision solvers of Section~\ref{sec:rub-dg-mg}.
