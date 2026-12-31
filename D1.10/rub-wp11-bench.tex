@@ -5,7 +5,7 @@
 A core activity of the RUB group was the optimization of the node-level
 performance of high-order finite element algorithms on GPUs. We
 developed three codes that measure the building blocks of the
-matrix-free infrastructure of deal.II.
+matrix-free infrastructure of \texttt{deal.II}.
 All three are written in C++ with Kokkos~\citep{kokkos}, so the same source runs on AMD and NVIDIA GPUs. This section
 compares the achieved performance on the LUMI (AMD MI250X) and JUPITER (NVIDIA GH200) systems of EuroHPC.
 \texttt{CEED\_BK} measures the element computation on one GPU, \texttt{CEED\_BPs}
@@ -361,7 +361,7 @@ p4est library~\citep{p4est}. Compared with the pure kernels, each operator appli
 To hide the exchange time, the elements of each GPU are split into three groups
 according to Figure~\ref{fig:rub_overlap}. Interior elements, i.e., elements without access to any off-process unknowns, are computed while messages are in transit, whereas elements at the halo
 are those with unknowns located on other MPI processes.
-The solver is the standard deal.II CG method without preconditioning. The diagonal (Jacobi)
+The solver is the standard \texttt{deal.II} CG method without preconditioning. The diagonal (Jacobi)
 preconditioner used in~\cite{fischer2020} is omitted, since it mainly affects the number of
 iterations and reduces the throughput per iteration only slightly (see Figure~\ref{fig:rub_jacobi} for BP3). The implementation builds on
 the GPU version of the data locality optimizations of \cite{Kronbichler2023},
@@ -388,12 +388,12 @@ timings do not directly show the exchange cost. \texttt{p-halox} (\emph{portable
 without any element computation. Each DoF is owned by exactly one GPU. Elements next to those of another GPU
 can also need DoFs that are owned there, so their own GPU stores copies of these DoFs, called \emph{ghost DoFs}. Together, they
 form its \emph{halo}. In every operator
-application, two deal.II operations keep owners and copies consistent. First, \texttt{update} sends the owned values to the ghost DoFs. After the
+application, two \texttt{deal.II} operations keep owners and copies consistent. First, \texttt{update} sends the owned values to the ghost DoFs. After the
 computation on the elements at the halo, \texttt{compress} sends the contributions collected in the ghost DoFs back to their owners and adds them there.
 \texttt{p-halox} times each operation and the \emph{full exchange} of both.
 
 The amount of data depends on which DoFs are stored as ghosts, so \texttt{p-halox} compares two ghost sets. The
-\textbf{relevant} set, used by the GPU matrix-free class of deal.II, contains all DoFs of the \emph{ghost elements}, which are the
+\textbf{relevant} set, used by the GPU matrix-free class of \texttt{deal.II}, contains all DoFs of the \emph{ghost elements}, which are the
 elements of other GPUs that touch the GPU's own elements. The element computation, however, needs only the DoFs of the GPU's own
 elements. The \textbf{active} set, used by \texttt{CEED\_BPs}, is therefore limited to the ghost DoFs on the faces, edges
 and corners shared with other GPUs. Section~\ref{sec:rub_halo} quantifies the costs of a larger set.
@@ -406,8 +406,8 @@ dies~\citep{lumi}. Every die has its own memory and acts as a separate GPU, so w
 rank per die and 8 ranks per node. A JUPITER node has four NVIDIA GH200 superchips with one GPU
 each~\citep{jupiter}, so we run one rank per GPU and 4 ranks per node. \emph{Per rank} therefore means per MI250X die
 on LUMI and per GH200 on JUPITER, which compares half an MI250X module with a whole GH200.
-The halo logs record the development version 9.9.0 of deal.II, Kokkos~5.1.99 and Cray~MPICH~8.1.32 on
-LUMI and deal.II~9.8.0, Kokkos~5.0.99 and Open~MPI~5.0.8 on JUPITER. The JUPITER solvers use the same versions
+The halo logs record the development version 9.9.0 of \texttt{deal.II}, Kokkos~5.1.99 and Cray~MPICH~8.1.32 on
+LUMI and \texttt{deal.II}~9.8.0, Kokkos~5.0.99 and Open~MPI~5.0.8 on JUPITER. The JUPITER solvers use the same versions
 as its halo runs.
 
 \textbf{Metrics.} We report four main quantities:
@@ -613,7 +613,7 @@ kernel itself is cheap. This makes the gather and scatter steps the most promisi
 target for further optimization of BP1 and BP2 on LUMI.
 
 On JUPITER, the operators keep 67 to 85\,\% of the kernel speed. For the mass problems, more is lost in CG, which reaches
-only about 55\,\% of the operator throughput. There, the vector updates and global sums are the more promising target.
+only about 55\,\% of the operator throughput. There, the vector updates and global sums take a larger share.
 
 \begin{table}[!htb]
 \setlength{\belowcaptionskip}{6pt}
@@ -739,7 +739,7 @@ $p$ & $2p+1$ & LUMI, 8 ranks & LUMI, 32 ranks & JUPITER, 4 ranks\\
 \end{tabular}
 \end{table}
 
-The larger volume also costs time. At $p=4$, the active set is always faster (Figure~\ref{fig:rub_ghost}). The
+The larger volume leads to a clear increase in the time for operator evaluation. At $p=4$, the active set is always faster (Figure~\ref{fig:rub_ghost}). The
 only exceptions at the other degrees are one problem size each at $p=2$ and $3$ on JUPITER. At the largest size with
 $p=4$, the exchange of the relevant set takes 6.0 times longer on 8 LUMI ranks, 7.0
 times on 32 LUMI ranks and 4.3 times on JUPITER. The time factor generally grows with the degree and
@@ -761,9 +761,10 @@ to 110--130~\textmu s with the active set and to \mbox{170--230~\textmu s} with 
 \textbf{Machine comparison.} For large halos within one node, a GH200 reaches 84~GB/s
 (\texttt{update}) and 60~GB/s (\texttt{compress}) at $p=4$. An MI250X die reaches 20 and
 14~GB/s (Figure~\ref{fig:rub_platforms}). Below about 100~kB per rank the setups are much closer,
-because latency dominates. The comparison has limits: the rank counts, the
-average number of ranks that each rank sends to (1.25 on JUPITER, 2.4 on 8 LUMI ranks) and the software versions
-differ.
+because latency dominates. However, due to different rank counts, the
+average number of ranks that each rank sends to is different, namely 1.25 on
+one JUPITER node and 2.4 on 8 LUMI ranks. Futhermore, the comparison also
+involves different software versions, not just the hardware alone.
 
 \begin{figure}[!htb]
 \centering
@@ -774,29 +775,32 @@ one MI250X die on LUMI and one GH200 GPU on JUPITER.}
 \end{figure}
 
 \textbf{Asymmetric bandwidth.} The two directions move the same amount of
-data. For large halos on a single node, \texttt{update} is the faster direction on both machines, most likely because
-\texttt{compress} also has to add the received values to the owned ones. On four LUMI nodes (32 ranks) with the
-active set, however, the order is reversed, which the add operation cannot explain. At $p=4$,
+data. For large halos on a single node, \texttt{update} is the faster direction on both machines.
+The main algorithmic difference is that
+\texttt{compress} has to add the received contributions to the owned vector range. On four LUMI nodes with 32 MPI ranks and when using the
+active set, however, the order is reversed for every degree: At $p=4$,
 \texttt{compress} keeps the 14~GB/s per rank of the single-node run, while
 \texttt{update} stays at 6 to 8~GB/s. At $p=8$, \texttt{update} peaks at 6.2~GB/s per rank
-and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s. The
-effect appears at every degree. With the relevant set, the slow
-direction changes: it is \texttt{compress} at $p=3$, $5$ and $7$ and \texttt{update} at the even
-degrees. At $p=1$ both peaks are similar. The logs name only the first of the four nodes, which is the same for both ghost sets of each degree. Node placement alone
-is therefore unlikely to explain why the slow direction changes. The available runs do not identify the cause.
+and drops to 3.2~GB/s at the largest size, while \texttt{compress} peaks at 14.8~GB/s.
+%The
+%effect appears at every degree. With the relevant set, the slow
+%direction changes: it is \texttt{compress} at $p=3$, $5$ and $7$ and \texttt{update} at the even
+%degrees. At $p=1$ both peaks are similar. The logs name only the first of the four nodes, which is the same for both ghost sets of each degree. Node placement alone
+%is therefore unlikely to explain why the slow direction changes. The available runs do not identify the cause.
+A definite cause for this behavior could not be identified yet, and is an ongoing topic of research. 
 
-\subsubsection{{Conclusions for deal.II}}
+\subsubsection{{Conclusions for \texttt{deal.II}}}
 
 On LUMI and JUPITER, the benchmarks follow the six CEED operators from a single kernel to a solver on one node and on up to 64 GPUs (on LUMI only BP1).
 They lead to three conclusions
-for the matrix-free infrastructure of deal.II:
+for the matrix-free infrastructure of \texttt{deal.II}:
 \begin{itemize}[nosep]
   \item \textbf{Kernels.} With batches, one kernel design covers all degrees from $p=1$ to $8$ on both machines. On LUMI, BK1 and BK3 reach about
         70\,\% of the nominal memory bandwidth at $p=2$. At $p=8$, the throughput on LUMI drops mainly because of the
         smaller shared memory, while JUPITER keeps more than 90\,\% of its best mass and Laplace throughput.
-  \item \textbf{Solvers.} CG is fastest at $p=4$ to $7$. The most promising target for further optimization of the mass problems
-        depends on the machine: gathering and scattering the unknowns on LUMI, the vector work of CG on JUPITER. BP3 to BP6 need a preconditioner in practice.
-  \item \textbf{Communication.} The active ghost set is sufficient for these operators and almost always faster. With
+  \item \textbf{Solvers.} The CG solver provides highest throughput at polynomial degrees $p=4$ to $7$. The most promising target for further optimization of the mass problems
+        depends on the machine. On LUMI, gathering and scattering of the unknowns is a crucial bottleneck. On JUPITER, the larger share of vector operations within the CG solver suggests to explore further algorithmic variants to reduce the memory access, such as finding what of the more advanced CPU variants of \cite{Kronbichler2023} can be used, or mixed-precision strategies as the ones by \cite{Guo2026}. BP3 to BP6 also crucially depend on the quality of preconditioners.
+  \item \textbf{Communication.} The active ghost set is sufficient for these operators and almost always faster, confirming the experience of CPU algorithms from \cite{KronbichlerKormann2012}. With
         many unknowns per GPU, the exchange hardly limits the scaling. With few unknowns, JUPITER loses efficiency much
         earlier than LUMI, mostly inside the operator.
 \end{itemize}

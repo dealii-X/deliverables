@@ -227,10 +227,11 @@ The performance assessment report of POP3 is not yet available. Two circumstance
 have delayed it: the complexity of \texttt{deal.II} and of its software dependencies,
 which makes the installation on a new system laborious, and the limited availability
 of JUPITER, which was down for large parts of the recent months. In the meantime, we
-resolved many of the scalability issues ourselves. The measures of
-Section~\ref{sec:rub-dg-mg}, namely the ghost exchange with a single packing kernel
+resolved many of the scalability issues ourselves, based on the lessons learned
+from our interaction with the POP3 team and their general guidance. As reported in
+Section~\ref{sec:rub-dg-mg}, we optimized the ghost exchange with a single packing kernel
 and a single device synchronization, the overlap of communication and computation,
-and the coarse levels on the CPU cores, address the communication latency on the
+and the coarse levels on the CPU cores, to address the communication latency on the
 coarse levels of the multigrid hierarchy that motivated the assessment.
 
 The collaboration is ongoing and continues beyond this report. An independent
@@ -304,35 +305,39 @@ in our work are thus:
 \item Solve linear system for velocity in FP32; typically with accurate
   initial guess this requires at most a reduction by $10^2$ to $10^3$.
 \end{itemize}
+The mixed-precision strategy enabled a reduction of run time by around
+1.7$\times$ compared to a pure FP64 computation with the same solver
+tolerances and algorithmic ingredients, and thus the same solution quality.
 These operators establish a solid foundation for exascale simulations of the incompressible Navier--Stokes equations.
 
 
 \input{rub-wp11-bench}
 
-\subsection{Turbulent flow simulations at large scale}
+\subsection{Large-scale turbulent flow simulations}
 \label{sec:rub-periodic-hill}
 
 The periodic hill flow is an established benchmark for separated, wall-bounded turbulent
 flow: the flow detaches behind a hill, forms a recirculation bubble and reattaches before the
-next hill, which makes it a demanding test for incompressible flow solvers. Together with another collaborator,
-Richard Schussnig, we performed direct numerical simulations (DNS) of this benchmark at
-the Reynolds numbers $\mathrm{Re}_H = 5{,}600$, $10{,}595$ and $19{,}000$, based on the hill
-height $H$, with the $H(\mathrm{div})$-conforming solver for the incompressible Navier--Stokes
-equations of Section~\ref{sec:rub-rt-ns}. A manuscript is in preparation.
+next hill, which makes it a demanding test for incompressible flow solvers. Together with
+Richard Schussnig, a member of the RUB team in the first project year, we performed direct numerical simulations (DNS) of this benchmark at
+the Reynolds numbers $\mathrm{Re}_H = 5{,}600$, $10{,}595$ and $19{,}000$. The Reynolds number is based on the hill
+height $H$, using the $H(\mathrm{div})$-conforming solver for the incompressible Navier--Stokes
+equations of Section~\ref{sec:rub-rt-ns}. This test case represents one step towards the typical application settings in biomedical flows. A manuscript is in preparation.
 
 \paragraph{Method.}
 The solver uses the consistent splitting scheme with an $H(\mathrm{div})$-conforming
 discontinuous Galerkin discretization of the velocity, which removes the penalty terms that
-are otherwise needed to enforce the continuity of the normal velocity. It is implemented in
-the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II}: all operators
-are applied with sum factorization and SIMD vectorization over batches of cells, the
+are needed to enforce the continuity of the normal velocity and reduce point-wise divergence errors for standard discontinuous Galerkin solvers. Since the solvers involves many time steps,
+the CPU version of the code was tuned here as a preparation step for porting a
+GPU solver to the same application after the project end. The case is implemented in
+the ExaDG flow solver~\citep{Arndt2020} on top of the matrix-free framework of \texttt{deal.II} on a dedicated brach at \url{https://github.com/kronbichler/exadg/tree/minimal_matrix_free}: all operators
+are applied with matrix-free algorithms using sum factorization and SIMD vectorization over batches of cells~\cite{KronbichlerKormann2019}, the
 spanwise periodicity is exploited in the operator evaluation, and the pressure Poisson
-equation is preconditioned by the mixed-precision hybrid multigrid method. The simulations
-use polynomial spaces with $k=5$ to $8$ nodes per cell and direction, i.e., up to seventh
-order in space, and third order in time. The mesh follows the hill geometry
-(Figure~\ref{fig:rub-ph-mesh}). The simulations comprise up to 604 million grid points at
-$\mathrm{Re}_H=10{,}595$, and runs with up to 2.04 billion grid points at
-$\mathrm{Re}_H=19{,}000$ are ongoing.
+equation is preconditioned by the mixed-precision hybrid multigrid method as described above. The simulations
+use polynomial spaces with $k=5$ to $8$ nodes per cell and direction, i.e., up to seventh-order polynomials in space, and a third-order accurate time integrator. The mesh follows the hill geometry
+(Figure~\ref{fig:rub-ph-mesh}). The simulations comprise up to the equivalent of 604 million grid points (2.4 billion unknowns for velocity and pressure) at
+$\mathrm{Re}_H=10{,}595$, and the equivalent of 3.24 billion grid points (13.0 billion unknowns for velocity and pressure) at
+$\mathrm{Re}_H=19{,}000$, involving on the order of 10 million time steps in several resolution levels each.
 
 \begin{figure}[htbp]
 \centering
@@ -346,21 +351,25 @@ mesh.}
 At $\mathrm{Re}_H = 5{,}600$ and $10{,}595$, the mean flow and most turbulence statistics agree
 with the reference DNS of \citet{KrankHills2018} within the sampling error
 (Figure~\ref{fig:rub-ph-velocity}), and they do not change between $k=6$, 7 and 8, i.e., they
-are converged in resolution. With $k=6$, the solver needs about as many grid points per volume
+are converged in resolution. With $k=6$, the solver involves about as many grid points per volume
 as the reference DNS. Beyond the resolution, the study
 quantifies two further sensitivities of the benchmark. First, the quantities of the
 recirculation zone, e.g., the reattachment point and the skin friction, converge slowly in
-time: we estimate their sampling error by block averaging and jackknife methods and find that
+time: we estimate their sampling error by block averaging and basic statistical methods and find that
 even the reference DNS, averaged over 61 flow-through times, is uncertain in the reattachment
-point by about $0.06$--$0.08\,H$. Second, a domain width of $6.75\,H$ instead of the benchmark
-width of $4.5\,H$ increases the near-wall turbulence kinetic energy in the recirculation zone by
-about 9\%, while the mean flow remains unchanged. Furthermore, we optimized the mesh by moving
-its points such that the ratio of the grid size to the Kolmogorov length $h/\eta$ is evened
-out; the displacement is computed from a linear elasticity problem. With
+point by about $0.06$--$0.08\,H$. Second, variations of the domain width
+and their influence on mean velocities and turbulence kinetic energy have been assessed.
+%of $6.75\,H$ instead of the benchmark
+%width of $4.5\,H$ increases the near-wall turbulence kinetic energy in the recirculation zone by
+%about 9\%, while the mean flow remains unchanged.
+
+In terms of method development, we optimized the mesh by moving
+its points such that the ratio of the grid size to the Kolmogorov length $h/\eta$ is distributed
+more evenly than with meshes traditionally used, using a mesh displacement computed from a linear elasticity problem subject to stiffness derived from the flow features. With
 the same number of grid points, the maximum of $h/\eta$ decreases from 5.2 to 3.7. At
 $\mathrm{Re}_H = 19{,}000$, where fully resolved data are scarce, all discretizations agree
 with each other and with experimental data in the mean velocities, and the runs that provide
-new reference data are being completed. The statistics, including their confidence
+new reference data are ongoing as of writing the report. The statistics, including their confidence
 intervals, will be published as reference data.
 
 \begin{figure}[htbp]
@@ -373,9 +382,95 @@ Shaded areas are the 95\% confidence intervals of the time averages.}
 \label{fig:rub-ph-velocity}
 \end{figure}
 
-\paragraph{Adaptivity and semi-coarsening.}
-% Owner: Martin (item 8 of his list; one page on experiments and tradeoffs).
-\textit{[To be provided by Martin.]}
+\paragraph{Algorithmic innovations.}
+Even though the main thrust of dealii-X is on fast GPU execution and use of
+exascale computers that are primarily GPU-based, we consider the further
+development of the already mature matrix-free CPU infrastructure of
+\texttt{deal.II} equally important. On the one hand, a broader architecture
+supports makes the software project more resilient to future hardware
+developments out of the consortium's control, which is especially relevant for
+the EU where most CPU and GPU hardware is currently coming from abroad. On the
+other hand, the developments we make for one type of architecture are often
+available as inspiration for the other, as indicated in several places above.
+
+The starting point was an optimized software stack that was optimized in the
+prior PDExa project, a project funded by the SCALEXA initiative of the German
+Federal Ministry of Research, Technology and Space between 2022 and
+2025. Compared with the code at the end of 2025, the run time for big runs at
+more than 1 billion equivalent grid points was reduced by more than factor of
+four. The main innovations are the following:
+\begin{itemize}[nosep]
+\item The elaborate \textbf{mixed-precision strategy} reported in
+  Sec.~\ref{sec:rub-rt-ns} allowed for reduction of run time by 1.7$\times$.
+\item The meshes refined from the base mesh of Fig.~\ref{fig:rub-ph-mesh}
+  involve a strong boundary layer with aspect ratios of $20:1$ or more. We
+  therefore implemented a \textbf{multigrid semi-coarsening strategy} that
+  reduces the aspect ratios in up to two steps towards mostly isotropic
+  elements with aspect ratios of at most 3--4. The implementation started from
+  the non-nested multigrid concepts of \cite{Feder2024} and was subsequently
+  embedded into a geometrically nested interpolation operator based on
+  anisotropic sum factorization within a non-nested geometry search, as a mean
+  to avoid the bottleneck of the generic non-nested concept. With this, we
+  could reduce the iteration count for the pressure Poisson solver from 5--7
+  to an average iteration count over a million time steps of a mere 1.4. Note
+  that the initial-guess as described in Sec.~\ref{sec:rub-rt-ns} necessitates
+  a typical required residual reduction of around $10^2$ only. While the
+  multigrid hierarchy gained two additional levels with additional cost, the
+  Poisson solver time was still reduced by a factor of more than 2$\times$, or
+  around 1.3$\times$ for the complete simulation.
+\item To further boost the efficiency of semi-coarsening, the \textbf{adaptive
+    mesh} features of the \textbf{multigrid infrastructure} of
+  \texttt{deal.II} as described in \cite{Munch2023} were used to more
+  aggressively coarsen cells away from boundary layers.
+\item A crucial improvement for multigrid scalability for production runs on
+  up to 9,216 CPU cores of the Helma-CPU system of the NHR@FAU system in
+  Erlangen, Germany, were \textbf{load rebalancing strategies with MPI-3
+    shared memory} during transfer that combine the efficiency of the
+  first-child and complete-rebalancing policies from \cite{Munch2023}, based
+  on the observation that coarser levels can tolerate a load imbalance, as
+  long as the waiting times from inter-node transfer are kept down. This is
+  also very important for the GPU developments in several packages of
+  dealii-X.
+\item We used the \textbf{fast-diagonalization smoothers} from
+  \cite{Munch2024}, but switched from additive Schwarz smoothing to
+  block-Jacobi to reduce communication overhead and increase data locality,
+  which improved the throughput of the pressure Poisson solver by around
+  1.4$\times$ compared to point Jacobi (or 1.6$\times$ if we had used the
+  prior additive Schwarz method).
+\item The \textbf{data locality optimizations} by \cite{Kronbichler2023} were
+  ported to the Raviart--Thomas momentum operator; while overall more
+  challenging than continuous elements due to face integrals, we could
+  nonetheless reduce memory transfer by 30\% and thus increase throughput of
+  the momentum solver. Furthermore, also the right-hand computation,
+  extrapolation/projection of initial guesses and other vector operations
+  within the solver were established with advanced data locality
+  optimizations.
+\item Since the momentum system is symmetric positive definite with moderate
+  condition number, we switched the momentum solver from a point-Jacobi
+  preconditioned conjugate gradient solver to a \textbf{point-Jacobi
+    preconditioned Chebyshev iterative solver} based on the eigenvalue bounds
+  from the CG solver, using infrastructure added to deal.II in
+  PR\href{https://github.com/dealii/dealii/pull/19871}{\#19871}\footnote{retrieved
+    on 29.12.2026} This solver reduces the vector access by a factor of more
+  than 2 in a memory-bound solver, leading to a speedup of 1.7$\times$ of the
+  momentum solver or 1.3$\times$ of the overall solver. Part of the
+  improvements came from combining this solver run in FP32 with a point-Jacobi
+  diagonal in BF16 format. We combined the solver with a conjugate gradient
+  fall-back and optimized coefficients for best throughput.
+\item Various \emph{cache optimizations} of sum factorization on CPUs with
+  SIMD vectorization across cells, by reducing the size of local arrays and
+  rearrangements of operations, lead to another 1.1$\times$ overall speedup.
+\end{itemize}
+To summarize, production runs achieve a throughput per node (equipped with
+2\,$\times$\,192 core AMD EPYC 9965 processors and 24 memory channels at 5,600
+MT/s) of 1.2--1.5\,GDoF/s per node for a complete time step, which includes a
+momentum solver with around 7 Chebyshev iterations, a pressure Poisson solver,
+evaluation of all right-hand sides and convective terms. Compared to a per-GPU
+throughput of the BP3 benchmark of around 9 GDoFs per CG iteration per second
+on a single GPU of GH200 (at around 700 W power consumption, compared to 1000
+W nominal power for 2 CPU sockets plus the power for memory), these numbers
+are impressive and show the potential of whole-application tuning and novel
+algorithms.
 
 \subsection{Matrix-free algorithms for the Vlasov--Poisson problem}
 \label{sec:rub-vlasov}
@@ -533,4 +628,19 @@ solver in Section~\ref{sec:rub-dg-mg}.
 \subsection{Coupled problems}
 \label{sec:rub-coupled}
 % Owner: Martin. 
-\textit{[To be provided by Martin.]}
+
+As a final activity, the RUB group also contributed to performance tuning of
+algorithms for coupled problems used by partners in the consortium, by the
+following actions:
+\begin{itemize}[nosep]
+\item Identification of most efficient evaluation strategies for finite
+  element assembly in mixed-dimensional evaluation routines.
+\item Improvements of parallel partitioning for both large networks of
+  one-dimensional grids embedded in 3D space as well as three-dimensional
+  grids, both with p4est-based meshes, partitioning of (coarser auxiliary)
+  meshes with ParMETIS.
+\item Tuning of setup routines in the \texttt{deal.II} library.
+\end{itemize}
+Quantitative evaluations of performance were only made at moderate scale with
+up to a few hundreds of CPU cores, and activities to further exploit the
+parallel capabilities of coupled operators are ongoing as of December 2026.
