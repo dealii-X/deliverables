@@ -363,19 +363,27 @@ The main results are the following.
 
 The limits are stated in D2.5. The coupling is one-way from the heart to the other models: the pressure computed in the circulation is not fed back to the heart, and the cell does not act back on the tissue. The runs test the execution and the consistency of the coupled workflow at moderate size. The \emph{Virtual Human} is therefore the framework in which the large-scale solvers of the individual organs can be combined, and this combination is the natural next step after the project.
 
+\newpage 
+
 \section{{WP3: Co-design, technology exploitation and energy efficiency}}
 \label{sec:wp3}
 
-WP3 measured the finite element kernels on current accelerators, compared programming models and measured the energy consumption of the solvers. Table~\ref{tab:wp3} lists the four tasks. The details are in D3.2, D3.3 and D3.4, and in the benchmark sections of D1.10.
+WP3 measured the finite element kernels on current accelerators, compared programming models and measured the energy consumption of the solvers. Table~\ref{tab:wp3} lists the four tasks. The details are in D3.2, D3.3 and D3.4, and in D1.10.
 
 \begin{tasktable}{Tasks of WP3.}{tab:wp3}
-WP3.1 M1--M22 & Benchmarking on emerging hardware & Public benchmark suite (CEED bake-off kernels and problems, extended to Raviart--Thomas elements) run on NVIDIA and AMD accelerators (milestone 3). Batched evaluation doubles the speed for linear elements. & \achieved & D3.2, D3.4\\
+WP3.1 M1--M22 & Benchmarking on emerging hardware & Public benchmark suite (CEED bake-off kernels and problems, extended to $H(div)$--conforming elements, elasticity operators) run on NVIDIA, AMD and Intel accelerators (milestone 3). Batched evaluation doubles the speed for linear elements. & \achieved & D3.2, D3.4\\
 WP3.2 M6--M22 & Supporting accelerator programming paradigms & Domain-specific kernel generation, kernel specialization and just-in-time compilation were evaluated against the \texttt{Kokkos} kernels. & \achieved & D3.4\\
 WP3.3 M11--M27 & Performance portability & The same source runs on NVIDIA (JUPITER), AMD (LUMI) and Intel (SuperMUC-NG Phase~2, through SYCL) GPUs; weak-scaling efficiency on LUMI is 96\% from 8 to 512 GPU dies. & \achieved & D3.4, D1.10\\
 WP3.4 M17--M27 & Energy and performance profiling & Performance analysis workflow and energy measurement method defined. Energy of the benchmark solvers measured on one NVIDIA GH200 and one Intel GPU Max 1550. On the GH200, the energy per unknown and iteration of the Poisson solver falls from 411\,nJ at degree 1 to 64\,nJ at degree 8; single precision needs 53--66\% of the energy of double precision; a lower GPU clock saves 20\% of the module energy for 23\% of the throughput. The applications were not measured. & \mainly & D3.3, D3.4, D1.10\\
 \end{tasktable}
 
-\paragraph{Connection to other Centres of Excellence.} The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. In the meantime, the communication cost on the coarse multigrid levels was reduced with the guidance of the POP3 team. The collaboration continues after the project (D1.10).
+\paragraph{Connection to other Centres of Excellence.} dealii-X worked with the other Centres of Excellence mainly through the coordination action CASTIEL2. From November 2024 the consortium took part in the regular meetings of the Centre of Excellence leaders, and it named champions and deputy champions for the CASTIEL2 areas of competences, training, industry contacts and communication. The consortium contributed descriptions of \dealii, \texttt{PSCToolkit}, \texttt{MUMPS} and the application codes to the CASTIEL2 collection of Centre of Excellence codes, together with their porting status on LUMI, Leonardo and JUPITER. CASTIEL2 presented \dealii as its ``Code of the Month'' in July 2025. The project was represented at the all-hands meeting of the National Competence Centres and Centres of Excellence in Tallinn in September 2025. Work on continuous integration and deployment was started with the CASTIEL2 team and the European Environment for Scientific Software Installations (EESSI) (D3.1, D5.2).
+
+The consortium also took part in joint events with other Centres of Excellence. These were a joint Kokkos workshop in February 2025, the workshop on the readiness of extreme-scaling applications at ISC 2025, the HiDALGO2 clustering event, a minisymposium at SIAM PP 2026 organised together with EoCoE, the panel on the challenges of the Centres of Excellence at HiPEAC 2026, and the EuroHPC JU stand at ISC 2026 (D5.2, D5.3).
+
+The collaboration with the POP3 Centre of Excellence was established after the intermediate review. Members of POP3 took part in the dealii-X workshop in Garching in October 2026. The performance assessment of the multigrid solver by POP3 is not yet available, because of the effort to install \dealii and its dependencies and because JUPITER was unavailable for large parts of the last months. In the meantime, the communication cost on the coarse multigrid levels was reduced with the guidance of the POP3 team. The collaboration continues after the project (D1.10).
+
+\newpage
 
 \section{{WP4: Dissemination, communication and exploitation}}
 \label{sec:wp4}
