@@ -41,11 +41,16 @@ the GH200 needs 24--51\,\% of the energy of the GPU Max card per unknown and CG 
 on the GPU Max is irregular. The BP3 operator reaches 0.94~GDoF/s at $p=4$ and falls to 0.34~GDoF/s at $p=8$,
 whereas it reaches 3.6 and 4.3~GDoF/s in FP32, and the mass problems lose throughput at $p=4$, 5 and 7. The energy
 per unknown rises accordingly, and FP32 needs as little as 10\,\% of the energy of FP64 for BP3 and BP4 at $p=8$.
-Ahead-of-time and just-in-time compilation of the device code give the same rates for BP3. The cause was not
-isolated. The pattern is consistent with code generation for the device, such as the sub-group size chosen by the
-compiler, register spills, which are more likely with the 8-byte values of FP64, or the address calculations, which
-depend on the integer type of the indices and on absolute or relative addressing. The compiler emits warnings
-for these kernels. The comparison of the devices also has to be read with the history of the code in mind: the same kernels run
+Ahead-of-time and just-in-time compilation of the device code give the same rates for BP3. To locate
+the cause, the \texttt{CEED\_BK} kernels BK1, BK3 and BK5 were run on the same tile in both precisions. They do not
+show the loss: over all degrees the BK3 kernel reaches 30--87\,\% of its FP32 rate in FP64, mostly about half as
+expected from the data volume, against 8--32\,\% for the BP3 operator. Counted in the same unknowns, the BP3
+operator reaches 67--95\,\% of the kernel rate in FP32, but only 15--18\,\% in FP64 for $p=6$ to 8. Hand-written
+SYCL kernels for the same problems confirm that the device handles FP64, with 42--60\,\% of the FP32 rate for BK3
+from $p=2$. The loss therefore arises neither in the device nor in the compiler or Kokkos as such, but in the
+matrix-free operator around the sum factorization on this backend, that is, in the evaluation kernels of
+\texttt{deal.II} and their access to the vectors. The address calculations, which depend on the integer type of the
+indices and on absolute or relative addressing, are a candidate; this was not isolated further. The comparison of the devices also has to be read with the history of the code in mind: the same kernels run
 on both, but they were developed and tuned on the GH200 and on the AMD GPUs of Section~\ref{sec:rub_benchmarking},
 and less effort was spent on the GPU Max. Its lower and less regular rates may therefore reflect this
 difference in tuning as much as the hardware, and the FP64 results in particular should be read as the state of
