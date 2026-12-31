@@ -250,11 +250,15 @@ WP2 developed the organ simulators and the low-code platform. The main results a
     \item Mechanobiology: a cell model that couples contact mechanics with receptor transport, verified and compared with \emph{in vitro} data.
     \item \texttt{dealii-X} platform: the low-code platform \texttt{Coral}, which builds and runs the \emph{Virtual Human}, a workflow of eight coupled organ and cell models (Section~\ref{sec:virtual-human}).
 \end{itemize}
-Table~\ref{tab:interop} shows which building blocks of WP1 each application uses at the end of the project.
+Table~\ref{tab:interop} shows which building blocks of WP1 each application
+uses at the end of the project. We note that many improvements made by WP1.1
+and WP1.2 referred to generic features of the deal.II library that are
+benefitting many \dealii-based applications by faster setup times, better
+scalability or extended features, and are thus not explicitly listed here.
 
 \begin{table}[H]
 \centering
-\caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used. \confirm{Martin, please check this.}}\label{tab:interop}
+\caption{Use of the WP1 building blocks and of the platform in the lighthouse applications. $\bullet$: used in the application code; $\circ$: assessed on data or a test case of the application, not part of its production solver; --: not used.}\label{tab:interop}
 \medskip
 \footnotesize
 \renewcommand{\arraystretch}{1.3}
@@ -275,15 +279,15 @@ WP2.5 Mechanobiology & -- & -- & $\bullet$ & $\bullet$ & -- & -- & -- & $\bullet
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:wp2} lists the 32 tasks. The details are in D2.5 and, for earlier results, in D2.1 to D2.4, D2.6 and D2.7.
+Table~\ref{tab:wp2} lists the status of all 32 tasks in WP2. The details are described the deliverable report D2.5 and, for earlier results, in D2.1 to D2.4, D2.6 and D2.7.
 
 \begin{tasktable}{Tasks of WP2.}{tab:wp2}
 \multicolumn{5}{@{}l}{\textbf{WP2.1 Lungs: exascale simulations of the respiratory system (TUM)}}\\
-WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model and polynomial multigrid reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. & \mainly & D2.4, D2.5\\
-WP2.1.2 M7--M11 & Scalable geometry description in \texttt{ExaDG} & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial. & \mainly & D2.5\\
+WP2.1.1 M1--M6 & Performance optimization of the coupled flow-transport model & The work was refocused on alveolar mechanics (deviation reported in the first reporting period): a GPU solver with surfactant model and polynomial multigrid reproduces the CPU reference; a breathing cycle with 12.8 million unknowns takes 14 to 32 minutes on four GPUs. CFD solvers were also advanced for CPUs and ported to GPUs & \mainly & D2.4, D2.5, D1.10\\
+WP2.1.2 M7--M11 & Scalable geometry description in \texttt{ExaDG} & Simulations on an alveolar geometry from synchrotron tomography (2.78 million tetrahedra). The mesh is still read and distributed in serial, albeit the infrastructure in \dealii was enhanced by lower setup times and memory usage. & \mainly & D2.5\\
 WP2.1.3 M12--M17 & Coupling of 3D and reduced-order models & The coupling of 3D and reduced-order models was developed for vascular networks in WP2.4 and WP1.2. For the lungs, a whole-lung model passes its deformation to the alveolar model in the \emph{Virtual Human} (one-way coupling). & \partially & D2.5\\
-WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 A100 GPUs; eight breathing cycles on the realistic geometry. The scaling study on EuroHPC systems was postponed. & \mainly & D2.5\\
-WP2.1.5 M23--M27 & Extension to related applications in the human body & Not documented in the deliverables. \confirm{Martin, please check this.} & \open & --\\
+WP2.1.4 M18--M22 & Large-scale lung simulation & 2.31 billion unknowns on 32 A100 GPUs; eight breathing cycles on the realistic geometry. The scaling study on EuroHPC systems was postponed due to limited system availability. & \mainly & D2.5\\
+WP2.1.5 M23--M27 & Extension to related applications in the human body & Contributions to matrix-free methods and multigrid solver ingredients are available as components of the \dealii library. For example, the progress of the heart models in WP2.2 relied one several developments made in the initial project phase. The GPU kernels were not used yet, since additional performance tuning and method development within the alveolar model was prioritized higher in the last project months. & \partially & --\\
 \midrule
 \multicolumn{5}{@{}l}{\textbf{WP2.2 Heart: exascale simulations in cardiac computational medicine (POLIMI)}}\\
 WP2.2.1 M1--M6 & High-order finite elements in \texttt{life$^x$} & Elements up to degree 4 with matrix-free operators; cubic elements give a 5 times smaller error in one third of the time. & \achieved & D2.5\\
