@@ -165,24 +165,23 @@ New configuration options of the library to support \texttt{PSCToolkit} and \tex
 \achieved & D1.1, D1.9, D1.10\\
 O3 Exascale adoption &
 The digital twins of human organs use the new exascale modules &
-The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses \texttt{MUMPS} with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. No application uses \texttt{PSCToolkit} in production (Table~\ref{tab:interop}). &
+The lung solver uses the GPU matrix-free operators with polynomial multigrid, the brain solver uses \texttt{MUMPS} with block low-rank compression, the heart solver uses matrix-free operators and $p$-multigrid on CPUs, and the liver solver uses the coupling operators for non-matching meshes. \confirm{No application uses \texttt{PSCToolkit} in production (Table~\ref{tab:interop}). Ivan: it was demonstrated on  the electrophysiology case, but I a not sure how we want to frame this well}. &
 \mainly & D2.5\\
 O4 Resolution &
-Lungs, heart and brain simulators achieve a 10x resolution increase &
+Lungs, heart and brain simulators achieve a 10x resolution increase w.r.t. current implementations &
 Brain: 24.3 million unknowns at MRI resolution, 38 times the benchmark at project start and 7.4 times the first full-brain mesh. Heart: electromechanics with about 460 million unknowns. Lungs: 2.31 billion unknowns on a periodic alveolar mesh and 12.8 million on the tomography-based geometry. These sizes are more than ten times those at project start. \confirm{baselines at project start for heart and lungs to be stated} &
 \achieved & D2.5\\
 O5 Exascale software framework &
 Existing codes can switch between supported libraries and tools &
-The \texttt{PSCToolkit} wrappers mirror the PETSc and \texttt{Trilinos} wrappers, so that changing the preconditioner needs no structural change of the application; \texttt{MUMPS} replaced SuperLU\_DIST in the brain solver as a drop-in; the same GPU source runs on NVIDIA and AMD accelerators. &
+The \texttt{PSCToolkit} wrappers mirror the \texttt{PETSc} and \texttt{Trilinos} wrappers, so that changing the preconditioner needs no structural change of the application; \texttt{MUMPS} replaced SuperLU\_DIST in the brain solver as a drop-in; GPU portability is ensured via \texttt{Kokkos} and extensively verified on GPU accelerators from main vendors: NVIDIA, AMD \confirm{and Intel?}. &
 \achieved & D1.6, D1.7, D1.10\\
 O6 User interface &
 An exascale digital twin can be created via a low-code graphical user interface &
-The \texttt{Coral} platform builds and runs the Virtual Human, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. The runs test execution and coupling, not parallel performance. &
+The \texttt{Coral} platform builds and runs the \emph{Virtual Human}, a workflow of eight coupled models (158 nodes), from a graphical editor and a dashboard, on a workstation and on an HPC system through SSH and Slurm. \confirm{The runs test execution and coupling, not parallel performance.} &
 \achieved & D2.5, D2.7\\
 O7 User and developer base &
-New users and developers employ or develop the created modules (publications not related to the project) &
-The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public webinar series. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). \confirm{users or publications outside the consortium} &
-\partially & D4.6, D4.7\\
+New users and new developers employ and/or begin developement of the created modules &
+The modules are part of \dealii and its code gallery and are available to all users of the library. Training took place at the Research School in Trieste (December 2025), the dealii-X workshop in Garching (October 2026) and the public seminar series of five sessions. The last session, the webinar ``Building a Virtual Human with dealii-X: Connecting Models Across Organs and Scales'', was organised by the VPH Institute on 21 December 2026 and had 75 attendees. A project video on the project website presents the project to a general audience. The project produced 18 journal articles and 15 preprints (Section~\ref{sec:publications}). \confirm{users or publications outside the consortium? virtual human paper? other planned ``experience'' papers?} & \partially & D4.6, D4.7\\
 \end{longtable}
 }
 
