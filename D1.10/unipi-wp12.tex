@@ -1,0 +1,170 @@
+\begingroup
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\renewcommand{\arraystretch}{1.2}
+\setlength{\belowcaptionskip}{5pt}
+From August to December 2026, the UNIPI team addressed a practical question for WP2:
+How can we retain the hemodynamic load on an organ without resolving
+three-dimensional flow in every vessel? We coupled a vascular graph to
+a solid on an independent mesh and tested block and low-rank
+preconditioners for the resulting systems.
+
+\subsection{Distributed meshes and coupling operators}
+
+\paragraph{WP1.2.1. \texttt{Gmsh} and milestone 5.}
+In September 2025, \texttt{deal.II} integrated the partitioned mesh reader
+described in D1.1 and D1.4. \texttt{GridIn::read\_partitioned\_msh}
+builds a fully distributed triangulation directly from \texttt{Gmsh} partitions
+with ghost cells, avoiding serial mesh import and repartitioning.
+The regression suite covers partitioned input and step-40 variants
+on simplex and quadrilateral meshes. The first project review confirmed
+milestone 5. In November 2026, we corrected cell offsets in \texttt{deal.II}
+when serializing fully distributed triangulations for restart.
+
+\paragraph{WP1.2.2. Non-matching meshes and milestone 7.}
+The common infrastructure with RUB uses remote point evaluation and
+\texttt{FECouplingValues} to evaluate finite element fields across mesh
+partitions. The project demonstrated coupling by penalties and by
+distributed Lagrange multipliers (D1.4, D1.7 and D2.3). The first review
+confirmed milestone 7, led by RUB. Two \texttt{deal.II} pull requests
+remain under review.
+\href{https://github.com/dealii/dealii/pull/19525}{PR~\#19525} adds
+an interface for assembling interpolation and penalty terms on
+independently distributed meshes.
+\href{https://github.com/dealii/dealii/pull/18888}{PR~\#18888} introduces
+the step-80 tutorial on immersed fluid--structure interaction.
+
+\href{https://github.com/luca-heltai/immersx}{\texttt{ImmersX}} is a \texttt{deal.II}-based
+library for coupling finite element fields on independent meshes.
+In November 2026, we extended assembly to handle vessels that cross
+a tissue boundary. Where the tissue covers only part of a vessel,
+we use the sampled support to select the same multiplier constraints
+for the coupling operator and its transpose.
+
+\subsection{WP1.2.3. Model order reduction for the digital twins}
+
+The organ models require flow rates, pressures and cross-sectional
+areas at specific anatomical locations. To provide these quantities,
+we agreed with the application partners to prioritize geometric
+reduction. In \href{https://github.com/luca-heltai/metric-flow-x}{\texttt{MetricFlowX}},
+a \texttt{deal.II}-based library for flow on metric graphs, each edge represents
+a vessel. Geometry and conservation laws determine the reduced variables
+before discretization. UNIPI did not implement the planned snapshot-based
+reduction using principal component analysis or proper orthogonal
+decomposition.
+
+D1.9 described the implicit hybridizable discontinuous Galerkin method
+and the 37-artery benchmark. \citet{DeviHeltaiMuller2026}
+describe how Riemann problems couple the vessels at junctions. In October 2026,
+\texttt{MetricFlowX} gained support for tabulated inflow and terminal traces.
+In November 2026, we added a mass conservation check using the derivative
+supplied by IDA. In \texttt{deal.II}, we fixed the vector minimum on empty MPI
+ranks in October and extended IDA controls and constraint handling in
+November. These operations matter for mixed-dimensional
+systems where a rank can own tissue cells and no vascular unknowns.
+
+At each embedded vessel, a few cross-sectional modes represent wall
+motion. A Lagrange multiplier couples these modes to the surrounding
+three-dimensional tissue. D2.5 shows how the same systemic solution
+drives the liver and brain models.
+
+\subsection{WP1.2.4 and WP1.2.5. Low-rank and block preconditioning}
+
+The first periodic report recorded the early start of WP1.2.5 in
+response to application needs. \citet{BenziEtAl2026Fictitious,BenziEtAl2026Interface}
+developed augmented Lagrangian preconditioners for fictitious domain
+and elliptic interface problems. Their variational framework also
+covers mixed-dimensional constraints~\citep{BenziEtAl2026Unified}.
+We implemented block solvers in \texttt{ImmersX} and used the block low-rank
+(BLR) factorization in \texttt{MUMPS} as a preconditioner. The BLR tolerance
+controls the accuracy of compressed matrix blocks independently of the
+number of vessel wall modes. Sections~\ref{sec:section5}
+and~\ref{sec:section6} describe the complementary work on \texttt{PSCToolkit}
+and \texttt{MUMPS}, including BLR smoothing in algebraic multigrid.
+
+\paragraph{Separating the large tissue solve from the small constraints.}
+For a block Jacobian with primal block \(A\), off-diagonal blocks
+\(B,C\) and constraint block \(D\), the action required in block
+elimination is
+\[
+  \widetilde S v = Dv-C\widetilde A^{-1}Bv .
+\]
+In November 2026, we added flexible GMRES with inner
+multigrid-preconditioned solves to the \texttt{ImmersX} elastodynamics solver.
+For a fixed linearization, the coupled solver can store the columns
+of the approximate Schur operator once per Jacobian and check the
+inner residual against the original action.
+A size limit bounds the replicated storage. For example, the large
+liver startup case has 256 multiplier unknowns among more than ten
+million coupled unknowns. The tissue matrix stays distributed.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Coupled liver startup over the same 2\,ms interval, 7.200 to
+7.202\,s, using the November 2026 solver. The meshes and solver choices
+change between rows. These runs establish feasibility at different
+sizes and do not constitute a strong-scaling test.}
+\label{tab:unipi-startup}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\hline
+Profile & Solver & Coupled unknowns & MPI ranks & Wall time (s) \\
+\hline
+Small & \texttt{MUMPS} & 132,932 & 4 & 65.8 \\
+Medium & Iterative & 992,584 & 8 & 703.8 \\
+Large & Iterative & 10,207,700 & 112 & 3,094.7 \\
+\hline
+\end{tabular*}
+\end{table}
+
+The large case in Table~\ref{tab:unipi-startup} required two IDA steps
+and 14 Newton iterations for consistent initialization and startup.
+Its 16 linear solves took 1,689 outer iterations. The longer
+Z-Anatomy trajectories reported in D2.5 use different meshes.
+
+\clearpage
+\subsection{Effect of the embedded geometry on solver choice}
+In November 2026, we added two preconditioners to the \texttt{ImmersX} solver
+for harmonic reinforcement. For the real
+block system \(H\), the first applies \(P^{-1}H^T P^{-1}\), with two
+identical diagonal blocks \(K+\omega^2 M+\omega D_{\rm damp}\) in \(P\).
+Here \(K,M,D_{\rm damp}\) denote stiffness, mass and damping. The second
+uses a \texttt{MUMPS} factorization with BLR tolerance \(10^{-5}\) inside flexible
+GMRES. Table~\ref{tab:unipi-blr} compares their cost at 50\,Hz.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Brain reinforcement on 32 MPI ranks. The comparison driver
+uses an absolute outer tolerance of \(10^{-7}\). Memory is peak aggregate
+resident memory across ranks. A time limit leaves the final iteration
+count unknown.}
+\label{tab:unipi-blr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\hline
+Fiber grid & Preconditioner & Iterations & Time (s) & GiB \\
+\hline
+Original & Composed & 81 & 206 & 18.46 \\
+Original & \texttt{MUMPS}-BLR & 3 & 731 & 222.15 \\
+Imported & Composed & --- & 3,600 limit & 18.99 \\
+Imported & \texttt{MUMPS}-BLR & 59 & 802 & 237.40 \\
+\hline
+\end{tabular*}
+\end{table}
+
+On the original grid the composed method finished sooner and used less
+memory. The two solutions agreed to \(2.78\times 10^{-6}\) in relative
+Euclidean norm. When only the fiber grid changed, BLR reached the target
+within the hour and the composed method reached the time limit.
+The preferred solver therefore depends on both available memory and
+the embedded geometry.
+
+\paragraph{Scope at month 27.}
+WP1.2.2 covered the non-matching interfaces required by the applications.
+The fractional and boundary integral operators identified for exploration
+remain outside this demonstration. For WP1.2.4, UNIPI used the
+block low-rank factorization in \texttt{MUMPS} to precondition the harmonic
+problem. We did not implement or integrate hierarchical matrix solvers
+or preconditioners.
+For the WP1.2.5 block preconditioners, the remaining challenge is to
+retain robustness on imported grids within a fixed memory budget.
+\par\endgroup

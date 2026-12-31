@@ -1,0 +1,23 @@
+% Deployment pattern in the Coral manual, "From a laptop to a cluster".
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small,
+ box/.style={draw=EUblue!60,fill=white,rounded corners=3pt,align=center,
+    minimum width=3.48cm,minimum height=1.38cm,inner sep=3pt},
+ route/.style={draw=EUblue!85,thick,->,>=stealth},
+ data/.style={draw=teal!75!black,very thick,->,>=stealth},
+ tag/.style={font=\sffamily\footnotesize,fill=white,inner sep=1.5pt}]
+\draw[rounded corners=6pt,fill=EUblue!4,draw=EUblue!25]
+ (3.9,1.44) rectangle (12.95,-4.43);
+\node[anchor=west,font=\sffamily\bfseries\small,text=EUblue] at (4.02,1.04) {Computing centre};
+\node[box,fill=orange!9,draw=orange!70!black,minimum height=2.24cm] (local) at (0,-1.7)
+ {\textbf{Workstation}\\Coral Desktop\\Python orchestrator\\Small test case};
+\node[box] (login) at (6,-.18) {\textbf{Login host}\\Slurm submission};
+\node[box] (cpu) at (10.84,-.18) {\textbf{Compute nodes}\\MPI solver};
+\node[box] (viz) at (6,-3.39) {\textbf{GPU server}\\Coral Visualizer};
+\node[box,draw=teal!70!black,fill=teal!6] (scratch) at (10.84,-3.39)
+ {\textbf{Shared scratch}\\Mesh and fields};
+\draw[route] (local.north) |- node[pos=.69,tag,above]{SSH} (login.west);
+\draw[route] (login) -- node[tag,above]{Job} (cpu);
+\draw[data] (cpu) -- node[tag]{Write results} (scratch);
+\draw[data] (scratch) -- node[tag,above]{Read} (viz);
+\draw[route] (viz.west) -| node[pos=.31,tag,below]{View over HTTPS} (local.south);
+\end{tikzpicture}

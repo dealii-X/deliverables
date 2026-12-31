@@ -1,0 +1,1054 @@
+\documentclass[a4paper,12pt]{article}
+
+% Import the deliverable package from common directory
+\usepackage{../common/deliverable}
+
+% Tell LaTeX where to find graphics files
+\graphicspath{{../common/logos/}{./figures/}{../}}
+
+\usepackage{xspace}
+\usepackage{tikz}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{subcaption}
+
+% Set the deliverable number (without the D prefix, it's added automatically)
+\setdeliverableNumber{2.5}
+
+% Begin document
+\begin{document}
+
+% Create the title page with the title as argument
+\maketitlepage{Final report on applications improvements}
+
+\newpage
+
+% Main Table using the new environment and command
+\begin{deliverableTable}
+    \tableEntry{Deliverable title}{Final report on applications improvements}
+    \tableEntry{Deliverable number}{D2.5}
+    \tableEntry{Deliverable version}{1.0}
+    \tableEntry{Date of delivery}{31.12.2026}
+    \tableEntry{Actual date of delivery}{31.12.2026}
+    \tableEntry{Nature of deliverable}{Report}
+    \tableEntry{Dissemination level}{Public}
+    \tableEntry{Work Package}{WP2}
+    \tableEntry{Partner responsible}{RUB}
+\end{deliverableTable}
+
+% Abstract and Keywords Section
+\begin{deliverableTable}
+    \tableEntry{Abstract}{This deliverable is the final report on the biomedical
+        applications of the dealii-X project, which build on the high-performance
+        capabilities of the \texttt{deal.II} finite element library. It describes the work carried
+        out since deliverable D2.4 (July 2026) and states what has been achieved and what
+        remains open. The lung section reports simulations of the alveolar microstructure
+        with a dynamic surfactant model (TUM) and the port of this solver to GPUs (RUB).
+        The heart section reports matrix-free solvers for cardiac mechanics,
+        electromechanics and poromechanics (POLIMI). The brain section reports full brain
+        simulations at MRI resolution with a poro-viscoelastic model (FAU). The liver
+        section reports a mixed-dimensional model that couples the tissue with its
+        vascular networks (FVB-WIAS). The mechanobiology section reports a cell model
+        with receptor dynamics on the membrane and its application to a cardiomyocyte
+        (UNIBS). Two further sections report how the heart model drives the other organ and
+        cell models in the Virtual Human (UNIPI) and the \texttt{Coral} platform, in which these
+        workflows are built and run (Dualistic and eXact lab).}
+    \tableEntry{Keywords}{Applications; Exascale; Digital twins; Lung; Heart; Brain; Liver;
+        Mechanobiology; Multi-organ coupling; Low-code platform}
+\end{deliverableTable}
+
+\newpage
+
+\begin{documentControl}
+    \addVersion{0.1}{9.12.2026}{Ivan Prusak}{Open deliverable}
+    \addVersion{0.2}{23.12.2026}{All partners}{Partners' contribution}
+    \addVersion{0.3}{27.12.2026}{Ivan Prusak}{Consolidate partners' contribution}
+    \addVersion{0.4}{30.12.2026}{Luca Heltai}{Updated multi-organ coupling section}
+    \addVersion{0.5}{30.12.2026}{Ivan Prusak}{Final consolidation}
+    \addVersion{1.0}{31.12.2026}{Martin Kronbichler}{Final version}
+\end{documentControl}
+
+\subsection*{{Approval Details}}
+Approved by: Martin Kronbichler \\
+Approval Date: 31.12.2026
+
+\subsection*{{Distribution List}}
+\begin{itemize}
+    \item [] - Project Coordinators (PCs)
+    \item [] - Work Package Leaders (WPLs)
+    \item [] - Steering Committee (SC)
+    \item [] - European Commission (EC)
+\end{itemize}
+
+\vspace*{2cm}
+
+\disclaimer
+
+\newpage
+
+\tableofcontents % Automatically generated and hyperlinked Table of Contents
+
+\newpage
+
+\section{{Introduction}}
+
+The dealii-X project develops digital twins of human organs that run on pre-exascale
+and exascale computers. Work Package~2 builds these applications on the
+\texttt{deal.II} finite element library and on the solver components developed in
+Work Package~1, which are reported in deliverable D1.10: models of the lungs, the
+heart, the brain and the liver, and a model of cell mechanobiology. In the last
+reporting period, the applications were also connected to each other. Recordings of
+the heart model drive a simulation of the systemic circulation, which supplies the
+liver and the brain, as well as the lung and cell models, and the \texttt{Coral} platform makes
+the resulting workflows available through a graphical interface.
+
+\subsection{{Purpose of the Document}}
+
+This deliverable is the final report of Work Package~2. It collects the contributions
+of the application partners TUM, RUB, POLIMI, FAU, FVB-WIAS, UNIBS and UNIPI and of the
+platform developers eXact lab and Dualistic into a single document. Each section
+describes the work carried out since deliverable D2.4 of July 2026: the models and
+solvers, their verification, and the performance measured. Where the partners assess
+their work against the tasks, key performance indicators and milestones of the Grant
+Agreement, the sections also state which objectives have been met and which have not.
+
+\subsection{{Structure of the Document}}
+The remainder of this document has one section per application, followed by the
+coupling of the applications, the platform and the conclusion:
+\begin{itemize}
+    \item Section~\ref{sec:section2}: Lungs (TUM, RUB)
+    \item Section~\ref{sec:section3}: Heart (POLIMI)
+    \item Section~\ref{sec:section4}: Brain (FAU)
+    \item Section~\ref{sec:section5}: Liver (FVB-WIAS)
+    \item Section~\ref{sec:section6}: Mechanobiology (UNIBS)
+    \item Section~\ref{sec:unipi-virtual-human}: Multi-organ coupling in the Virtual Human (UNIPI)
+    \item Section~\ref{sec:section7}: dealii-X platform (eXact-Lab/Dualistic)
+    \item Section~\ref{sec:conclusion}: Conclusion
+\end{itemize}
+
+\newpage
+
+\section{{Lungs (TUM, RUB)}}
+\label{sec:section2}
+
+This section reports on the progress of the lung application. Section~\ref{sec:tum-lung-micro} describes the microstructural simulations of the alveoli carried out by TUM with the CPU-based solver \texttt{ExaDG}, and Section~\ref{sec:rub-lung-gpu} the port of this solver to GPUs, which RUB carried out together with TUM.
+
+\subsection{Microstructural simulations of the alveoli}
+\label{sec:tum-lung-micro}
+
+In this reporting period, we primarily set up and ran simulations on real and synthetic representative alveolar geometries. The real geometry is based on that proposed by \citet{rausch2011local}, obtained using synchrotron-based X-ray tomographic microscopy of rat lungs. We smoothed their mesh by solving a Laplace problem on the boundary to increase the robustness of our simulations. This mesh is shown in Figure~\ref{fig:PictureTUM1}.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM1.png}
+      \caption{Realistic alveolar geometry.}
+      \label{fig:PictureTUM1}
+\end{figure}
+
+The synthetic representative geometries we generated and used are based on tetrakaidecahedral (TKD) alveoli models, which are widely used in the lung modeling literature. Not only can these regularly shaped geometries be meshed with hexahedral cells, which are expected to increase solver performance compared to tetrahedral cells inevitably used for the real alveolar geometry, but they can also be constructed to enable periodic boundary conditions and thus homogenization of material parameters by serving as a Representative Elementary Volume (REV). A selection of TKD meshes is shown in Figure~\ref{fig:PictureTUM2}.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM2.png}
+      \caption{Hexahedral TKD meshes of increasing size.}
+      \label{fig:PictureTUM2}
+\end{figure}
+
+In earlier reporting periods, we extended the structural solver in \texttt{ExaDG} with the dynamic surfactant model. In this period, we used that model to perform microstructural simulations on the geometries mentioned above. To identify a macroscopic porous material model from the REV (upscaling), we performed simulations with no surface tension, with a constant surface tension, and with the dynamic surfactant model across many loading scenarios, such as the ones shown in Figure~\ref{fig:PictureTUM3}. However, with our CPU-based solver, performing these simulations on larger geometries across a multitude of loading scenarios at the required temporal resolution is costly. In particular, the addition of dynamic surfactants significantly slows down computation compared to a purely elastic solver. Hence, we collaborated closely with our project partners at RUB to port the application to GPUs. The resulting GPU solver covers the materials, boundary conditions and surface tension models used here, on both the TKD and the real geometries, and is described in Section~\ref{sec:rub-lung-gpu}.
+
+\begin{figure}[h!]
+      \centering
+      \includegraphics[width=\textwidth]{PictureTUM3.png}
+      \caption{Final deformed state of a TKD geometry under volumetric loading, anisotropic loading, and pure shear superimposed on inflation. $F$ is the deformation gradient and $J$ its determinant.}
+      \label{fig:PictureTUM3}
+\end{figure}
+
+\input{rub-lung-gpu}
+
+\newpage
+
+\section{{Heart (POLIMI)}}
+\label{sec:section3}
+
+This section reports on the matrix-free mechanics, electromechanics and poromechanics solvers of the cardiac modeling library \texttt{life$^x$}, which is built on \href{https://www.dealii.org}{\texttt{deal.II}}. The numerical simulations were run on the Kami cluster at MOX, Dipartimento di Matematica, Politecnico di Milano, which consists of 40 CPU nodes, each equipped with two 24-core CPUs and 512~GiB of RAM.
+
+\subsection{P-multigrid for matrix-free cardiac mechanics}
+
+Throughout this section, $r$ denotes the polynomial degree of the finite elements. The matrix-free (MF) solver is compared with two matrix-based (MB) solvers, one that assembles the matrix with vectorized (SIMD) kernels and one that does not.
+
+The p-multigrid hierarchy uses polynomial degrees $r, r-1, \dots, 1$ on the same mesh. All levels are MF and use Chebyshev smoothers, except the coarse level at degree 1, where the matrix is assembled and algebraic multigrid (AMG) is applied. At each Newton iteration, the displacement is interpolated to every level and the operators are linearized around it. The same preconditioner is now also available for the Laplace problems that generate the myocardial fibers.
+
+On a hexahedral beam mesh with 90.9 million DoFs, the MF solver takes 80~s for $r = 2$ and $r = 3$ and 112~s for $r = 4$ on 768 processes (Figure~\ref{fig:PicturePOLIMI1}). The MB solver with SIMD takes 627~s, 986~s and 1579~s, respectively. From 96 to 768 processes, the MF speed-up is 6.2, 6.0 and 5.0 for $r = 2, 3, 4$, against an ideal value of 8. For $r = 3$ and $r = 4$, the MB solvers run out of memory on 96 processes. The speed-up of MF over the MB implementations is also due to sum factorization, which exploits the tensor-product structure of finite element basis functions and is used with hexahedral meshes to reduce the computational cost of computing integrals over the mesh elements.
+
+For linear elements, where no p-multigrid hierarchy exists, the MF solver relies on the Chebyshev preconditioner alone and is about 13 times slower than the MB solver on 768 processes.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI1.png}
+	\caption{Strong scalability of the non-linear mechanics solver for increasing polynomial degree, at a fixed number of DoFs. $N_\mathrm{el}$ is the number of mesh elements.}
+	\label{fig:PicturePOLIMI1}
+\end{figure}
+
+For $r = 3$, the MF solver is also faster on tetrahedral meshes, where sum factorization is not available, by a factor of about 4 on 768 processes (Figure~\ref{fig:PicturePOLIMI2}). With about 100,000 DoFs per process, the MF implementation is weakly scalable, while the time of the MB solvers increases markedly beyond 192 processes (Figure~\ref{fig:PicturePOLIMI3}).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI2.png}
+	\caption{Strong scalability of the non-linear mechanics solver for fixed polynomial degree, at a fixed number of DoFs and varying the mesh elements. $N_\mathrm{el}$ is the number of mesh elements. Missing points correspond to runs that exceeded the available memory.}
+	\label{fig:PicturePOLIMI2}
+\end{figure}
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI3.png}
+	\caption{Weak scalability of the non-linear mechanics solver for fixed polynomial degree, at a fixed number of DoFs per process and varying the mesh elements.}
+	\label{fig:PicturePOLIMI3}
+\end{figure}
+
+Measuring the matrix-vector product performance independently of the preconditioner on a structured hexahedral mesh of a beam, from $r = 1$ to $r = 4$, the MF throughput grows from 2.0 to 7.5 million DoFs/s per process, while the MB throughput drops from 5.3 to 0.7 million DoFs/s (Figure~\ref{fig:PicturePOLIMI4}). For $r = 4$, the MF product is 10 times faster.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI4.png}
+	\caption{Throughput of the matrix-vector product (left) and memory of the operator (right) on one node, with about 11.5 million DoFs on a hexahedral mesh of a beam. The MF memory includes the \texttt{deal.II} MF data structures, but not the displacement and fiber vectors.}
+	\label{fig:PicturePOLIMI4}
+\end{figure}
+
+Finally, we simulated the passive filling of a realistic LV with different degrees and mesh sizes, and compared them with a reference solution with $r = 4$ (Figure~\ref{fig:PicturePOLIMI5}). The MF and MB solvers give the same errors, and the MF solver is 1.8 to 8.4 times faster for $r = 2$ and $r = 3$. The MF implementation with high-order elements on a coarse mesh is also more efficient than linear elements on a fine one with the MB implementation. The MF solver with $r = 3$ and $h = 11.51$~mm takes 420~s, against 1178~s for the MB solver with $r = 1$ and $h = 4.90$~mm, and its $L^2$ relative error is 5 times smaller.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI5.png}
+	\caption{Wall time against relative error for the passive mechanics of the LV, in the $L^2$ norm (left) and in the $H^1$ norm (right), for different polynomial degrees $r$ and mesh sizes $h$.}
+	\label{fig:PicturePOLIMI5}
+\end{figure}
+
+\subsection{Matrix-free electromechanics}
+
+Moving to the implementation of the electromechanical solver, in the previous report, the endocardial pressure was prescribed a priori and the coupling with the circulation was under development. The pressure is now computed by the mechanical model as a Lagrange multiplier by imposing the match of the 3D cardiac chamber volume with that computed by the 0D circulation model, and the main feedback mechanisms between the submodels are in place (Figure~\ref{fig:PicturePOLIMI6}). The coupling with the circulation model currently supports the left ventricle only.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.9\textwidth]{PicturePOLIMI6.png}
+	\caption{Overview and coupling between the different submodels of the electromechanical model.}
+	\label{fig:PicturePOLIMI6}
+\end{figure}
+
+The coupling between the submodels is now stabilized following \href{https://doi.org/10.1016/j.cma.2023.115983}{Fedele et al.} The mechano-electric feedback, describing the effect of the myocardium deformation on the electrical conductivity, is also accounted for. Moreover, the ionic and active force models can be run in 0D before the 3D simulation, to start closer to a limit cycle and provide a suitable initial condition for the 3D simulation.
+
+Finally, energy-consistent boundary conditions are available at the ventricular base. They represent the action of the part of the heart that is possibly cut out of the computational domain.
+
+We compared the MF and MB electromechanical solvers on a realistic LV. The test includes the circulation, the mechano-electric feedback and the stabilization terms described above. It covers 3~ms of simulated time, with 30 electrophysiology steps and 3 mechanics steps. These results are preliminary and the performance of the MF code will be further explored.
+
+We tested the strong scalability of the electromechanical code on a problem with 57.3 million DoFs for mechanics and 19.1 million for electrophysiology (Figure~\ref{fig:PicturePOLIMI7}). On 768 processes, the MF solver is 3.9 times faster than the best MB solver for $r = 2$, and 26 times faster for $r = 4$. From 96 to 768 processes, the parallel efficiency of the MF solver is 76\% for $r = 2$ and 73\% for $r = 4$, whereas that of the MB solvers drops to 23--27\% for $r = 2$. For $r = 4$, the MB solvers run out of memory on 96 processes, and their efficiency from 192 to 768 processes is 42--46\%. On 768 processes and for $r = 4$, the peak memory of the MF solver is about 41~GiB per node, against about 113--147~GiB for the MB solvers (upper bounds, obtained by summing the peaks of the processes).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI7.png}
+	\caption{Strong scalability of the electromechanical solver on a realistic left ventricle. Missing points correspond to runs that exceeded the available memory.}
+	\label{fig:PicturePOLIMI7}
+\end{figure}
+
+\subsection{Matrix-free poromechanics}
+
+We developed and verified MF solvers in \texttt{life$^x$} for two-way coupling between solid deformation and fluid flow. Both solvers use iterated fixed-stress splitting. Each sweep solves a stabilized pressure equation using the current deformation and then updates the displacement using the new pressure. The implementation evaluates the finite element operators locally on hexahedral cells using sum factorization and SIMD vectorization. The single-core comparisons below were run on an Intel Core i7-8700 workstation, and the parallel scaling tests were run on the Kami cluster at MOX.
+
+\paragraph{Linear Biot poromechanics.} The first study implemented the displacement, pressure, and coupling operators in MF form and used Chebyshev--Jacobi preconditioning for both subproblems. Manufactured solutions gave the expected third- and fourth-order spatial convergence in the $L^2$ norm for pressure and displacement, respectively, and first-order convergence in time. The Mandel consolidation benchmark reproduced the transient pressure overshoot (Figure~\ref{fig:PicturePOLIMI8}). With the analytical plate displacement prescribed, the relative pressure-profile error was below 1\% at the reported times from 0.06 to 1~s.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI8.png}
+	\caption{Mandel consolidation benchmark: pore pressure along $x$ (left) and vertical displacement along $y$ (right) at different times.}
+	\label{fig:PicturePOLIMI8}
+\end{figure}
+
+In a matched single-core benchmark with approximately 389,000 degrees of freedom and one fixed-stress sweep per time step, the MF/Chebyshev configuration took 152.3~s, compared with 1,243.5~s for assembled AMG. This gave an 8.2-fold speed-up. Peak memory fell from 2,766 to 390~MB, and total memory traffic fell from 5,824 to 354~GB (Figure~\ref{fig:PicturePOLIMI9}).
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI9.png}
+	\caption{Single-core performance for linear Biot poromechanics: runtime and vectorization ratio against SIMD batch width (left), memory traffic (center) and arithmetic intensity (right).}
+	\label{fig:PicturePOLIMI9}
+\end{figure}
+
+On Kami, a separate problem with 53.1 million degrees of freedom achieved a 12.4-fold speed-up from 96 to 1,152 cores, corresponding to 103\% strong-scaling efficiency (Figure~\ref{fig:PicturePOLIMI10}). Weak-scaling efficiency fell to 30.8\% at 768 cores, with the mechanics iteration count increasing under refinement.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\textwidth]{PicturePOLIMI10.png}
+	\caption{Strong scalability of the linear Biot solver with 53.1 million DoFs.}
+	\label{fig:PicturePOLIMI10}
+\end{figure}
+
+\paragraph{Finite-strain cardiac poromechanics.} The second study coupled nonlinear myocardial mechanics with Darcy flow. Deformation changes pore volume, fluid storage, and hydraulic mobility, while pore pressure contributes to the mechanical stress. The mechanics solver evaluates analytical stress variations at quadrature points to apply the consistent Newton tangent directly. Manufactured-solution tests gave third-order spatial convergence for pressure, fourth-order for displacement, and first-order convergence in time.
+
+In a 10~mm perfused cube with matched hydraulic loading, we compared fixed-domain flow (F), coupled swelling without an applied mechanical load (S), and coupled swelling under applied compression (C). The final outlet flows in S and C were within 3\% of the fixed-domain result at the reference permeability. Over the full one-second interval, however, cumulative outflow was 4.0\% lower in S and 4.7\% lower in C than in F (Figure~\ref{fig:PicturePOLIMI11}). At one tenth of the reference permeability, the reductions grew to 55.8\% and 44.7\%, respectively.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI11.png}
+	\caption{Perfused cube at the reference permeability: outlet flow (left), relative tissue volume (center) and cumulative outflow difference from the fixed-domain case (right), for fixed domain (F), swelling (S) and swelling under compression (C).}
+	\label{fig:PicturePOLIMI11}
+\end{figure}
+
+We simulated a 0.8~s cardiac cycle in an idealized left ventricle. Figure~\ref{fig:PicturePOLIMI12} shows the displacement magnitude and pore pressure at three times during the cycle. During contraction, the mean pore pressure reached 5.68~kPa, fluid left the ventricular wall, and the pore volume fell by about 2.9~mL relative to its pre-contraction value. During relaxation, the net exchange reversed and fluid returned to the wall. All 800 time steps met the fixed-stress stopping criterion.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI12.png}
+	\caption{Displacement magnitude (top) and pore pressure (bottom) in the idealized left ventricle at $t = 0.50$, $0.60$ and $0.76$~s.}
+	\label{fig:PicturePOLIMI12}
+\end{figure}
+
+In the matched two-step, single-core ventricular comparison, the MF solver took 671~s versus 2,487~s, used 0.52 versus 1.64~GiB of peak memory, and generated 2.11 versus 8.02~TB of DRAM traffic. Figure~\ref{fig:PicturePOLIMI13} compares DRAM traffic, executed floating-point operations, and arithmetic intensity.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{PicturePOLIMI13.png}
+	\caption{Single-core ventricular comparison of the MF and assembled solvers: memory traffic (left), floating-point operations (center) and arithmetic intensity (right).}
+	\label{fig:PicturePOLIMI13}
+\end{figure}
+
+On Kami, the separate early-filling test with 58.5 million solved degrees of freedom achieved an 8.12-fold speed-up at 768 cores and an 11.35-fold speed-up at 1,152 cores, both relative to 96 cores (Figure~\ref{fig:PicturePOLIMI14}). At 1,152 cores, the mean time per step was 923.5~s for the MF configuration and 6,701.7~s for assembled AMG.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=0.7\textwidth]{PicturePOLIMI14.png}
+	\caption{Strong scalability of the finite-strain poromechanics solver on the left ventricle with 58.5 million DoFs. Wall time is the mean per time step.}
+	\label{fig:PicturePOLIMI14}
+\end{figure}
+
+\subsection{Status report}
+
+\paragraph{WP2.2.1.} Achieved. High-order finite elements are available in \texttt{life$^x$} for both electrophysiology and mechanics, with matrix-free operators and dedicated preconditioners. They have been tested up to degree 4 on realistic left ventricle geometries. In passive mechanics, cubic elements on a coarse mesh gave an $L^2$ error 5 times smaller than linear elements on a fine mesh, in about one third of the time.
+
+\paragraph{WP2.2.2.} Largely achieved. The electrophysiology and mechanics solvers use \texttt{deal.II}'s matrix-free interfaces, and were profiled and optimized for time and memory. The electromechanical solver keeps 73--76\% strong-scaling efficiency from 96 to 768 processes, and weak scaling was tested up to about 460 million degrees of freedom (mechanics and electrophysiology together). The extension to hemodynamics and the support for \texttt{PSCToolkit} remain to be completed, as priority was given to electrophysiology and mechanics.
+
+\paragraph{WP2.2.3.} Partially achieved. Matrix-free solvers were developed for electrophysiology, mechanics, electromechanics and poromechanics. A p-multigrid preconditioner was tuned for anisotropic, finite-strain mechanics, and on 768 processes the mechanics solver is 8 to 14 times faster than the matrix-based one for degrees 2 to 4. The GPU part was not completed. Priority was given to establishing robust algorithms and preconditioners on CPUs, which are a prerequisite for an efficient GPU port.
+
+\paragraph{WP2.2.4.} Partially achieved. As a preliminary test, \texttt{Gmsh} was used to partition cardiac meshes into balanced subdomains with ghost cells. This was tested on a left ventricle (887,489 tetrahedra) and a right atrium surface (157,163 triangles), each split into 8 parts. Mesh fault detection, automatic remeshing in the ALE-based solvers and the transfer of solutions between meshes are not yet integrated. Priority was given to the matrix-free electromechanical and poromechanical solvers, on which the subsequent work packages depend.
+
+\paragraph{WP2.2.5.} Partially achieved. The matrix-free solvers for electrophysiology, active force and mechanics are coupled with a 0D circulation model, including mechano-electric feedback. Simulations on a realistic left ventricle range from about 76 to about 460 million degrees of freedom, counting mechanics and electrophysiology together. These are short scalability tests (3~ms), and full heartbeats are the next step. The matrix-free poromechanics solver was run over a full 0.8~s cardiac cycle on an idealized left ventricle. Fluid-structure and electro-fluid-structure interaction are available in \texttt{life$^x$} with matrix-based solvers, and their extension to the matrix-free framework is future work.
+
+\paragraph{WP2.2.6.} Partially achieved. The task originally focused on scarred tissue. We chose to address systemic hypertension instead, a widespread condition and a leading risk factor for cardiovascular death. It is also well suited to a multiscale study, since the pressure overload acts at the organ scale and alters the mechanical load on the cells. In collaboration with UNIBS, four-chamber electromechanical simulations were performed in baseline conditions and with severe systemic hypertension. The computed tissue deformation is transferred to a 3D cardiomyocyte geometry, as a first link between the organ and cell scales. This link is currently one-way, and the integration of the cellular mechanobiological model remains to be completed.
+
+\newpage
+
+\section{{Brain (FAU)}}
+\label{sec:section4}
+
+Here, we report on the final state of the \texttt{ExaBrain} library, which enables high
+resolution full human brain finite element simulations with a nonlinear
+poro-viscoelastic material model \citep{comellas2020modeling}. We summarize the
+developments since the last reporting period (D2.4) and the status of the WP2.3
+tasks, KPI~4 and milestones MS9 and MS14. The final code is available in the
+public branch \texttt{dealii-X\_FAU\_final} of the \texttt{ExaBrain} repository.
+
+\subsection{{Full brain simulations at MRI resolution}}
+In D2.4 we identified the memory consumption of the linear solver as the main
+bottleneck and stated that one more refinement step of the coarse full brain
+mesh is required to match the maximum MRI resolution. This step has been taken.
+The improvements that made it possible are:
+\begin{itemize}
+  \item \texttt{parallel::distributed::Triangulation} (D2.4) combined with hybrid
+        MPI-OpenMP execution (8 MPI ranks with 9 OpenMP threads each per node
+        of the NHR@FAU system ``Fritz'' with 72 cores per node);
+  \item a nested-dissection DoF ordering based on the node graph, reuse of the
+        \texttt{MUMPS} analysis phase across all factorizations, single-precision BLR
+        factorization, and a tunable \texttt{MUMPS} memory relaxation;
+  \item an adaptive version of the \texttt{MUMPS}-BLR preconditioned FGMRES solver
+        (BLR-Newt): the BLR factorization is no longer recomputed at fixed
+        intervals but only when the preconditioner exceeds a maximum age, when
+        the number of FGMRES iterations becomes too large, or when FGMRES
+        fails to converge; on stagnation of the Newton iteration the linear
+        tolerance is tightened. This answers the open question of D2.4
+        on how often the preconditioner should be reused;
+  \item optimizations of the system assembly (local Newton scheme for the
+        viscous internal variables in double precision with a single
+        automatic-differentiation step, cached evaluations, compiler
+        optimization).
+\end{itemize}
+With these improvements, a full brain simulation on the MRI-resolution mesh
+(901\,384 Q2P1 elements, 24.3e+6 DoFs, 167 time steps) runs on 8 compute nodes
+in about 8.8\,h with a maximum memory of 174\,GiB per node (of 256\,GB). Thanks
+to the adaptive reuse, only 58 BLR factorizations were required for 523 linear
+solves, i.e., one factorization about every third time step. Compared to the
+largest system that could be solved at the beginning of the project (644\,916
+DoFs, D2.2), this is a resolution increase by a factor of about 38, i.e., KPI~4
+(10x resolution increase) is fulfilled for the brain simulator.
+
+To quantify the improvements, we repeated the benchmark of D2.3 (compression
+of a cylindrical specimen, 24\,576 Q2P1 elements, 644\,916 DoFs, 12 time
+steps) with the final code on the same system and with the same parameter
+file (Figure~\ref{fig:brain_bench}). On a single node, the total wall time
+dropped from 2\,059\,s (D2.3, BLR-Newt) to 283\,s with hybrid MPI/OpenMP
+(8 MPI ranks $\times$ 9 threads) and to 212\,s with 64 MPI ranks, i.e., by a
+factor of 7 to 10. While the D2.3 version did not scale beyond 4 nodes, the
+final version keeps scaling up to 8 nodes (103\,s), which is a factor of 10
+faster than the best D2.3 result (1\,074\,s on 4 nodes). A run that recomputes
+the BLR factorization in every time step, as the D2.3 version did, takes
+378\,s on one node: the adaptive reuse of the preconditioner contributes a
+factor of 1.3, the remaining factor of 5.4 results from the faster assembly
+(1\,329\,s $\to$ 146\,s) and the faster factorization. The hybrid setup is
+somewhat slower on one node than 64 MPI ranks, but needs far less memory
+(Figure~\ref{fig:brain_memory}), see also the deliverable report D1.10 on
+MUMPS progresses for the algorithmic reasons in terms of BLR quality.
+For the next refinement level
+(5.04e+6 DoFs, 8 nodes), the wall time dropped from 15\,150\,s (D2.3, 512 MPI
+ranks) to 791\,s with a maximum memory of 43.7\,GiB per node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{brain_bench_xlarge.pdf}
+\caption{Benchmark of D2.3 (644\,916 DoFs, 12 time steps) on ``Fritz'':
+D2.3 code versions with different linear solvers and the final code
+(BLR-Newt). (a) Total wall time over the number of compute nodes (best D2.3
+run per node count). (b) Wall time split into assembly, FGMRES, BLR
+factorization and other parts for BLR-Newt; ``final MPI'': 64 MPI ranks on
+one node, ``final every step'': BLR factorization in every time step as in
+D2.3, ``final'': 8 MPI ranks $\times$ 9 OpenMP threads per node. The final
+runs include one additional very short step at the end time.}
+\label{fig:brain_bench}
+\end{figure}
+
+Since memory was the main bottleneck in D2.3 and D2.4,
+Figure~\ref{fig:brain_memory} compares the peak memory per compute node. On
+the benchmark, the final code with 64 MPI ranks per node needs about as much
+memory as the D2.3 version (59\,GiB vs.\ 63\,GB on one node). The hybrid
+MPI/OpenMP setup, with fewer MPI processes and therefore less replicated data
+and fewer \texttt{MUMPS} work spaces, reduces the memory per node by a factor of 2.6
+to 3.4 on 1 to 8 nodes. For full brain meshes of comparable size (3.13e+6 and
+3.28e+6 DoFs on 2 nodes), the peak memory per node dropped from about
+175\,GB to 60\,GiB as a result of all improvements listed above. The
+MRI-resolution mesh with 7.4 times more DoFs requires 174\,GiB per node on
+8 nodes and therefore fits into the 256\,GB of a ``Fritz'' node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{brain_bench_memory.pdf}
+\caption{Peak memory per compute node on ``Fritz'', D2.3 code version
+(BLR-Newt, 64 MPI ranks per node) and final code. (a) Benchmark of
+Figure~\ref{fig:brain_bench}; open marker: final code with 64 MPI ranks.
+(b) Full brain meshes; the D2.3 value refers to a coarse full brain
+indentation, the final values to another load case on the coarse and the
+MRI-resolution mesh. D2.3 values were taken from Figures~3 and~4 of D2.3
+(total memory in GB, BLR accuracy $10^{-6}$) and divided by the number of
+nodes; final values are the maximum resident memory of a node (high-water
+mark).}
+\label{fig:brain_memory}
+\end{figure}
+
+Writing the visualization output was reorganized to one file per MPI rank
+without collective MPI-IO. For the MRI-resolution mesh on 8 nodes (64 MPI
+ranks), this reduced the time per output from 31\,s to 3.3\,s. Results are
+identical on different platforms (Linux cluster and macOS) to all printed
+digits.
+
+\subsection{{Solver configuration and software environment}}
+The BLR-Newt solver uses \texttt{MUMPS} through \texttt{deal.II}'s \texttt{SparseDirectMUMPS}
+interface, extended by a thin wrapper that keeps the \texttt{MUMPS} instance alive
+between factorizations, so that the analysis phase (ordering and symbolic
+factorization) is performed only once per simulation and only the numerical
+factorization is repeated. Table~\ref{tab:mumps} lists the \texttt{MUMPS} settings,
+Table~\ref{tab:fgmres} the parameters of the outer FGMRES solver and of the
+adaptive reuse.
+
+\begin{table}[h!]
+\centering
+\small
+\caption{\texttt{MUMPS} settings of the BLR preconditioner.}
+\label{tab:mumps}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|>{\raggedright\arraybackslash}p{0.5\textwidth}|}
+\hline
+\textbf{Parameter} & \textbf{Value} & \textbf{Meaning} \\ \hline
+ICNTL(35), ICNTL(36) & 2, 1 & BLR factorization with compression of the
+  update blocks (UCFS) \\ \hline
+CNTL(7) & $10^{-6}$ & BLR compression threshold \\ \hline
+ICNTL(37) & 1 & compression of the contribution blocks \\ \hline
+ICNTL(47) & 1 & factorization in single precision \\ \hline
+CNTL(1) & $10^{-5}$ & relative pivoting threshold (pivoting practically off) \\ \hline
+ICNTL(6), ICNTL(10) & 0, 0 & no maximum transversal, no iterative refinement \\ \hline
+ICNTL(28), ICNTL(7) & 1, 1 & sequential analysis with user-provided
+  nested-dissection ordering (node graph, \texttt{METIS}) \\ \hline
+ICNTL(58) & 2 & efficient symbolic factorization \\ \hline
+ICNTL(48) & 1 & tree parallelism with OpenMP threads \\ \hline
+ICNTL(14) & 20 (40) & memory relaxation in \% (40 for the spatula
+  retraction) \\ \hline
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\small
+\caption{Parameters of the outer FGMRES solver and of the adaptive reuse of the
+BLR preconditioner (default values of the parameter file).}
+\label{tab:fgmres}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.45\textwidth}|l|}
+\hline
+\textbf{Parameter} & \textbf{Value} \\ \hline
+FGMRES restart length / maximum iterations & 30 / 120 \\ \hline
+Linear tolerance (relative to the nonlinear residual) & $10^{-6}$, tight $10^{-8}$ \\ \hline
+Maximum age of the factorization & 3 time steps \\ \hline
+Refactorization in the next time step above & 15 FGMRES iterations \\ \hline
+Newton stagnation ratio (switch to tight tolerance) & 0.25 \\ \hline
+\end{tabular}
+\end{table}
+
+To use all features, the following environment is required (versions used
+on ``Fritz''):
+\begin{itemize}
+  \item \texttt{deal.II} 9.8.0-pre (development version, revision \texttt{95600ced65})
+        with MPI, \texttt{p4est} 2.8.7, \texttt{Trilinos} and \texttt{MUMPS};
+  \item \texttt{MUMPS} 5.9.1 built with OpenMP, \texttt{METIS} 5.1.0 and \texttt{ParMETIS} 4.0.3, in
+        single and double precision. The tree parallelism (ICNTL(48))
+        requires the OpenMP build; without it, ICNTL(48)=0 must be used.
+        The D2.3 version used \texttt{MUMPS} 5.8.0 without OpenMP;
+  \item \texttt{Trilinos} 13.4.1 (Sacado for automatic differentiation, \texttt{Epetra} linear
+        algebra);
+  \item OpenMPI 5.0.8 with GCC 11.5, jemalloc 5.3 as memory allocator, one
+        MPI rank per 9 cores with explicit core binding.
+\end{itemize}
+
+\subsection{{Robust nonlinear solver and new load cases}}
+To enable large deformations as they occur in surgical scenarios, the
+nonlinear solver was extended by
+\begin{itemize}
+  \item a local Newton scheme with step reduction for the viscous internal
+        variables;
+  \item automatic time-step reduction on non-convergence with smooth step
+        growth afterwards;
+  \item a safeguard that rejects steps in which the volume ratio at a
+        quadrature point approaches the compaction point of the solid
+        skeleton, and monitoring of correction size and stagnation;
+  \item residual-based (variationally consistent) computation of reaction
+        forces, fluid fluxes and contact pressures, with a split of the
+        reaction force into equilibrium, non-equilibrium, volumetric and fluid
+        parts; global force and mass balance are satisfied to machine
+        precision.
+\end{itemize}
+Material parameters can be assigned per anatomical region of the MRI-based
+mesh, and the meshes are read directly from file. Next to full brain
+indentation with arbitrary indenter direction, the simulator supports
+surgical retraction. As an example, Figure~\ref{fig:spatula} shows the
+retraction of brain tissue with two spatulas inserted into a cortical
+incision. The spatula surfaces are moved apart in opposite directions while
+the brain stem is fixed at its lower end and the remaining surface is drained;
+the mesh is refined locally along the spatulas. The example uses the full brain
+mesh at MRI resolution (897\,047 elements, 24.2e+6 DoFs) with region-specific
+material parameters for nine anatomical regions; the spatulas are moved apart
+by 3\,mm each within 150\,s (100 time steps). With the BLR-Newt solver, the
+simulation ran in 7.1\,h on 8 nodes of ``Fritz'' (64 MPI ranks with 9 threads
+each) with on average 3.75 Newton iterations per time step. Owing to the
+adaptive reuse of the preconditioner, 51 factorizations were needed for 375
+linear solves. The peak memory was 190\,GiB per node.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=\textwidth]{spatula_hr.pdf}
+\caption{Spatula retraction on the full brain mesh at MRI resolution (897\,047
+elements, 24.2e+6 DoFs, region-specific material parameters) at the end of the
+retraction ramp (3\,mm per spatula): von Mises stress (logarithmic scale) and
+finite element mesh on a sagittal section through the incision in the deformed
+configuration. White lines separate the anatomical regions: amygdala (Am),
+basal ganglia (BG), brain stem (BS), cerebellum (CB), corona radiata (CR),
+cortex (CX), hippocampus (Hi) and midbrain (Mi); the corpus callosum is not cut
+by this section. Left: full section, the dashed frame marks the detail on the
+right with the local refinement along the spatulas.}
+\label{fig:spatula}
+\end{figure}
+
+\subsection{{Inverse parameter identification}}
+The identification of region-dependent material parameters builds on the
+inverse finite element approach of \citet{hinrichsen2023inverse}, which was
+developed for region-specific hyperelastic parameters of human brain tissue.
+Within dealii-X, we extended it in the following points:
+\begin{itemize}
+  \item the forward problem is the nonlinear poro-viscoelastic model of
+        \texttt{ExaBrain}, and is solved on the HPC system ``Fritz'' with the adaptive
+        BLR-Newt solver, which reduces the cost of the many forward
+        simulations within the optimization loop;
+  \item the objective function contains, next to the reaction force, the
+        lateral displacement of the specimen surface. Numerical experiments
+        with synthetic data showed that, starting from 128 different initial
+        parameter sets, the correct poro-viscoelastic parameters are
+        recovered in only 12.5\,\% of the fits when the reaction force is used
+        alone, but in 81.3\,\% of the fits when the lateral displacement is included
+        (D2.3). This held for relaxation, cyclic, and combined cyclic and
+        relaxation loading, and the extended objective also captured the
+        lateral displacement of pig brain tissue experiments (D2.4);
+  \item the reaction force entering the objective is computed consistently
+        from the residual, which removed a systematic error of the previous
+        traction-based evaluation;
+  \item mesh convergence studies on the specimen geometry (quarter cylinder
+        with local refinement at the loaded edges and higher-order geometry
+        mapping) fix the discretization used in the fits.
+\end{itemize}
+The methodology has been submitted for publication. The identification is now applied to large-strain
+experiments on different regions of the human brain; the resulting
+region-specific parameters will be published separately.
+
+\subsection{{Status of tasks, KPI and milestones}}
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.22\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.47\textwidth}|}
+\hline
+\textbf{Item} & \textbf{Status} & \textbf{Evidence} \\ \hline
+WP2.3.1 HPC performance & achieved (GPU: not pursued) &
+  Port to NHR@FAU, \texttt{MUMPS}/BLR solvers, distributed triangulation, hybrid
+  MPI/OpenMP, scalable output. GPU acceleration was not pursued since memory
+  in the linear solver proved to be the bottleneck. \\ \hline
+WP2.3.2 Geometry & achieved &
+  MRI-based full brain meshes (coarse and MRI resolution) with anatomical
+  regions, read from file. \\ \hline
+WP2.3.3 Nonlinear routines & achieved &
+  Local Newton, adaptive time stepping, safeguards, adaptive BLR
+  preconditioning. \\ \hline
+WP2.3.4 Inverse identification & achieved &
+  Lateral displacement in objective, poro-viscoelastic forward model on HPC,
+  submitted for publication. \\ \hline
+WP2.3.5 Full-scale brain & achieved &
+  Full brain simulations at MRI resolution, indentation and retraction load
+  cases. \\ \hline
+KPI 4 (10x resolution) & achieved & From 0.64e+6 DoFs (D2.2) to 24.3e+6 DoFs. \\ \hline
+MS9 & achieved (D2.3) & \texttt{ExaBrain} in the dealii-X repository. \\ \hline
+MS14 & achieved & Workflow and V\&V below. \\ \hline
+\end{tabular}
+\end{center}
+
+\subsection{{Workflow and verification and validation (MS14)}}
+The workflow for full brain simulations consists of (i) MRI-based,
+region-labeled hexahedral meshes, (ii) region-dependent parameters from
+inverse identification, (iii) full brain simulations on HPC, and (iv)
+post-processing. It was verified and validated as follows:
+\begin{itemize}
+  \item \emph{Code verification:} identical solutions for the direct and
+        iterative linear solvers, identical results on different platforms,
+        exact global force and mass balance.
+  \item \emph{Solution verification:} mesh convergence studies for the
+        specimen geometries used in the identification.
+  \item \emph{Validation:} identifiability study with synthetic data (D2.3)
+        and identification against porcine (D2.4) and human brain tissue
+        experiments.
+\end{itemize}
+
+\subsection{{Availability}}
+The final code is available in the branch \texttt{dealii-X\_FAU\_final} of the
+\texttt{ExaBrain} repository,
+\begin{center}\url{https://github.com/BRAINIACS-Group/ExaBrain},\end{center}
+which is included in the dealii-X repository under
+\texttt{applications/brain}. The identified parameters will be published open
+access together with the corresponding publications.
+
+\newpage
+
+\section{{Liver (FVB-WIAS)}}
+\label{sec:section5}
+
+This section reports the latest updates on the development of the liver model, led by WIAS in collaboration with UNIPI. The underlying mathematical framework is based on a mixed-dimensional immersed method, combining a three-dimensional elastic model for the tissue and a one-dimensional fluid model for the vasculature.
+
+The research covered the following directions:
+\begin{itemize}[left=1.5em, itemsep=0pt, topsep=0pt]
+\item development of the mathematical and computational models for the mixed-dimensional fluid-structure interaction scheme,
+\item coupling with the one-dimensional blood flow solver developed by UNIPI,
+\item setup of realistic test cases based on available anatomical data for the prototype application.
+\end{itemize}
+
+\subsection{Coupled 3D-1D model}
+The liver tissue is modeled as a (linear) elastic material, described by its
+displacement field. The tissue is coupled to a set of thin structures, the blood
+vessels, which are approximated by one-dimensional manifolds embedded in the
+three-dimensional domain. The blood flow in the vessels is described by the
+one-dimensional Navier--Stokes equations for the cross-sectional area, the flow
+rate and the average cross-sectional pressure.
+%
+In the last phase of the project, the coupling between the mixed-dimensional
+elasticity model for the tissue mechanics and the flow solver has been
+finalized. A critical step towards this result has been the implementation of
+\texttt{MetricFlowX}, a \texttt{deal.II}-based one-dimensional solver, which can now
+handle large vascular networks as well as different constitutive vessel laws,
+suitable for both arteries and veins.
+
+From the numerical point of view, the coupling is based on 
+\begin{itemize}
+\item the reduced Lagrange multiplier solver for the elastic domain, described by the tissue displacement, the tissue velocity, and the Lagrange multiplier for imposing the coupling at the tissue-vessel interface, and
+\item a non-linear functional that discretizes the one-dimensional dynamics, combining
+the Navier--Stokes equations on each vessel, junction conditions, and terminal boundary conditions.
+\end{itemize}
+The vessel deformation computed in the one-dimensional solver is imposed, through the
+Lagrange multiplier, in the tissue dynamics, while the resulting tissue pressure
+is imposed as an additional source in the one-dimensional blood flow model
+(Figure~\ref{fig:3d-1d-example}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{figures/domain-Y.jpeg}
+  \includegraphics[width=0.55\textwidth]{figures/T4_validation.pdf}
+  \caption{Coupled 3D-1D model on a cubic domain with a bifurcation. Left: Results for the displacement
+  field at systole (peak velocity from the blood flow). Right: (a) Pressure profile in the
+  one-dimensional network, and (b) effective tissue stiffness for varying vessel radius.
+  }
+  \label{fig:3d-1d-example}
+\end{figure}
+
+\subsection{Prototype application}
+
+The prototype application of the liver simulator combines a patient-specific
+liver geometry, a completed hepatic vasculature, and physiologically realistic
+inflow conditions.
+
+The liver geometry has been taken from the 3D-IRCADb-01
+dataset,\footnote{\url{https://www.ircad.fr/research-and-development/data-sets/liver-segmentation-3d-ircadb-01/}}
+from which tissue meshes with different levels of refinement have been
+generated (Figure~\ref{fig:liver-mesh}). The application includes the three
+hepatic vascular networks: the hepatic artery, the portal vein and the hepatic
+veins.
+%
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.42\textwidth]{figures/medium_front_deliv.png}
+  \includegraphics[width=0.42\textwidth]{figures/medium_lateral_deliv.png}
+  \caption{Liver prototype application: frontal and lateral view of the tissue
+    mesh (ca.~95k elements).}
+  \label{fig:liver-mesh}
+\end{figure}
+
+The segmented vessels only resolve the larger branches. To obtain a network
+that perfuses the whole organ, they have been extended by constrained
+constructive optimization (CCO) until every tetrahedron of the tissue mesh
+hosts exactly one arterial terminal. This vascular completion procedure
+\begin{itemize}[left=1.5em, itemsep=0pt, topsep=0pt]
+\item extends the segmented trees towards common tissue territories while
+  preserving their geometry and radii,
+\item keeps the physical vessel segments distinct from their numerical
+  subdivisions, and
+\item defines the demand of each territory $\mathcal T_i$ as the integral of a
+  prescribed tissue-density field, so that refining the background mesh
+  redistributes a fixed total demand instead of increasing it.
+\end{itemize}
+Once completed, the physical network remains fixed during the transient
+simulation of blood flow and tissue mechanics (Figure~\ref{fig:liver-geometry}).
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/network_deliv.png}
+  \caption{Liver prototype application: liver geometry from the 3D-IRCADb-01
+    dataset with the vascular networks after CCO completion.}
+  \label{fig:liver-geometry}
+\end{figure}
+
+Arterial and portal terminal vessels supply a common tissue territory, and a
+venous terminal drains their combined flow. In the reference network
+construction, this connection is described by a common microvascular pressure
+$p_{t,i}$, which enters the terminal Windkessel models of the one-dimensional
+solver.
+
+The inflow into the hepatic vessels is driven by a realistic cardiac forcing,
+obtained from a coupled model of the whole cardiovascular system (Z-Anatomy)
+that includes multiple compartments developed within the consortium. On the
+outer boundary of the liver, a tissue-support condition of Robin type accounts
+for the surrounding tissues, which partially restrain the liver displacement.
+
+With this setup, two scenarios have been simulated: a normotensive condition
+and a severe hypertensive condition.
+% TODO: describe the results shown in Figure~\ref{fig:liver-results}
+% (e.g. pressure and flow rate in the networks, tissue displacement,
+% comparison between the normotensive and the hypertensive scenario).
+Figure~\ref{fig:liver-results} shows a snapshot of the coupled simulation for
+the normotensive scenario.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/results_deliv.png}
+  \caption{Liver prototype application: snapshot of the coupled simulation
+    (normotensive scenario) on a coarse tissue mesh (ca.~2000 elements). Top
+    color bar: pressure in the one-dimensional model. Bottom color bar:
+    displacement magnitude in the liver tissue.}
+  \label{fig:liver-results}
+\end{figure}
+
+\newpage
+
+\section{{Mechanobiology (UNIBS)}}
+\label{sec:section6}
+
+\subsection{Toward a Pre-Exascale Digital Twin of Cellular Mechanobiology}
+
+As discussed in Deliverables D2.1--D2.4, we employ a fully distributed-memory parallelization strategy through the \texttt{parallel::distributed::Triangulation} class of \texttt{deal.II} based on MPI. To manage the distinct physical phenomena characterizing the problem, we maintain a 3D bulk mesh (for the large-strain contact mechanics) and a 2D manifold mesh (where the surface chemo-diffusive receptor equations are solved), which remain independent (see Fig.~\ref{fig:Picture1:new}). At each macroscopic time step, the 3D displacement field computed by the bulk solver is evaluated, synchronized across MPI processes via ghost-value updates, and projected onto the non-matching 2D surface mesh. This field transfer enables the surface reaction-diffusion equations to be solved on the updated displacement field.
+%
+Because the two meshes are decoupled, the 3D bulk and 2D manifold can be refined or coarsened independently based on distinct physical criteria. Specifically, adaptive mesh refinement (AMR) is implemented within a Lagrangian framework that integrates global and local refinement strategies driven by \texttt{deal.II}'s \texttt{KellyErrorEstimator}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.35\linewidth]{UNIBS/Picture1.png}
+    \caption{Triangulation adopted for the 3D bulk mesh (left, $10080$ hexahedral elements), distinguishing between the nucleus in blue and the cytoplasm in red, and the triangulation utilized for the 2D cell membrane manifold mesh (right, $1818$ faces). Specifically, for the cell-substrate contact problem, we prefer to employ a custom external \texttt{deal.II} script that extracts the outer boundary (skin) of the 3D hexahedral bulk mesh as an independent 2D quadrilateral manifold triangulation and uniformly refines it; the resulting pre-refined membrane mesh is then loaded directly into the main solver while remaining distinct from the 3D volumetric discretization.}
+    \label{fig:Picture1:new}
+\end{figure}
+
+The mechanical relaxation of the cell is relatively slow, whereas the biochemical reaction-diffusion of membrane receptors is extremely fast. To optimize computational efficiency without imposing impractical time increments on the 3D mechanics, we implemented a two-scale time integration scheme whereby the computationally expensive 3D large-strain mechanics and contact problems are solved using a coarser macroscopic time increment and, after transferring the mechanical displacements, the surface solver executes a sequence of smaller time sub-steps to resolve the rapid receptor dynamics stably and accurately.
+
+Solving advection-diffusion-reaction equations for three interacting species on a dynamically deforming manifold is prone to numerical instabilities. Two stabilization techniques have been investigated and implemented, namely mass lumping and shock capturing. Mass lumping is the stabilization strategy currently employed for the simulations reported in this section.
+
+With respect to Deliverable D2.4, and in support of collaborative development within the dealii-X project, the updated solver has been reorganized. Specifically, substantial improvements in computational efficiency and scalability were achieved following a collaboration with Prof.\ Martin Kronbichler and his group in Bochum, during which the codebase underwent targeted refinement to enhance robustness and parallel performance.
+
+To quantify the impact of these improvements, a dedicated performance analysis was conducted to evaluate computational efficiency, MPI communication overhead, and potential resource bottlenecks in view of massively parallel architectures. Specifically, two benchmark simulations were carried out comparing the pre-Bochum and post-Bochum versions of the solver under identical settings, both executed in distributed parallel mode across $4$ MPI processes. The optimized post-Bochum implementation achieved a $67.7\%$ reduction in total execution time, decreasing the overall runtime from over $3.9\,\text{days}$ down to approximately $1.25\,\text{days}$, corresponding to a more than threefold ($\approx 3.1\times$) speedup. These results confirm the effectiveness of the distributed dual-mesh architecture, independent AMR, and sub-stepping optimizations in paving the way for scalable pre-exascale simulations.
+
+%________________________________________________________________________________________________
+\subsubsection{Summary of Key Achievements}
+%________________________________________________________________________________________________
+
+\begin{enumerate}
+    \item \textbf{Parallel Distributed Infrastructure and Dual-Mesh Architecture}, featuring independent adaptive mesh refinement (AMR) based on \texttt{KellyErrorEstimator}.
+    \item \textbf{Data Transfer on Non-Matching Grids} across MPI-distributed bulk and manifold triangulations.
+    \item \textbf{Multi-Scale Time Integration (Sub-Stepping Strategy)}, decoupling slow 3D mechanical relaxation from fast 2D receptor kinetics.
+    \item \textbf{Numerical Stabilization of the Chemo-Diffusive Fields} via mass lumping and shock-capturing techniques.
+    \item \textbf{Preliminary \textit{In Vitro}--\textit{In Silico} Co-Design}, validating simulated basal complex accumulation against experimental fluorescence time series.
+    \item \textbf{HPC Performance Analysis and $3\times$ Speedup}, identifying communication overheads and resource bottlenecks to enable scalability toward massively parallel architectures.
+\end{enumerate}
+
+\subsection{Protein Relocation on a Cardiomyocyte Domain (in Collaboration with POLIMI)}
+
+In collaboration with the POLIMI research group and with Prof.\ Luca Heltai (University of Pisa), the one-way coupled mechano-chemo-diffusive model was applied to an idealized cardiomyocyte cell geometry. Specifically, the volumetric mesh and its displacement fields were post-processed from a 3D--0D full-heart electromechanical simulation covering two conditions: \textit{baseline} and \textit{severe systemic hypertension} (referred to as \textit{severe} in the following). The activity assessed the adaptability of the main \texttt{deal.II} solver---originally developed for cellular geometries and cell-substrate contact scenarios---to complex biological domains imported from external mechanical simulations, highlighting both its methodological potential and the numerical challenges arising during data transfer.
+
+To illustrate the kinematics driving the mechano-chemical framework, Figures~\ref{fig:disp_baseline} and~\ref{fig:disp_severe} show the displacement field (expressed in $\mu\text{m}$) at five representative snapshots for the \textit{baseline} and \textit{severe} conditions, respectively. Both regimes employ a uniform time step of $\Delta t = 0.01\,\text{s}$, covering $80$ time steps (total duration $0.80\,\text{s}$) in the \textit{baseline} simulation and $72$ time steps (total duration $0.72\,\text{s}$) in the \textit{severe} simulation. Within the one-way coupling approach, these displacement histories serve as the shared kinematic input governing membrane deformation across four models: (1)~infinitely fast kinetics (\texttt{IFK}), (2)~infinitely fast kinetics with mobile complexes (\texttt{IFKd}), (3)~finite-rate kinetics under dilute conditions (\texttt{FRd}), and (4)~finite-rate kinetics under non-dilute conditions (\texttt{FR}).
+
+% -- Figura Baseline --
+\begin{figure}[htbp]
+    \centering
+    % -- First row: 3 snapshots --
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_0_base.png}
+        \caption{$t = 0.00\,\text{s}$.}
+        \label{fig:disp_baseline_a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_20_base.png}
+        \caption{$t = 0.20\,\text{s}$.}
+        \label{fig:disp_baseline_b}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_40_base.png}
+        \caption{$t = 0.40\,\text{s}$.}
+        \label{fig:disp_baseline_c}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    % -- Second row: 2 snapshots + colorbar --
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_60_base.png}
+        \caption{$t = 0.60\,\text{s}$.}
+        \label{fig:disp_baseline_d}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_80_base.png}
+        \caption{$t = 0.80\,\text{s}$.}
+        \label{fig:disp_baseline_e}
+    \end{subfigure}
+    \hfill
+    \begin{minipage}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=0.75\textwidth]{UNIBS/Displacements/disp_leg_base.png}
+    \end{minipage}
+
+    \caption{Displacement field (in $\mu\text{m}$) for the \textit{baseline} simulation ($\Delta t = 0.01\,\text{s}$, $80$ steps, total duration $0.80\,\text{s}$) at five representative time instants.}
+    \label{fig:disp_baseline}
+\end{figure}
+
+% -- Figura Severe --
+\begin{figure}[htbp]
+    \centering
+    % -- First row: 3 snapshots --
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_0_sev.png}
+        \caption{$t = 0.00\,\text{s}$.}
+        \label{fig:disp_severe_a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_20_sev.png}
+        \caption{$t = 0.20\,\text{s}$.}
+        \label{fig:disp_severe_b}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_40_sev.png}
+        \caption{$t = 0.40\,\text{s}$.}
+        \label{fig:disp_severe_c}
+    \end{subfigure}
+
+    \vspace{0.6em}
+
+    % -- Second row: 2 snapshots + colorbar --
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_60_sev.png}
+        \caption{$t = 0.60\,\text{s}$.}
+        \label{fig:disp_severe_d}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Displacements/disp_72_sev.png}
+        \caption{$t = 0.72\,\text{s}$.}
+        \label{fig:disp_severe_e}
+    \end{subfigure}
+    \hfill
+    \begin{minipage}[c]{0.325\textwidth}
+        \centering
+        \includegraphics[width=0.75\textwidth]{UNIBS/Displacements/disp_leg_sev.png}
+    \end{minipage}
+
+    \caption{Displacement field (in $\mu\text{m}$) for the \textit{severe} simulation ($\Delta t = 0.01\,\text{s}$, $72$ steps, total duration $0.72\,\text{s}$) at five representative time instants.}
+    \label{fig:disp_severe}
+\end{figure}
+
+Analysis of the individual model results shows that, for the selected parameter set, the dilute and non-dilute finite-rate models (\texttt{FRd} and \texttt{FR}) are substantially equivalent, as are the infinitely fast kinetics models with and without complex mobility (\texttt{IFKd} and \texttt{IFK}). This is because surface concentrations remain far below steric saturation ($\theta_i \ll 1$) and lateral protein diffusion operates on a slower timescale than the other physical processes included, exerting a negligible impact on the temporal evolution of the molecular populations. In summary, the cross-framework comparison under both \textit{baseline} and \textit{severe} loading effectively reduces to contrasting Model~1 (\texttt{IFK}) and Model~3 (\texttt{FRd}), as illustrated in Figure~\ref{fig:cross_comp} (panels~\ref{fig:cross_baseline}--\ref{fig:cross_severe}).
+
+\begin{figure}[htbp!]
+    \centering
+    \begin{subfigure}[b]{0.82\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Cross_Comp/Cross_Comp_Baseline.png}
+        \caption{Baseline loading ($t \in [0, 0.80]\,\text{s}$).}
+        \label{fig:cross_baseline}
+    \end{subfigure}\\[1ex]
+    \begin{subfigure}[b]{0.82\linewidth}
+        \centering
+        \includegraphics[width=\textwidth]{UNIBS/Cross_Comp/Cross_Comp_Severe.png}
+        \caption{Severe loading ($t \in [0, 0.72]\,\text{s}$).}
+        \label{fig:cross_severe}
+    \end{subfigure}
+    \caption{Cross-framework comparison of the total amounts of the molecular species: \texttt{IFK} versus \texttt{FRd}.}
+    \label{fig:cross_comp}
+\end{figure}
+
+\subsection{Verification and validation}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS2.png}
+    \caption{Coffee-ring formation of complexes during the first $60\,\text{s}$ of the adhesion phase, under a ligand availability of 90 molecules per square micron.}
+    \label{fig:Picture2}
+\end{figure}
+
+During the adhesion and migration phases (see Figs.~\ref{fig:Picture2}--\ref{fig:Picture4}), the solver dynamically updates the boundary conditions by identifying geometric features and applying specific kinematic constraints. This enables the accurate simulation of the cell adhering to and propelling itself across the substrate, assuming frictionless contact mechanics with a rigid obstacle that remains fixed over time. Surrogate bulk forces are designed to phenomenologically mimic the active contractile behavior of the cytoskeleton.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS3.png}
+    \caption{One-way coupled model: membrane deformation affects complex concentrations via ${\alpha }_{R}=J\left\lVert {\boldsymbol{F}}^{-T}\vec{N}\right\rVert \frac{c_{L}^{\max}}{K_{\mathrm{eq}}}$.}
+    \label{fig:Picture3}
+\end{figure}
+
+The code dynamically manages different biological phases: Rolling/Floating, Adhesion (see Figure~\ref{fig:Picture2}), Migration/Contraction (Translocation) and, finally, Diffusion, where the cell maintains an approximately constant contact area with the substrate. Code verification has been achieved via manufactured solutions.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.99\linewidth]{UNIBS/PictureUNIBS4.png}
+    \caption{Mechanical evolution of the cell during the Translocation and Diffusion phases.}
+    \label{fig:Picture4}
+\end{figure}
+
+To validate the model, experimental and numerical outcomes have been integrated in a co-design approach by tracking the time evolution of the total amount of complexes generated at the basal side of the cell in both \textit{in vitro} and \textit{in silico} experiments (Figure~\ref{fig:tot_quant}). The numerical predictions (brown curve) show consistent agreement with the \textit{in vitro} experimental measurements (red markers with error bars), with both datasets normalized to their respective values at $t = 1800\,\text{s}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.99\textwidth]{UNIBS/complexes_evolution2.png}
+    \caption{Time evolution of the total amount of complexes generated at the basal side of the cell during the first 30 minutes of the experiments reported in \cite{RavelliGrilloCorsiniColtriniPrestaMitola}. Numerical results (brown line) are compared with experimental data (red markers with error bars), both normalized to the value at $1800\,\text{s}$.}
+    \label{fig:tot_quant}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.99\textwidth]{UNIBS/total_quant.png}
+    \caption{Time evolution of the total amounts of free ligands, free receptors, receptor--ligand complexes, total receptors, and total ligands, all normalized to the total amount of ligands at $t = 10\,\text{min}$ ($600\,\text{s}$).}
+    \label{fig:total_quantities}
+\end{figure}
+
+These achievements mark the completion of Milestone 15 -- ``Verification and
+validation in Mechanobiology'' in month 27.
+
+\clearpage
+
+\section{Multi-organ coupling in the Virtual Human (UNIPI)}
+\label{sec:unipi-virtual-human}
+\input{unipi-virtual-human}
+
+\clearpage
+
+\section{{dealii-X platform (eXact-Lab/Dualistic)}}
+\label{sec:section7}
+
+\input{dualistic-platform}
+
+\newpage 
+
+\section{{Conclusion}} \label{sec:conclusion}
+
+This report has documented the progress of the applications of the dealii-X project
+since deliverable D2.4. For the lungs, TUM simulated real and synthetic alveolar
+geometries with the dynamic surfactant model, and RUB ported the solver to GPUs: the
+GPU solver reproduces the results of \texttt{ExaDG}, computes a breathing cycle on the real
+geometry with 12.8 million unknowns in 14 to 32 minutes on four GPUs, and was run with
+up to 2.31 billion unknowns on 32 GPUs. For the heart, POLIMI developed matrix-free
+solvers for mechanics, electromechanics and poromechanics in \texttt{life$^x$}. On 768
+processes, the mechanics solver is 8 to 14 times faster than the matrix-based one for
+polynomial degrees 2 to 4, the electromechanical solver is coupled with a model of the
+circulation, and the poromechanics solver was run over a full cardiac cycle on an
+idealized left ventricle. For the brain, FAU reached the resolution of the MRI data
+with \texttt{ExaBrain}: a full brain simulation with 24.3 million unknowns runs on eight compute
+nodes in about 8.8 hours, a resolution 38 times higher than at the beginning of the
+project. For the liver, FVB-WIAS and UNIPI developed a mixed-dimensional model that
+couples the elastic tissue with one-dimensional blood flow, and set up a prototype
+application on a patient-specific geometry with completed arterial, portal and venous
+networks. For cell mechanobiology, UNIBS made its solver about three times faster in a
+collaboration with RUB and applied it to a cardiomyocyte that deforms as computed by
+the heart model in baseline conditions and with severe systemic hypertension.
+
+The applications were also connected in the Virtual Human. UNIPI used recordings of
+the heart model in these two conditions to drive one simulation of the systemic
+circulation, which supplies the liver and brain models, and passed the pulmonary and
+cellular data of the same recordings to the lung and cell models. eXact lab and
+Dualistic extended the \texttt{Coral} platform from single executables to such coupled
+workflows, which can be composed in a graph editor, operated from a dashboard and
+executed on a workstation or on an HPC system.
+
+At the end of each section, the main open topics in the respective projects are listed. On the
+real lung geometry with quadratic elements, the GPU solver does not yet complete a
+simulation robustly in a single run, and its scalability study on the EuroHPC systems
+was postponed due to limited system availability. For the heart, the GPU port, the extension of the matrix-free solvers
+to hemodynamics and the mesh adaptation were not completed, the large
+electromechanical runs are short scalability tests, with full heartbeats as the next
+step, and the link between the organ and the cell is one-way. The brain model was not
+ported to GPUs. In the Virtual Human, the pressure computed in the circulation is not
+fed back to the heart, and a discrepancy in the hepatic volume balance of the
+hypertensive case limits conclusions on the perfusion of the liver. The runs recorded
+for the platform test the execution of the workflows and not their parallel
+performance. In summary, all of the listed open topics point a way forward in
+the scientific developements and none represents an actual
+failure in meeting the overall project goals. The deviations are rather a manifestation of how scientific
+progress takes place, embedded into ongoing developments of each partner and several
+joint activities, like the virtual human workflow that is significantly beyond the initially planned state. In other words,
+certain topics were reprioritized, to conclude the scientifically most important
+goals or to enable even broader progress in the near future.
+
+\bibliographystyle{plainnat}
+\bibliography{../common/bibliography.bib}
+
+\label{MyLastPage}
+
+\end{document}
